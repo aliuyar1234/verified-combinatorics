@@ -1,0 +1,12 @@
+# Mark generated certificates, lookup tables, and data files as generated for GitHub Linguist and clean diffs
+**/Certificates/** linguist-generated=true
+**/*Tables/** linguist-generated=true
+**/*SignBlock* linguist-generated=true
+**/OrbitData.lean linguist-generated=true
+**/FiveShapes.lean linguist-generated=true
+**/FastGram/** linguist-generated=true
+**/JointData/** linguist-generated=true
+**/QuotientRoots/** linguist-generated=true
+**/Cert/** linguist-generated=true
+**/*.json linguist-generated=true
+**/*.jsonl linguist-generated=true
