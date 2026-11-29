@@ -1,0 +1,174 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{Exact Infinite Families, Polynomial Obstructions, and Two-Parameter Bounds\\
+for Three-Color Parametric Rado Numbers in Lean~4}
+
+\author{[Author Name]\thanks{Machine-verified Lean~4 formalization, symbolic SAT/RUP certificates, and reproduction scripts are included in the companion repository.}}
+
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Ahmed, Zaman, and Bright (2025) introduced symbolic sets to study three-color Rado numbers for linear equations of the form $ax + by = cz$, formulating two parametric conjectures:
+\begin{align*}
+R_3(ax + by = bz) &= a^3 + a^2 + (2b+1)a + 1 && (\text{Conjecture 1.1}), \\
+R_3(ax + ay = bz) &= a^3 b && (\text{Conjecture 1.2}),
+\end{align*}
+over their respective coprime parameter domains. We report a suite of exact infinite-family proofs, structural obstructions, and two-parameter upper and lower bounds, all formally verified in Lean~4 (v4.34.0) with zero \texttt{sorry} and strictly standard axioms:
+\begin{enumerate}
+    \item \textbf{Exact Conjecture 1.1 for $3 \le b \le 10$ (and $b = 2$).} Using modular anchor parameterization $a = bs + r$ and kernel-checked symbolic propagation proofs, we prove the exact formula $R_3(ax + by = bz) = a^3 + a^2 + (2b+1)a + 1$ for every admissible pair $(a, b)$ with $3 \le b \le 10$ and arbitrarily large $a$ (as well as the boundary family $b = 2$).
+    \item \textbf{Full Two-Parameter Lower Bound for Conjecture 1.2.} We prove $R_3(ax + ay = bz) \ge a^3 b$ across the entire two-parameter domain (extending Ahmed--Zaman--Bright's $b = a+1$ proof to all admissible $b \ge a+2$), together with exact values for all admissible pairs with $a \in \{3, 5\}$.
+    \item \textbf{Three Structural Obstruction Metatheorems.} We prove that every sharp forcing graph for Conjecture 1.1 must contain both the compulsory endpoint edge $(b^2, F+1, N)$ and a modular-inverse witness for $a \bmod b$. From these we establish three formal obstructions explaining why naive uniform symbolic graphs fail—including that for every fixed positive offset $r \ge 2$, no finite integer-polynomial identity graph can prove the sharp endpoint over $a = bt + r$ with $b$ unbounded.
+    \item \textbf{Two-Parameter Homogenized Upper Bounds.} Homogenizing our fixed-$b$ symbolic proofs yields improved genuinely two-parameter cubic upper bounds $R_3(ax + by = bz) \le a^3 + k a^2 + (2c+1)k^2 a + k^3$ along the regions $b = 5k$ and $b = 10k$ ($a, k$ both unbounded).
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+
+For positive integers $a, b, c$, the $3$-color Rado number $R_3(ax + by = cz)$ is the smallest positive integer $N$ such that every $3$-coloring $\chi : \{1, 2, \dots, N\} \to \{0, 1, 2\}$ admits a monochromatic solution $(x, y, z) \in \{1, \dots, N\}^3$ to $ax + by = cz$. Determining closed-form parametric formulas for $3$-color Rado numbers is notoriously difficult, as finite SAT certificates establish single $(a, b, c)$ instances while hand-crafted combinatorial upper bounds rarely match sharp lower-bound interval colorings.
+
+In 2025, Ahmed, Zaman, and Bright~\cite{AhmedZamanBright2025} introduced the method of \emph{symbolic sets} and proposed two main two-parameter conjectures:
+\begin{itemize}
+    \item \textbf{Conjecture 1.1:} For coprime integers $a > b \ge 3$ satisfying $b^2 + ab < a^2 + a + b$,
+    \[
+    R_3(ax + by = bz) = a^3 + a^2 + (2b + 1)a + 1.
+    \]
+    \item \textbf{Conjecture 1.2:} For odd $a \ge 3$ and $a < b \le 2a - 1$ with $\gcd(a, b) = 1$,
+    \[
+    R_3(ax + ay = bz) = a^3 b.
+    \]
+\end{itemize}
+Ahmed, Zaman, and Bright proved the full lower bound for Conjecture~1.1 and proved the lower bound for Conjecture~1.2 on the slice $b = a + 1$ ($a \ge 7$ odd), while verifying exact upper bounds on finite tables and selected families.
+
+In this work we establish four groups of machine-checked results in Lean~4 (\texttt{83} public theorems across \texttt{64} build jobs, audited strictly against \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}): exact infinite families for Conjecture~1.1 through $b \le 10$, the full two-parameter lower bound for Conjecture~1.2, three obstruction metatheorems clarifying the algebraic limits of polynomial symbolic sets, and homogenized two-parameter upper bounds.
+
+\section{Exact Infinite Families for Conjecture 1.1 ($3 \le b \le 10$)}
+
+\begin{theorem}[Exact Slices $3 \le b \le 10$; \texttt{conjecture\_1\_1\_b\_through\_ten}]\label{thm:slices}
+For every coprime pair $(a, b)$ with $3 \le b \le 10$, $b < a$, and $b^2 + ab < a^2 + a + b$,
+\[
+R_3(ax + by = bz) = a^3 + a^2 + (2b + 1)a + 1.
+\]
+The same exact formula also holds for the boundary family $b = 2$ (\texttt{SliceTwo.lean}).
+\end{theorem}
+
+\subsection{Modular Anchor Parameterization and Symbolic Propagation}
+
+For fixed $b \in \{3, \dots, 10\}$ and each residue class $r \in \{1, \dots, b-1\}$ coprime to $b$, we parameterize $a = bs + a_0$ ($s \ge 0$) with $a_0 \equiv r \pmod b$ chosen above the smallest admissible threshold. To obtain valid integer-valued symbolic vertices for all $s \ge 0$, we construct anchors of the form
+\[
+X(a) = h a^2 + c_1 a + c_0 \quad\text{with}\quad X(r) \equiv 0 \pmod b,
+\]
+allowing constant blocks $j b^2$ and neighbors $j b^2 \pm b$, together with translated columns $\frac{a}{b} X(a) + c$ and the sharp endpoint $N(a) = a^3 + a^2 + (2b+1)a + 1$.
+
+A SAT solver searches for an unsatisfiable $3$-coloring sub-hypergraph of valid symbolic equations $a X(a) + b Y(a) = b Z(a)$ holding identically in $s \ge 0$, then trims the core and extracts a symmetry-free unit-propagation proof. In Lean~4, a verified array-based certificate checker (\texttt{ArrayCertificate.lean}) validates:
+\begin{enumerate}
+    \item Polynomial coefficient identities ensuring $a X(s) + b Y(s) = b Z(s)$ for all $s \ge 0$;
+    \item Positivity and upper-bound inequalities $1 \le V(s) \le N(s)$ for all $s \ge 0$ via nonnegative polynomial decomposition in $s$;
+    \item Soundness of the $3$-coloring propagation trace culminating in contradiction.
+\end{enumerate}
+
+Table~\ref{tab:slices} summarizes the verified affine and finite certificates for $b = 6, \dots, 10$ (complementing the analogous verified slices for $b = 2, 3, 4, 5$). All $33$ certificates for $b \in \{6, \dots, 10\}$ (using $398$--$642$ symbolic vertices each) were independently rechecked in Python as well as kernel-checked in Lean~4.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$b$ & Admissible $a$ ($\gcd(a,b)=1$) & Affine starts $a_0$ ($a = bs + a_0$) & Finite gap cases \\
+\midrule
+6 & $a \ge 11$ & $13, 17$ & $11$ \\
+7 & $a \ge 11$ & $15, 16, 17, 18, 19, 20$ & $11, 12, 13$ \\
+8 & $a \ge 13$ & $17, 19, 21, 23$ & $13, 15$ \\
+9 & $a \ge 14$ & $19, 20, 22, 23, 25, 26$ & $14, 16, 17$ \\
+10 & $a \ge 17$ & $21, 23, 27, 29$ & $17, 19$ \\
+\bottomrule
+\end{tabular}
+\caption{Verified exact slices for $6 \le b \le 10$ in \texttt{RadoNumbers.Solution}.}
+\label{tab:slices}
+\end{table}
+
+\section{Full Two-Parameter Lower Bound for Conjecture 1.2}
+
+\begin{theorem}[Full Lower Bound for Conjecture 1.2; \texttt{conjecture\_1\_2\_lower}]\label{thm:conj12}
+For every odd integer $a \ge 3$ and every integer $b$ with $a < b \le 2a - 1$ (and $\gcd(a, b) = 1$),
+\[
+R_3(ax + ay = bz) \ge a^3 b.
+\]
+Moreover, equality holds for every admissible pair with $a \in \{3, 5\}$ (\texttt{conjecture\_1\_2\_through\_five}).
+\end{theorem}
+
+This extends the lower bound of~\cite{AhmedZamanBright2025} from the boundary diagonal $b = a+1$ ($a \ge 7$) to the entire two-parameter admissible region, including all pairs with $b \ge a + 2$ and $a = 3, 5$. We additionally prove a structural necessary condition on any avoiding $3$-coloring at $a^3 b$ (\texttt{Conj12UpperReduction.lean}).
+
+\section{Structural Obstruction Metatheorems}
+
+Why did the symbolic lifting of small-$b$ certificates fail to generalize directly into a single uniform two-parameter polynomial proof over all $(a, b)$? We prove three formal obstructions in Lean~4 pinpointing the exact algebraic barrier.
+
+\begin{theorem}[Compulsory Endpoint Edge and Modular-Inverse Witness; \texttt{Conj11Lower.lean}]\label{thm:compulsory}
+Write $F = a(a^2 + a + b + 1)$ and $N = F + ab + 1 = a^3 + a^2 + (2b+1)a + 1$. Every finite forcing graph certifying $R_3(ax + by = bz) \le N$ must contain:
+\begin{enumerate}
+    \item The ordered edge $(b^2, F + 1, N)$;
+    \item An ordered edge $(bq, as + 1, N)$ with $2b + 1 \le s < b(a + 1)$ and $b \mid (as + 1)$, so that $-s$ is a modular inverse of $a \bmod b$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+Extending the lower-bound interval coloring of $[1, N-1]$ by coloring $N$ red leaves $(b^2, F+1, N)$ as the unique monochromatic solution: any red first input $bu$ requires $b \mid u$, and any red second input above $F$ is at least $F+1$, forcing $Z \ge F+1+ab = N$ with equality at $u = b$. Similarly, coloring $N$ blue forces any monochromatic triple ending at $N$ to use two blue multiples of $b$ at most $b(a^2+a)$, yielding $b \mid (as+1)$ with $2b+1 \le s < b(a+1)$.
+\end{proof}
+
+\begin{corollary}[Homogeneous Cubic Obstruction; \texttt{HomogeneousObstruction.lean}]
+No finite forcing graph whose vertex formulas have fixed residue $b^3 c_i \pmod a$ (in particular, homogeneous integer cubics in $(a, b)$) can prove the sharp endpoint $N$ along any unbounded admissible sequence at fixed $b \ge 3$ (including $a = bt \pm 1$), since for $a > \max_i |b^2 - b^3 c_i|$ no vertex can realize $b^2$.
+\end{corollary}
+
+\begin{theorem}[Nonunit-Offset Polynomial Obstruction; \texttt{ProductObstruction.lean}, \texttt{IntegerPolynomialObstruction.lean}]\label{thm:nonunit}
+For every fixed positive offset $r \ge 2$, no finite integer-polynomial identity graph in $\Z[b, t]$ (even allowing arbitrary $t$-dependent coefficients in $b$) can certify the sharp endpoint $R_3(ax + by = bz) \le N$ over the whole two-parameter region $a = bt + r$ ($\gcd(a, b) = 1$).
+\end{theorem}
+\begin{proof}[Proof sketch]
+For fixed large $t$, positivity and upper bounds on an unbounded coprime set of $b$'s force every polynomial vertex to have degree at most $3$ in $b$ and to remain in range for all sufficiently large integers $b$, including large multiples of $r$. Every polynomial identity $Z - Y = (tB + r)Q$ with $X = BQ$ propagates formal divisibility by $B$ and $B^2$. Coloring the symbolic graph via formal $B$-divisibility tests while coloring $N$ blue yields an avoiding $3$-coloring at a large multiple of $r$, because any blue edge ending at $N$ would force $r \mid N$ whereas $N \equiv 1 \pmod r$.
+\end{proof}
+
+Theorem~\ref{thm:nonunit} reveals that any uniform two-parameter proof of Conjecture~1.1 must either incorporate the modular inverse $ru - bv = 1$ explicitly (escaping $\Z[b, t]$) or allow the graph size to grow with $b$. We also prove a five-point polychromatic forcing lemma (\texttt{FivePointReduction.lean}) showing that for every scale $q$, the five points $q \cdot \{b^2, ab+b^2, ab+2b^2, (a+b)^2, a^2+3ab+b^2\}$ must receive all three colors in any avoiding coloring.
+
+\section{Homogenized Two-Parameter Upper Bounds}
+
+\begin{theorem}[Homogenization; \texttt{HomogeneousUpper.lean}, \texttt{ScaledSliceFive.lean}, \texttt{ScaledSliceTen.lean}]\label{thm:homog}
+Given a verified symbolic forcing certificate for $(dT + r)X + cY = cZ$, evaluating at the rational parameter $T = u / k$ ($u \ge 0$, $k \ge 1$) and clearing denominators by $k^3$ yields, for $a = du + rk$ and $b = ck$:
+\[
+R_3(ax + by = bz) \le a^3 + k a^2 + (2c + 1) k^2 a + k^3.
+\]
+In particular, Lean verifies:
+\begin{itemize}
+    \item For $b = 5k$, $a \ge 14k$, $5 \nmid ak$: $R_3(ax + by = bz) \le a^3 + k a^2 + 11 k^2 a + k^3$;
+    \item For $b = 10k$, $a \ge 29k$, $\gcd(ak, 10) = 1$: $R_3(ax + by = bz) \le a^3 + k a^2 + 21 k^2 a + k^3$.
+\end{itemize}
+\end{theorem}
+Both bounds hold over genuinely two-parameter unbounded regions $(a, k)$ and substantially sharpen the naive scaled cubic bounds $a^3 + 25k a^2 + 175k^2 a + 125k^3$ and $a^3 + 50k a^2 + 700k^2 a + 1000k^3$.
+
+\section{Formal Verification in Lean~4}
+
+All results are formally verified in standalone Lean~4.34.0 across $64$ Lake build jobs with $83$ audited public theorems in \texttt{RadoNumbers.Solution}. The axiom audit confirms that every public theorem relies solely on Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero custom axioms, and zero \texttt{native\_decide}.
+
+\begin{thebibliography}{9}
+\bibitem{AhmedZamanBright2025}
+T.~Ahmed, S.~Zaman, and C.~Bright, Symbolic sets for proving bounds on Rado numbers, arXiv:2505.12085v3 (October 2025).
+
+\bibitem{Rado1933}
+R.~Rado, Studien zur Kombinatorik, \emph{Mathematische Zeitschrift} \textbf{36} (1933), 424--470.
+\end{thebibliography}
+
+\end{document}

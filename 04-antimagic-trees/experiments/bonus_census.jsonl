@@ -1,0 +1,7 @@
+{"order": 4, "methods": {}, "misses": []}
+{"order": 6, "methods": {}, "misses": []}
+{"order": 8, "methods": {"nonadjacent remainder": 2, "consecutive": 1}, "misses": []}
+{"order": 10, "methods": {"nonadjacent remainder": 16, "consecutive": 4}, "misses": []}
+{"order": 12, "methods": {"nonadjacent remainder": 96, "consecutive": 15}, "misses": []}
+{"order": 14, "methods": {"nonadjacent remainder": 526, "consecutive": 57}, "misses": []}
+{"order": 16, "methods": {"nonadjacent remainder": 2762, "consecutive": 219}, "misses": []}

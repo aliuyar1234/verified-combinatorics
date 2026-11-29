@@ -1,0 +1,10 @@
+{"kind": "aab", "a": 3, "b": 4, "n": 108, "full": false, "vertices": 28, "sat": true}
+{"kind": "aab", "a": 3, "b": 5, "n": 135, "full": false, "vertices": 35, "sat": true}
+{"kind": "aab", "a": 5, "b": 6, "n": 750, "full": false, "vertices": 78, "sat": true}
+{"kind": "aab", "a": 5, "b": 7, "n": 875, "full": false, "vertices": 91, "sat": true}
+{"kind": "aab", "a": 5, "b": 8, "n": 1000, "full": false, "vertices": 104, "sat": true}
+{"kind": "aab", "a": 5, "b": 9, "n": 1125, "full": false, "vertices": 117, "sat": true}
+{"kind": "aab", "a": 7, "b": 8, "n": 2744, "full": false, "vertices": 152, "sat": true}
+{"kind": "aab", "a": 7, "b": 9, "n": 3087, "full": false, "vertices": 171, "sat": true}
+{"kind": "aab", "a": 7, "b": 10, "n": 3430, "full": false, "vertices": 190, "sat": true}
+{"kind": "aab", "a": 7, "b": 11, "n": 3773, "full": false, "vertices": 209, "sat": true}

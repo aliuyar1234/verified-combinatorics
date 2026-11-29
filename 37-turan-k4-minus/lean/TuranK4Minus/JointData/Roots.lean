@@ -1,0 +1,189 @@
+namespace TuranK4Minus.JointData.Roots
+def p : Nat := 286799357
+def q : Nat := 1000000000
+def D : Nat := 10000000000000
+private def signed5WordRow0 : Nat := 0x136873d19f800000136873d19f8000017555707645f0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow1 : Nat := 0x418b423e5570000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow2 : Nat := 0xac23a31748b0000000000000000000018efa22355af00000000000000000000000000000000000000000000000000000e54733ef0d500002a2bc7a05afe0000000000000000000000000000000000000418b423e55700000136873d19f8000017555707645f
+private def signed5WordRow3 : Nat := 0x5864c2bb666000000000000000000000000000000000000000000000000000000000000000000000000000000000000269dfc1e5c29000000000000000000000e54733ef0d500000000000000000000000000000000000000000000000000000136873d19f8
+private def signed5WordPart0_4 (i : Nat) := if i < 2 then (if i < 1 then signed5WordRow0 else signed5WordRow1) else (if i < 3 then signed5WordRow2 else signed5WordRow3)
+private def signed5WordRow4 : Nat := 0x0
+private def signed5WordRow5 : Nat := 0x18efa22355af0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow6 : Nat := 0x5864c2bb666000000000000000000000ac23a31748b0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow7 : Nat := 0x0
+private def signed5WordPart4_8 (i : Nat) := if i < 6 then (if i < 5 then signed5WordRow4 else signed5WordRow5) else (if i < 7 then signed5WordRow6 else signed5WordRow7)
+private def signed5WordRow8 : Nat := 0xac23a31748b00000000000000000000000000000000000018efa22355af0000000000000000000000000000000000002a2bc7a05afe00000e54733ef0d50000000000000000000000000000000000000136873d19f800000418b423e557000017555707645f
+private def signed5WordRow9 : Nat := 0x5864c2bb6660000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000269dfc1e5c2900000e54733ef0d500000000000000000000000000000000000000000000000000000136873d19f8
+private def signed5WordRow10 : Nat := 0x83016f6c89d0000083016f6c89d000000000000000000000000000000000000000000000000000000000000000000000000000000000000269dfc1e5c2900000e54733ef0d500000e54733ef0d50000000000000000
+private def signed5WordRow11 : Nat := 0x3125158a5b0c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002a2bc7a05afe
+private def signed5WordPart8_12 (i : Nat) := if i < 10 then (if i < 9 then signed5WordRow8 else signed5WordRow9) else (if i < 11 then signed5WordRow10 else signed5WordRow11)
+private def signed5WordRow12 : Nat := 0x3125158a5b0c0000083016f6c89d000000000000000000000000000000000000000000000000000018efa22355af0000000000000000
+private def signed5WordRow13 : Nat := 0x83016f6c89d0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow14 : Nat := 0x5864c2bb666000000000000000000000ac23a31748b
+private def signed5WordRow15 : Nat := 0x0
+private def signed5WordPart12_16 (i : Nat) := if i < 14 then (if i < 13 then signed5WordRow12 else signed5WordRow13) else (if i < 15 then signed5WordRow14 else signed5WordRow15)
+private def signed5WordRow16 : Nat := 0x0
+private def signed5WordRow17 : Nat := 0x18efa22355af0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow18 : Nat := 0x83016f6c89d00003125158a5b0c00000000000000000000000000000000000018efa22355af00000000000000000000000000000000
+private def signed5WordRow19 : Nat := 0x83016f6c89d0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordPart16_20 (i : Nat) := if i < 18 then (if i < 17 then signed5WordRow16 else signed5WordRow17) else (if i < 19 then signed5WordRow18 else signed5WordRow19)
+private def signed5WordRow20 : Nat := 0x0
+private def signed5WordRow21 : Nat := 0x0
+private def signed5WordRow22 : Nat := 0x0
+private def signed5WordRow23 : Nat := 0x0
+private def signed5WordPart20_24 (i : Nat) := if i < 22 then (if i < 21 then signed5WordRow20 else signed5WordRow21) else (if i < 23 then signed5WordRow22 else signed5WordRow23)
+private def signed5WordRow24 : Nat := 0x5864c2bb66600000ac23a31748b0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow25 : Nat := 0x0
+private def signed5WordRow26 : Nat := 0x5864c2bb66600000ac23a31748b
+private def signed5WordRow27 : Nat := 0x0
+private def signed5WordPart24_28 (i : Nat) := if i < 26 then (if i < 25 then signed5WordRow24 else signed5WordRow25) else (if i < 27 then signed5WordRow26 else signed5WordRow27)
+private def signed5WordRow28 : Nat := 0x0
+private def signed5WordRow29 : Nat := 0x0
+private def signed5WordRow30 : Nat := 0x0
+private def signed5WordRow31 : Nat := 0x0
+private def signed5WordPart28_32 (i : Nat) := if i < 30 then (if i < 29 then signed5WordRow28 else signed5WordRow29) else (if i < 31 then signed5WordRow30 else signed5WordRow31)
+private def signed5WordRow32 : Nat := 0x99f114134910000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow33 : Nat := 0xb0fb897c751f0000000000000000000000000000000000000000000000000000000000000000
+private def signed5WordRow34 : Nat := 0xb0fb897c751f00000000000000000000099f11413491
+private def signed5WordRow35 : Nat := 0x0
+private def signed5WordPart32_36 (i : Nat) := if i < 34 then (if i < 33 then signed5WordRow32 else signed5WordRow33) else (if i < 35 then signed5WordRow34 else signed5WordRow35)
+private def signed5WordRow36 : Nat := 0x0
+private def signed5WordRow37 : Nat := 0x0
+private def signed5WordRow38 : Nat := 0x0
+private def signed5WordRow39 : Nat := 0x0
+private def signed5WordPart36_40 (i : Nat) := if i < 38 then (if i < 37 then signed5WordRow36 else signed5WordRow37) else (if i < 39 then signed5WordRow38 else signed5WordRow39)
+private def signed5WordRow40 : Nat := 0xb0fb897c751f0000099f11413491
+private def signed5WordRow41 : Nat := 0x0
+private def signed5WordRow42 : Nat := 0x0
+private def signed5WordRow43 : Nat := 0x0
+private def signed5WordPart40_44 (i : Nat) := if i < 42 then (if i < 41 then signed5WordRow40 else signed5WordRow41) else (if i < 43 then signed5WordRow42 else signed5WordRow43)
+private def signed5WordRow44 : Nat := 0x0
+private def signed5WordRow45 : Nat := 0x0
+private def signed5WordRow46 : Nat := 0x0
+private def signed5WordRow47 : Nat := 0x0
+private def signed5WordPart44_48 (i : Nat) := if i < 46 then (if i < 45 then signed5WordRow44 else signed5WordRow45) else (if i < 47 then signed5WordRow46 else signed5WordRow47)
+private def signed5WordRow48 : Nat := 0x0
+private def signed5WordRow49 : Nat := 0x0
+private def signed5WordRow50 : Nat := 0x0
+private def signed5WordRow51 : Nat := 0x0
+private def signed5WordPart48_52 (i : Nat) := if i < 50 then (if i < 49 then signed5WordRow48 else signed5WordRow49) else (if i < 51 then signed5WordRow50 else signed5WordRow51)
+private def signed5WordRow52 : Nat := 0x0
+private def signed5WordRow53 : Nat := 0x0
+private def signed5WordRow54 : Nat := 0x0
+private def signed5WordRow55 : Nat := 0x0
+private def signed5WordPart52_56 (i : Nat) := if i < 54 then (if i < 53 then signed5WordRow52 else signed5WordRow53) else (if i < 55 then signed5WordRow54 else signed5WordRow55)
+private def signed5WordRow56 : Nat := 0x0
+private def signed5WordRow57 : Nat := 0x0
+private def signed5WordRow58 : Nat := 0x0
+private def signed5WordRow59 : Nat := 0x0
+private def signed5WordPart56_60 (i : Nat) := if i < 58 then (if i < 57 then signed5WordRow56 else signed5WordRow57) else (if i < 59 then signed5WordRow58 else signed5WordRow59)
+private def signed5WordRow60 : Nat := 0x0
+private def signed5WordRow61 : Nat := 0x0
+private def signed5WordRow62 : Nat := 0x0
+private def signed5WordRow63 : Nat := 0x0
+private def signed5WordPart60_64 (i : Nat) := if i < 62 then (if i < 61 then signed5WordRow60 else signed5WordRow61) else (if i < 63 then signed5WordRow62 else signed5WordRow63)
+private def signed5WordPart0_64 (i : Nat) := if i < 32 then (if i < 16 then (if i < 8 then (if i < 4 then signed5WordPart0_4 i else signed5WordPart4_8 i) else (if i < 12 then signed5WordPart8_12 i else signed5WordPart12_16 i)) else (if i < 24 then (if i < 20 then signed5WordPart16_20 i else signed5WordPart20_24 i) else (if i < 28 then signed5WordPart24_28 i else signed5WordPart28_32 i))) else (if i < 48 then (if i < 40 then (if i < 36 then signed5WordPart32_36 i else signed5WordPart36_40 i) else (if i < 44 then signed5WordPart40_44 i else signed5WordPart44_48 i)) else (if i < 56 then (if i < 52 then signed5WordPart48_52 i else signed5WordPart52_56 i) else (if i < 60 then signed5WordPart56_60 i else signed5WordPart60_64 i)))
+private def signed5Word (i : Nat) := signed5WordPart0_64 i
+def signed5 (i : Nat) := ((signed5Word (i/16)) >>> (64*(i%16))) &&& 0xffffffffffffffff
+private def floor5WordRow0 : Nat := 0x201f9673896400000000000000000000201f967389640000201f967389640000000000000000000000000000000000005119e8b9f5eb00005119e8b9f5eb00000063a17ed06400005119e8b9f5eb00000063a17ed06400000063a17ed0640000003d4dc6e133
+private def floor5WordRow1 : Nat := 0x1b50744e7970000000000000000000038535a000124000038535a0001240000000000000000000000000000000000001f2a50acd08e00001f2a50acd08e0000000000000000000000987658895f00005119e8b9f5eb00005119e8b9f5eb00000063a17ed064
+private def floor5WordRow2 : Nat := 0x38535a0001240000000000000000000001b50744e797000038535a0001240000000000000000000000000000000000001f2a50acd08e000000987658895f00005119e8b9f5eb00001f2a50acd08e000000000000000000005119e8b9f5eb00000063a17ed064
+private def floor5WordRow3 : Nat := 0x245ea640938400000000000000000000245ea64093840000000000000000000000c8b7af5bf1000000000000000000000127c73aca86000000000000000000001f2a50acd08e000000000000000000001f2a50acd08e000000000000000000005119e8b9f5eb
+private def floor5WordPart0_4 (i : Nat) := if i < 2 then (if i < 1 then floor5WordRow0 else floor5WordRow1) else (if i < 3 then floor5WordRow2 else floor5WordRow3)
+private def floor5WordRow4 : Nat := 0xdef67090ad0000000000000000000000def67090ad000000000000000000007a96dd6ca35d0000000000000000000000c8b7af5bf1000038535a0001240000000000000000000038535a00012400000000000000000000201f967389640000000000000000
+private def floor5WordRow5 : Nat := 0x75c7081d85c000000000000000000000000000000000000000000000000000000def67090ad00000000000000000000245ea64093840000000000000000000001b50744e7970000000000000000000038535a00012400000000000000000000201f96738964
+private def floor5WordRow6 : Nat := 0x75c7081d85c0000000000000000000000def67090ad00000000000000000000245ea64093840000000000000000000038535a0001240000000000000000000001b50744e79700000000000000000000201f96738964
+private def floor5WordRow7 : Nat := 0x0
+private def floor5WordPart4_8 (i : Nat) := if i < 6 then (if i < 5 then floor5WordRow4 else floor5WordRow5) else (if i < 7 then floor5WordRow6 else floor5WordRow7)
+private def floor5WordRow8 : Nat := 0x38535a0001240000000000000000000038535a000124000001b50744e79700000000000000000000000000000000000000987658895f00001f2a50acd08e00005119e8b9f5eb00001f2a50acd08e00005119e8b9f5eb000000000000000000000063a17ed064
+private def floor5WordRow9 : Nat := 0x245ea6409384000000000000000000000000000000000000245ea6409384000000c8b7af5bf10000000000000000000000000000000000000127c73aca8600001f2a50acd08e0000000000000000000000000000000000001f2a50acd08e00005119e8b9f5eb
+private def floor5WordRow10 : Nat := 0x245ea64093840000245ea6409384000000c8b7af5bf1000000000000000000000000000000000000000000000000000000000000000000000127c73aca8600001f2a50acd08e00001f2a50acd08e00005119e8b9f5eb
+private def floor5WordRow11 : Nat := 0x9f07840efc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000987658895f
+private def floor5WordPart8_12 (i : Nat) := if i < 10 then (if i < 9 then floor5WordRow8 else floor5WordRow9) else (if i < 11 then floor5WordRow10 else floor5WordRow11)
+private def floor5WordRow12 : Nat := 0xbe27a5dca79000000000000000000000be27a5dca790000000000000000000000000000000000000000000000000000009f07840efc0000245ea6409384000000c8b7af5bf10000245ea6409384000000c8b7af5bf1000001b50744e7970000000000000000
+private def floor5WordRow13 : Nat := 0x41b7668ba000000000000000000000000000000000000000000000000000000be27a5dca790000000000000000000000000000000000000000000000000000245ea6409384000000000000000000000000000000000000000000000000000038535a000124
+private def floor5WordRow14 : Nat := 0x41b7668ba0000000000000000000000be27a5dca79000000000000000000000000000000000000000000000000000000000000000000000000000000000000245ea64093840000000000000000000038535a000124
+private def floor5WordRow15 : Nat := 0x0
+private def floor5WordPart12_16 (i : Nat) := if i < 14 then (if i < 13 then floor5WordRow12 else floor5WordRow13) else (if i < 15 then floor5WordRow14 else floor5WordRow15)
+private def floor5WordRow16 : Nat := 0xdef67090ad00000000000000000000000000000000000000def67090ad00007a96dd6ca35d0000000000000000000038535a000124000000c8b7af5bf10000000000000000000038535a0001240000201f9673896400000000000000000000000000000000
+private def floor5WordRow17 : Nat := 0x75c7081d85c000000000000000000000000000000000000000000000000000000def67090ad000000000000000000000000000000000000245ea6409384000001b50744e79700000000000000000000000000000000000038535a0001240000201f96738964
+private def floor5WordRow18 : Nat := 0xbe27a5dca790000000000000000000000000000000000000be27a5dca79000000000000000000000000000000000000245ea64093840000009f07840efc000000c8b7af5bf10000245ea6409384000001b50744e797000000c8b7af5bf10000000000000000
+private def floor5WordRow19 : Nat := 0x41b7668ba000000000000000000000000000000000000000000000000000000be27a5dca790000000000000000000000000000000000000000000000000000245ea6409384000000000000000000000000000000000000000000000000000038535a000124
+private def floor5WordPart16_20 (i : Nat) := if i < 18 then (if i < 17 then floor5WordRow16 else floor5WordRow17) else (if i < 19 then floor5WordRow18 else floor5WordRow19)
+private def floor5WordRow20 : Nat := 0xbe27a5dca7900000be27a5dca7900000000000000000000000000000000000000def67090ad000000def67090ad00007a96dd6ca35d
+private def floor5WordRow21 : Nat := 0x0
+private def floor5WordRow22 : Nat := 0x41b7668ba0000000000000000000000be27a5dca7900000000000000000000075c7081d85c0000000000000000000000def67090ad
+private def floor5WordRow23 : Nat := 0x0
+private def floor5WordPart20_24 (i : Nat) := if i < 22 then (if i < 21 then floor5WordRow20 else floor5WordRow21) else (if i < 23 then floor5WordRow22 else floor5WordRow23)
+private def floor5WordRow24 : Nat := 0x75c7081d85c000000def67090ad000000000000000000000000000000000000245ea6409384000038535a00012400000000000000000000000000000000000001b50744e7970000201f96738964
+private def floor5WordRow25 : Nat := 0x0
+private def floor5WordRow26 : Nat := 0x41b7668ba000000be27a5dca790000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000245ea6409384000038535a000124
+private def floor5WordRow27 : Nat := 0x0
+private def floor5WordPart24_28 (i : Nat) := if i < 26 then (if i < 25 then floor5WordRow24 else floor5WordRow25) else (if i < 27 then floor5WordRow26 else floor5WordRow27)
+private def floor5WordRow28 : Nat := 0x41b7668ba000000be27a5dca79000000000000000000000000000000000000075c7081d85c000000def67090ad
+private def floor5WordRow29 : Nat := 0x0
+private def floor5WordRow30 : Nat := 0x0
+private def floor5WordRow31 : Nat := 0x0
+private def floor5WordPart28_32 (i : Nat) := if i < 30 then (if i < 29 then floor5WordRow28 else floor5WordRow29) else (if i < 31 then floor5WordRow30 else floor5WordRow31)
+private def floor5WordRow32 : Nat := 0xdef67090ad000000def67090ad00007a96dd6ca35d0000000000000000000038535a000124000038535a0001240000201f96738964000000c8b7af5bf1000000000000000000000000000000000000000000000000
+private def floor5WordRow33 : Nat := 0xbe27a5dca7900000be27a5dca79000000000000000000000000000000000000245ea64093840000245ea6409384000001b50744e7970000009f07840efc000000c8b7af5bf1000000c8b7af5bf10000000000000000
+private def floor5WordRow34 : Nat := 0x75c7081d85c0000000000000000000000def67090ad00000000000000000000000000000000000000000000000000000000000000000000245ea6409384000001b50744e797000038535a0001240000201f96738964
+private def floor5WordRow35 : Nat := 0x41b7668ba0000000000000000000000be27a5dca79000000000000000000000000000000000000000000000000000000000000000000000000000000000000245ea64093840000000000000000000038535a000124
+private def floor5WordPart32_36 (i : Nat) := if i < 34 then (if i < 33 then floor5WordRow32 else floor5WordRow33) else (if i < 35 then floor5WordRow34 else floor5WordRow35)
+private def floor5WordRow36 : Nat := 0xbe27a5dca790000000000000000000000def67090ad00000be27a5dca790000000000000000000000def67090ad00007a96dd6ca35d
+private def floor5WordRow37 : Nat := 0x41b7668ba000000000000000000000075c7081d85c000000000000000000000be27a5dca790000000000000000000000def67090ad
+private def floor5WordRow38 : Nat := 0x0
+private def floor5WordRow39 : Nat := 0x0
+private def floor5WordPart36_40 (i : Nat) := if i < 38 then (if i < 37 then floor5WordRow36 else floor5WordRow37) else (if i < 39 then floor5WordRow38 else floor5WordRow39)
+private def floor5WordRow40 : Nat := 0x75c7081d85c000000def67090ad00000000000000000000000000000000000000000000000000000000000000000000245ea6409384000038535a000124000001b50744e7970000201f96738964
+private def floor5WordRow41 : Nat := 0x41b7668ba000000be27a5dca790000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000245ea6409384000038535a000124
+private def floor5WordRow42 : Nat := 0x0
+private def floor5WordRow43 : Nat := 0x0
+private def floor5WordPart40_44 (i : Nat) := if i < 42 then (if i < 41 then floor5WordRow40 else floor5WordRow41) else (if i < 43 then floor5WordRow42 else floor5WordRow43)
+private def floor5WordRow44 : Nat := 0x41b7668ba000000be27a5dca790000075c7081d85c000000def67090ad
+private def floor5WordRow45 : Nat := 0x0
+private def floor5WordRow46 : Nat := 0x0
+private def floor5WordRow47 : Nat := 0x0
+private def floor5WordPart44_48 (i : Nat) := if i < 46 then (if i < 45 then floor5WordRow44 else floor5WordRow45) else (if i < 47 then floor5WordRow46 else floor5WordRow47)
+private def floor5WordRow48 : Nat := 0xbe27a5dca79000000def67090ad00000be27a5dca79000000def67090ad000000000000000000007a96dd6ca35d
+private def floor5WordRow49 : Nat := 0x41b7668ba00000075c7081d85c0000000000000000000000000000000000000be27a5dca79000000def67090ad
+private def floor5WordRow50 : Nat := 0x41b7668ba00000075c7081d85c00000be27a5dca79000000def67090ad
+private def floor5WordRow51 : Nat := 0x0
+private def floor5WordPart48_52 (i : Nat) := if i < 50 then (if i < 49 then floor5WordRow48 else floor5WordRow49) else (if i < 51 then floor5WordRow50 else floor5WordRow51)
+private def floor5WordRow52 : Nat := 0x0
+private def floor5WordRow53 : Nat := 0x0
+private def floor5WordRow54 : Nat := 0x0
+private def floor5WordRow55 : Nat := 0x0
+private def floor5WordPart52_56 (i : Nat) := if i < 54 then (if i < 53 then floor5WordRow52 else floor5WordRow53) else (if i < 55 then floor5WordRow54 else floor5WordRow55)
+private def floor5WordRow56 : Nat := 0x0
+private def floor5WordRow57 : Nat := 0x0
+private def floor5WordRow58 : Nat := 0x0
+private def floor5WordRow59 : Nat := 0x0
+private def floor5WordPart56_60 (i : Nat) := if i < 58 then (if i < 57 then floor5WordRow56 else floor5WordRow57) else (if i < 59 then floor5WordRow58 else floor5WordRow59)
+private def floor5WordRow60 : Nat := 0x0
+private def floor5WordRow61 : Nat := 0x0
+private def floor5WordRow62 : Nat := 0x0
+private def floor5WordRow63 : Nat := 0x0
+private def floor5WordPart60_64 (i : Nat) := if i < 62 then (if i < 61 then floor5WordRow60 else floor5WordRow61) else (if i < 63 then floor5WordRow62 else floor5WordRow63)
+private def floor5WordPart0_64 (i : Nat) := if i < 32 then (if i < 16 then (if i < 8 then (if i < 4 then floor5WordPart0_4 i else floor5WordPart4_8 i) else (if i < 12 then floor5WordPart8_12 i else floor5WordPart12_16 i)) else (if i < 24 then (if i < 20 then floor5WordPart16_20 i else floor5WordPart20_24 i) else (if i < 28 then floor5WordPart24_28 i else floor5WordPart28_32 i))) else (if i < 48 then (if i < 40 then (if i < 36 then floor5WordPart32_36 i else floor5WordPart36_40 i) else (if i < 44 then floor5WordPart40_44 i else floor5WordPart44_48 i)) else (if i < 56 then (if i < 52 then floor5WordPart48_52 i else floor5WordPart52_56 i) else (if i < 60 then floor5WordPart56_60 i else floor5WordPart60_64 i)))
+private def floor5Word (i : Nat) := floor5WordPart0_64 i
+def floor5 (i : Nat) := ((floor5Word (i/16)) >>> (64*(i%16))) &&& 0xffffffffffffffff
+private def curve6Tree0_7 (n : Nat) := if n<4868 then (if n<2696 then (if n==2433 then 0x1c5f300abc00000000000000000000000000000000 else 0) else (if n<4481 then (if n==2696 then 0x182c7fd6e6300000000000000000000000000000000 else 0) else (if n==4481 then 0x1c5f300abc00000000000000000000000000000000 else 0))) else (if n<6402 then (if n<6274 then (if n==4868 then 0x182c7fd6e6300000000000000000000000000000000 else 0) else (if n==6274 then 0x1c5f300abc00000000000000000000000000000000 else 0)) else (if n<8290 then (if n==6402 then 0x1c5f300abc00000000000000000000000000000000 else 0) else (if n==8290 then 0x1c5f300abc00000000000000000000000000000000 else 0)))
+private def curve6Tree7_14 (n : Nat) := if n<12456 then (if n<10440 then (if n==8744 then 0x182c7fd6e6300000000000000000000000000000000 else 0) else (if n<10536 then (if n==10440 then 0x79dba473fb00000000000000000000000000000000 else 0) else (if n==10536 then 0x79dba473fb00000000000000000000000000000000 else 0))) else (if n<13061 then (if n<12612 then (if n==12456 then 0x79dba473fb00000000000000000000000000000000 else 0) else (if n==12612 then 0x79dba473fb00000000000000000000000000000000 else 0)) else (if n<16482 then (if n==13061 then 0x1d66aad72a else 0) else (if n==16482 then 0x1c5f300abc00000000000000000000000000000000 else 0)))
+private def curve6Tree14_21 (n : Nat) := if n<19081 then (if n<18600 then (if n==16964 then 0x182c7fd6e6300000000000000000000000000000000 else 0) else (if n<18756 then (if n==18600 then 0x79dba473fb00000000000000000000000000000000 else 0) else (if n==18756 then 0x79dba473fb00000000000000000000000000000000 else 0))) else (if n<20772 then (if n<20676 then (if n==19081 then 0x1d66aad72a else 0) else (if n==20676 then 0x79dba473fb00000000000000000000000000000000 else 0)) else (if n<24609 then (if n==20772 then 0x79dba473fb00000000000000000000000000000000 else 0) else (if n==24609 then 0x1c5f300abc00000000000000000000000000000000 else 0)))
+private def curve6Tree21_28 (n : Nat) := if n<37124 then (if n<25473 then (if n==24641 then 0x1c5f300abc00000000000000000000000000000000 else 0) else (if n<34952 then (if n==25473 then 0x7a923fc86c else 0) else (if n==34952 then 0x182c7fd6e6300000000000000000000000000000000 else 0))) else (if n<41257 then (if n<41000 then (if n==37124 then 0x182c7fd6e6300000000000000000000000000000000 else 0) else (if n==41000 then 0x182c7fd6e6300000000000000000000000000000000 else 0)) else (if n<49220 then (if n==41257 then 0x1d66aad72a else 0) else (if n==49220 then 0x182c7fd6e6300000000000000000000000000000000 else 0)))
+private def curve6Tree28_35 (n : Nat) := if n<82569 then (if n<57729 then (if n==49349 then 0x1d66aad72a else 0) else (if n<70433 then (if n==57729 then 0x7a923fc86c else 0) else (if n==70433 then 0x1d66aad72a else 0))) else (if n<106761 then (if n<82721 then (if n==82569 then 0x164253c802bf000012d33eaa5f64 else 0) else (if n==82721 then 0x12d33eaa5f64 else 0)) else (if n<116801 then (if n==106761 then 0x164253c802bf000012d33eaa5f64 else 0) else (if n==116801 then 0x1d66aad72a else 0)))
+private def curve6Tree35_42 (n : Nat) := if n<140037 then (if n<133825 then (if n==116993 then 0x12d33eaa5f64 else 0) else (if n<139969 then (if n==133825 then 0x1d66aad72a else 0) else (if n==139969 then 0x164253c802bf000012d33eaa5f64 else 0))) else (if n<176257 then (if n<176161 then (if n==140037 then 0x12d33eaa5f64 else 0) else (if n==176161 then 0x1d66aad72a else 0)) else (if n<180357 then (if n==176257 then 0x164253c802bf000012d33eaa5f64 else 0) else (if n==180357 then 0x12d33eaa5f64 else 0)))
+private def curve6Tree42_49 (n : Nat) := if n<263171 then (if n<253953 then (if n==197505 then 0x7a923fc86c else 0) else (if n<262163 then (if n==253953 then 0x7a923fc86c else 0) else (if n==262163 then 0x5dc0e394b900000000000000000000000000000000 else 0))) else (if n<270505 then (if n<270504 then (if n==263171 then 0x5dc0e394b900000000000000000000000000000000 else 0) else (if n==270504 then 0x115b61b324a200000000000000000000000000000000 else 0)) else (if n<270661 then (if n==270505 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0) else (if n==270661 then 0xc1de9bf3dd00000000000000000000000000000000 else 0)))
+private def curve6Tree49_57 (n : Nat) := if n<278697 then (if n<272649 then (if n<272521 then (if n==272520 then 0x115b61b324a200000000000000000000000000000000 else 0) else (if n==272521 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0)) else (if n<272777 then (if n==272649 then 0xc1de9bf3dd00000000000000000000000000000000 else 0) else (if n==272777 then 0xfbe99e9f6b900000000000000000000000000000000 else 0))) else (if n<278853 then (if n<278852 then (if n==278697 then 0xc1de9bf3dd00000000000000000000000000000000 else 0) else (if n==278852 then 0x115b61b324a200000000000000000000000000000000 else 0)) else (if n<282757 then (if n==278853 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0) else (if n==282757 then 0xc1de9bf3dd00000000000000000000000000000000 else 0)))
+private def curve6Tree57_64 (n : Nat) := if n<286889 then (if n<282885 then (if n==282884 then 0x115b61b324a200000000000000000000000000000000 else 0) else (if n<283013 then (if n==282885 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0) else (if n==283013 then 0xfbe99e9f6b900000000000000000000000000000000 else 0))) else (if n<328005 then (if n<287045 then (if n==286889 then 0xfbe99e9f6b900000000000000000000000000000000 else 0) else (if n==287045 then 0xfbe99e9f6b900000000000000000000000000000000 else 0)) else (if n<328069 then (if n==328005 then 0x1d66aad72a else 0) else (if n==328069 then 0x15fb87720e800000000000000000000000000000000 else 0)))
+private def curve6Tree64_71 (n : Nat) := if n<348289 then (if n<336197 then (if n==336193 then 0x3e24e1393fb10000164253c802bf000012d33eaa5f64 else 0) else (if n<348165 then (if n==336197 then 0x6cb45d8ee700000000000000000000000000000000 else 0) else (if n==348165 then 0x1d66aad72a else 0))) else (if n<352261 then (if n<348293 then (if n==348289 then 0x3e24e1393fb10000164253c802bf000012d33eaa5f64 else 0) else (if n==348293 then 0x6cb45d8ee700000000000000000000000000000000 else 0)) else (if n<393385 then (if n==352261 then 0x15fb87720e800000000000000000000000000000000 else 0) else (if n==393385 then 0x1d66aad72a else 0)))
+private def curve6Tree71_78 (n : Nat) := if n<403721 then (if n<403465 then (if n==393609 then 0x15fb87720e800000000000000000000000000000000 else 0) else (if n<403713 then (if n==403465 then 0x1d66aad72a else 0) else (if n==403713 then 0x3e24e1393fb10000000000000000000012d33eaa5f64 else 0))) else (if n<409769 then (if n<409761 then (if n==403721 then 0x6cb45d8ee700000000000000000000000000000000 else 0) else (if n==409761 then 0x3e24e1393fb10000000000000000000012d33eaa5f64 else 0)) else (if n<417801 then (if n==409769 then 0x6cb45d8ee700000000000000000000000000000000 else 0) else (if n==417801 then 0x15fb87720e800000000000000000000000000000000 else 0)))
+private def curve6Tree78_85 (n : Nat) := if n<525315 then (if n<483329 then (if n==459137 then 0x7a923fc86c else 0) else (if n<524307 then (if n==483329 then 0x7a923fc86c else 0) else (if n==524307 then 0x5dc0e394b900000000000000000000000000000000 else 0))) else (if n<526506 then (if n<526504 then (if n==525315 then 0x5dc0e394b900000000000000000000000000000000 else 0) else (if n==526504 then 0x115b61b324a200000000000000000000000000000000 else 0)) else (if n<526662 then (if n==526506 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0) else (if n==526662 then 0xc1de9bf3dd00000000000000000000000000000000 else 0)))
+private def curve6Tree85_92 (n : Nat) := if n<530602 then (if n<528708 then (if n==528554 then 0xc1de9bf3dd00000000000000000000000000000000 else 0) else (if n<528710 then (if n==528708 then 0x115b61b324a200000000000000000000000000000000 else 0) else (if n==528710 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0))) else (if n<534568 then (if n<530758 then (if n==530602 then 0xfbe99e9f6b900000000000000000000000000000000 else 0) else (if n==530758 then 0xfbe99e9f6b900000000000000000000000000000000 else 0)) else (if n<534570 then (if n==534568 then 0x115b61b324a200000000000000000000000000000000 else 0) else (if n==534570 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0)))
+private def curve6Tree92_99 (n : Nat) := if n<544836 then (if n<534634 then (if n==534602 then 0xc1de9bf3dd00000000000000000000000000000000 else 0) else (if n<544806 then (if n==534634 then 0xfbe99e9f6b900000000000000000000000000000000 else 0) else (if n==544806 then 0xc1de9bf3dd00000000000000000000000000000000 else 0))) else (if n<544870 then (if n<544838 then (if n==544836 then 0x115b61b324a200000000000000000000000000000000 else 0) else (if n==544838 then 0x18a1e6cf1c2300000000000000000000000000000000 else 0)) else (if n<589926 then (if n==544870 then 0xfbe99e9f6b900000000000000000000000000000000 else 0) else (if n==589926 then 0x15fb87720e800000000000000000000000000000000 else 0)))
+private def curve6Tree99_106 (n : Nat) := if n<610338 then (if n<592198 then (if n==592194 then 0x3e24e1393fb100000000000000000000000000000000 else 0) else (if n<595974 then (if n==592198 then 0x6cb45d8ee700000000000000000000000000000000 else 0) else (if n==595974 then 0x15fb87720e800000000000000000000000000000000 else 0))) else (if n<655466 then (if n<610342 then (if n==610338 then 0x3e24e1393fb100000000000000000000000000000000 else 0) else (if n==610342 then 0x6cb45d8ee700000000000000000000000000000000 else 0)) else (if n<659618 then (if n==655466 then 0x15fb87720e800000000000000000000000000000000 else 0) else (if n==659618 then 0x3e24e1393fb100000000000000000000000000000000 else 0)))
+private def curve6Tree106_114 (n : Nat) := if n<788620 then (if n<665666 then (if n<661514 then (if n==659626 then 0x6cb45d8ee700000000000000000000000000000000 else 0) else (if n==661514 then 0x15fb87720e800000000000000000000000000000000 else 0)) else (if n<665674 then (if n==665666 then 0x3e24e1393fb100000000000000000000000000000000 else 0) else (if n==665674 then 0x6cb45d8ee700000000000000000000000000000000 else 0))) else (if n<794668 then (if n<790796 then (if n==788620 then 0x445fbb130300000000000000000000000000000000 else 0) else (if n==790796 then 0x445fbb130300000000000000000000000000000000 else 0)) else (if n<802892 then (if n==794668 then 0x445fbb130300000000000000000000000000000000 else 0) else (if n==802892 then 0x445fbb130300000000000000000000000000000000 else 0)))
+private def curve6Tree0_114 (n : Nat) := if n<282884 then (if n<49349 then (if n<16964 then (if n<8744 then curve6Tree0_7 n else curve6Tree7_14 n) else (if n<24641 then curve6Tree14_21 n else curve6Tree21_28 n)) else (if n<197505 then (if n<116993 then curve6Tree28_35 n else curve6Tree35_42 n) else (if n<272520 then curve6Tree42_49 n else curve6Tree49_57 n))) else (if n<528554 then (if n<393609 then (if n<336193 then curve6Tree57_64 n else curve6Tree64_71 n) else (if n<459137 then curve6Tree71_78 n else curve6Tree78_85 n)) else (if n<592194 then (if n<534602 then curve6Tree85_92 n else curve6Tree92_99 n) else (if n<659626 then curve6Tree99_106 n else curve6Tree106_114 n)))
+def curve6 (n : Nat) := curve6Tree0_114 n
+end TuranK4Minus.JointData.Roots

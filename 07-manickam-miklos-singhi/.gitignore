@@ -1,0 +1,22 @@
+# Lean 4 build cache
+lean/.lake/
+.lake/
+
+# Python virtualenvs & caches
+.venv/
+__pycache__/
+*.pyc
+
+# Compiled binaries & Rust/C++ build artifacts
+experiments/target/
+experiments/search_mms
+experiments/*.out
+experiments/*.bin
+experiments/*_bin
+*.o
+
+# Downloaded third-party reference archives
+ref/
+
+# OS files
+.DS_Store

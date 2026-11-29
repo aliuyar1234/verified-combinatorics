@@ -1,0 +1,10 @@
+{"kind": "abb", "a": 83, "b": 52, "n": 587392, "vertices": 1476, "edges": 60112, "replayed": "UNSAT"}
+{"kind": "abb", "a": 49, "b": 31, "n": 123138, "vertices": 2355, "edges": 179280, "replayed": "UNSAT"}
+{"kind": "abb", "a": 31, "b": 3, "n": 30970, "vertices": 1134, "edges": 30927, "replayed": "UNSAT"}
+{"kind": "abb", "a": 31, "b": 19, "n": 31962, "vertices": 1065, "edges": 42840, "replayed": "UNSAT"}
+{"kind": "abb", "a": 34, "b": 21, "n": 41923, "vertices": 1128, "edges": 53443, "replayed": "UNSAT"}
+{"kind": "abb", "a": 55, "b": 34, "n": 173196, "vertices": 1560, "edges": 84865, "replayed": "UNSAT"}
+{"kind": "aab", "a": 7, "b": 8, "n": 2744, "vertices": 235, "edges": 4593, "replayed": "UNSAT"}
+{"kind": "aab", "a": 7, "b": 9, "n": 3087, "vertices": 416, "edges": 14162, "replayed": "UNSAT"}
+{"kind": "aab", "a": 7, "b": 10, "n": 3430, "vertices": 193, "edges": 2749, "replayed": "UNSAT"}
+{"kind": "aab", "a": 7, "b": 11, "n": 3773, "vertices": 292, "edges": 7110, "replayed": "UNSAT"}

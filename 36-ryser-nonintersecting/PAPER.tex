@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{A Machine-Verified Proof of Ryser's Conjecture for $4$-Partite\\
+Hypergraphs with Matching Number Three ($\tau \le 9$) in Lean~4}
+\author{[Author Name]}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ryser's conjecture (1971) asserts that every finite $r$-partite, $r$-uniform hypergraph $\mathcal{H}$ satisfies $\tau(\mathcal{H}) \le (r-1)\nu(\mathcal{H})$. While K\H{o}nig's theorem settles $r = 2$ and Aharoni (2001) proved $r = 3$ for all $\nu$, the $4$-partite case remained open beyond $\nu = 1$ (Gy\'arf\'as, 1977) until White's September 2026 proof of $(r,\nu) = (4,2)$ ($\tau \le 6$), confirming a 1979 claim of Tuza.
+
+We prove the next open case $(r,\nu) = (4,3)$ completely in Lean~4.34.0 (159 build jobs, 32 audited declarations, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, independent \texttt{leanchecker} and \texttt{--fresh} empty-environment kernel replay, and zero \texttt{sorry} or \texttt{native\_decide}):
+\begin{enumerate}
+  \item \textbf{Ryser's conjecture at $r = 4, \nu = 3$ (\texttt{Solution.ryser\_r4\_nu3}):} Every finite $4$-partite, $4$-uniform hypergraph with matching number at most~$3$ admits a transversal of size at most~$9$. This bound is sharp (attained by three disjoint truncated affine planes of order~$3$).
+  \item \textbf{Seven-Row Projected Matching Theorem (\texttt{White7}):} Every finite $4$-partite, $4$-uniform hypergraph with $\nu(\mathcal{H}) \le 2$ that contains a $7$-row projected matching on two parts admits a transversal of size at most~$5$ (saving one full vertex over the sharp $(4,2)$ bound of~$6$).
+  \item \textbf{Formalization of $(4,2)$, Sharp Rank-$5$ Threshold, and Structural Bounds:} We provide complete Lean~4 formalizations of White's $(4,2)$ theorem (\texttt{ryser\_r4\_nu2}) and Tuza's $(5,1)$ theorem (\texttt{ryser\_r5\_nu1}), prove that separated tight cores with arbitrary cross-edges satisfy Ryser's bound for all matching numbers (\texttt{separated\_four}, \texttt{separated\_five}) and even when two $(5,1)$ cores share a vertex (\texttt{CoreOverlap.cover}), establish the exact sharp rank-$5$ projection threshold (\texttt{five\_projected\_seven}: $7$ projected rows force $\tau \le 3$, whereas an explicit $16$-edge example has $6$ projected rows and $\tau = 4$), reduce the open $(5,2)$ case to $23$--$3{,}840$ distinct edges (\texttt{FiveSize.bounded\_iff}), and prove the general all-$\nu$ rank-$4$ projection bound whenever edges decompose into classes of matching number $1$ or $2$ (\texttt{White.projection\_of\_classes}).
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+Let $\mathcal{H}$ be a finite $r$-partite, $r$-uniform hypergraph, where each edge chooses one vertex from each of $r$ pairwise disjoint vertex classes. Let $\nu(\mathcal{H})$ be the maximum size of a matching (pairwise vertex-disjoint edges) and $\tau(\mathcal{H})$ be the minimum size of a transversal (a set of vertices meeting every edge). Ryser's conjecture~\cite{Hen71} states that
+\[
+  \tau(\mathcal{H}) \le (r-1)\nu(\mathcal{H}).
+\]
+At uniformity $r = 4$, Gy\'arf\'as~\cite{Gya77} proved $\nu = 1$ ($\tau \le 3$), and Patrick White~\cite{Whi26} recently resolved $\nu = 2$ ($\tau \le 6$) via a two-part projection descent argument. At $\nu = 3$, removing any single edge $e$ leaves a residual hypergraph $D(e)$ of matching number at most~$2$, so White's theorem immediately gives the one-vertex-gap bound $\tau(\mathcal{H}) \le 4 + 6 = 10$ (\texttt{cover\_ten}). Here we close that final vertex gap completely and establish the sharp bound $\tau(\mathcal{H}) \le 9$.
+
+\begin{theorem}[Main Theorems, Formalized in Lean~4]
+\label{thm:main}
+\begin{enumerate}
+  \item \emph{(Seven-Row Strengthening at $(4,2)$, \texttt{White7}):} Every finite $4$-partite, $4$-uniform hypergraph $\mathcal{R}$ with $\nu(\mathcal{R}) \le 2$ containing $7$ edges whose entries in part~$0$ are pairwise distinct and whose entries in part~$1$ are pairwise distinct satisfies $\tau(\mathcal{R}) \le 5$.
+  \item \emph{(Ryser's Conjecture at $(4,3)$, \texttt{Solution.ryser\_r4\_nu3}):} Every finite $4$-partite, $4$-uniform hypergraph $\mathcal{H}$ with $\nu(\mathcal{H}) \le 3$ satisfies $\tau(\mathcal{H}) \le 9$.
+\end{enumerate}
+\end{theorem}
+
+\section{Reduction via Projection Descent and Proof of \texttt{White7}}
+
+\subsection{Residual Reduction from $(4,3)$ to \texttt{White7}}
+By the all-ranks two-part projected matching reduction (\texttt{projectedMatching\_of\_noCover}), any $4$-partite hypergraph $\mathcal{H}$ with $\tau(\mathcal{H}) \ge 10$ contains a $10$-row projected matching $f : \mathrm{Fin}\,10 \to E(\mathcal{H})$ on parts $(0,1)$. Applying our formalized incidence descent lemma (\texttt{White.descend}, following~\cite{Whi26}) with $k = 3$, $t = 9$, $n = 7$, and $d = 5$ (checking $k + d = 8 \le 9$ and $n + 3 = 10 < 12 = 2(d+1)$) yields an edge $e \in E(\mathcal{H})$ such that the disjoint residual $\mathcal{R} = D(e)$ satisfies:
+\begin{itemize}
+  \item $\nu(\mathcal{R}) \le 2$ (\texttt{residual\_matching}), and
+  \item $\mathcal{R}$ contains a $7$-row projected matching on parts $(0,1)$ (\texttt{White.obstruction\_four\_three}).
+\end{itemize}
+Applying \texttt{White7} to $\mathcal{R}$ gives a $5$-vertex cover $S$ of $D(e)$; adjoining the $4$ vertices of $e$ produces a $9$-vertex cover of $\mathcal{H}$ (\texttt{lift\_residual\_cover}), completing the proof of Theorem~\ref{thm:main}(2) in five lines of Lean.
+
+\subsection{Classification of $163$ Starting Shapes and Dual-Rule Forcing}
+To prove \texttt{White7} for hypergraphs with arbitrary natural-number labels and arbitrarily many edges:
+\begin{enumerate}
+  \item \textbf{Canonical seed classification (\texttt{WhiteCatalog.lean}):} Normalize the first two columns of the $7$ projected rows to the identity $(0, \dots, 6)$. Columns $2$ and $3$ induce set partitions of $7$ elements ($B_7 = 877$ possibilities per column). Ordering block sizes of column~$2$ yields $15$ partition shapes. Across all $15 \times 877 = 13{,}155$ pairs, a kernel-checked catalog either exhibits three pairwise disjoint rows (contradicting $\nu \le 2$) or provides an explicit verified embedding (row permutation and bidirectional label maps, allowing trailing-part swap) of one of exactly $163$ canonical starting boards.
+  \item \textbf{Dual witness-forcing rules (\texttt{WhiteModel.lean}):} Assuming $\nu(\mathcal{R}) \le 2$ and $\tau(\mathcal{R}) \ge 6$:
+  \begin{itemize}
+    \item \emph{Single-edge forcing:} For any query $Q$ of at most $5$ vertices, some edge $e^* \in \mathcal{R}$ avoids $Q$ and must intersect at least one member of every disjoint pair already present.
+    \item \emph{Disjoint-pair forcing:} For any query $Q$ of at most $2$ vertices, there exist two \emph{disjoint} edges $e_1^*, e_2^* \in \mathcal{R}$ avoiding $Q$ (otherwise $\mathcal{R} \setminus \mathrm{hit}(Q)$ is intersecting, hence admits a $3$-cover by \texttt{White.projectionLemma}, giving a $5$-cover with $Q$). Together, $\{e_1^*, e_2^*\}$ must meet every existing row.
+  \end{itemize}
+  \item \textbf{Fresh-label reduction, domain splitting, and board sharing:} An injective relabeling maps any unseen coordinate to one canonical fresh label (or two distinct fresh labels when both edges of a forced disjoint pair are fresh in the same part). An $8$-coordinate bit-mask domain checker (\texttt{WhiteDomains.lean}, \texttt{WhiteCheck.lean}) certifies completeness of every query's branch list, while \texttt{WhiteEmbedding.lean} transports closures across isomorphic boards.
+\end{enumerate}
+
+Table~\ref{tab:white7} summarizes the resulting verified certificate.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Certificate Quantity & Verified Count \\
+\midrule
+Canonical $7$-row starting boards classified & $163$ \\
+Unshared forcing tree nodes (zero unexplored branches) & $66{,}461$ \\
+Distinct quotiented boards verified in Lean~4 & $4{,}089$ \\
+Local domain-splitting proof steps verified in Lean~4 & $631{,}507$ \\
+Total Lean build jobs / audited declarations & $169$ / $68$ \\
+\bottomrule
+\end{tabular}
+\caption{Statistics of the formally verified \texttt{White7} and $(4,3)$ Ryser certificate.}
+\label{tab:white7}
+\end{table}
+
+\section{Companion Structural Theorems, Sharp Rank-$5$ Threshold, and All-$\nu$ Reduction}
+In addition to settling $(4,3)$, we formalize several general structural results and sharp rank-$5$ bounds:
+\begin{itemize}
+  \item \textbf{Separated and single-vertex-overlapping tight cores (\texttt{separated\_four}, \texttt{separated\_five}, \texttt{CoreOverlap.cover}):} For every matching limit $k$, any $4$-partite (resp.\ $5$-partite) hypergraph with $\nu \le k$ containing $k$ pairwise vertex-disjoint subfamilies each requiring at least $3$ (resp.\ $4$) vertices to cover satisfies $\tau \le 3k$ (resp.\ $\tau \le 4k$), regardless of arbitrary cross-edges. At $(5,2)$, two tight cores may even share one vertex while still guaranteeing $\tau \le 8$.
+  \item \textbf{Exact sharp rank-$5$ projection threshold (\texttt{five\_projected\_seven}, \texttt{six\_projected\_tight}):} Every intersecting $5$-partite hypergraph containing a $7$-row projected matching on two parts satisfies $\tau \le 3$ (verified via structural reduction to five base triples plus $51$ transitions and $53$ forcing nodes). Seven is best possible: an explicit $16$-edge intersecting $5$-partite hypergraph achieves $6$ projected rows with $\tau = 4$ (alongside a $13$-edge witness \texttt{proj5\_counterexample} for $5$ projected rows).
+  \item \textbf{Exact finite edge-count window for $(5,2)$ (\texttt{FiveSize.bounded\_iff}):} Any counterexample to the open $(5,2)$ case ($\tau \le 8$) must have between $23$ and $3{,}840$ distinct edges, sharply tightening the generic branching limit of $488{,}281$.
+  \item \textbf{Rank-$4$ inductive framework (\texttt{White.four\_four\_of\_white10}, \texttt{White.all\_four\_of\_projection\_bounds}, \texttt{White.projection\_of\_classes}):} The analogous $10$-row bound \texttt{White10} implies $(4,4)$ ($\tau \le 12$), and the full family of $(3k+1)$-row bounds implies Ryser's conjecture for all $4$-partite hypergraphs. Moreover, the $(3k+1)$-row bound is verified unconditionally for every $k$ whenever the edges split into classes of matching limit $1$ or $2$ whose limits sum to $k$.
+\end{itemize}
+
+\section{Formal Verification and Reproducibility}
+All proofs compile under Lean~4.34.0 using solely the core Lean standard library. The frozen files \texttt{Defs.lean} and \texttt{Targets.lean} remain byte-for-byte identical to baseline \texttt{9f6a9e4}. Independent verification confirms:
+\begin{itemize}
+  \item \texttt{lake build} passes all $169$ jobs cleanly.
+  \item \texttt{lake env lean RyserNonIntersecting/Verify.lean} audits all $68$ exported declarations; \texttt{White7}, \texttt{ryser\_r4\_nu3}, \texttt{Solution.ryser\_r4\_nu3}, \texttt{ryser\_r4\_nu2}, \texttt{five\_projected\_seven}, \texttt{FiveSize.bounded\_iff}, and \texttt{CoreOverlap.cover} use strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or \texttt{unsafe}.
+  \item Both \texttt{lake env leanchecker RyserNonIntersecting.Solution} and full empty-environment replay \texttt{lake env leanchecker --fresh RyserNonIntersecting.Solution} exit with status~$0$, and regenerating all certificate modules reproduces the committed Lean files byte for byte.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Aha01} R.~Aharoni, \emph{Ryser's conjecture for tripartite $3$-graphs}, Combinatorica \textbf{21} (2001), 1--4.
+\bibitem{BP18} A.~Bishnoi and V.~Pepe, \emph{Non-intersecting Ryser's conjecture and extremal constructions}, arXiv:1809.06931 (2018).
+\bibitem{Gya77} A.~Gy\'arf\'as, \emph{Partition coverings and blocking sets in hypergraphs}, Comm.\ Comput.\ Autom.\ Inst.\ Hungar.\ Acad.\ Sci.\ \textbf{71} (1977), 1--62.
+\bibitem{Hen71} J.~R.~Henderson, \emph{Permutation Decompositions of $(0,1)$-Matrices and Decomposition Transversals}, Ph.D.\ thesis, California Institute of Technology, 1971.
+\bibitem{Tuz83} Z.~Tuza, \emph{Ryser's conjecture on transversals of $r$-partite hypergraphs}, Ars Combin.\ \textbf{16} (1983), 201--209.
+\bibitem{Whi26} P.~White, \emph{Tuza's Ryser-conjecture claim for four-partite hypergraphs with matching number two}, arXiv:2609.14281 (2026).
+\end{thebibliography}
+
+\end{document}

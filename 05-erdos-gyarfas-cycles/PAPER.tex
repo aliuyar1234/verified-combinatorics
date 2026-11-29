@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{The Erd\H{o}s--Gy\'arf\'as Conjecture for $P_{17}$-Free Graphs, Diameter-Three Graphs,\\
+and Three Diameter-Four Families with Complete Formal Verification in Lean~4}
+\author{[Author Name]}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'arf\'as conjecture (1995, Erd\H{o}s Problem~\#64) asserts that every finite simple graph with minimum degree $\delta(G) \ge 3$ contains a simple cycle whose length is a power of two at least~$4$. Prior milestones established the conjecture for $P_8$-free graphs (Gao and Shan, 2022), $P_{10}$-free graphs (Hu and Shen, 2024), $P_{13}$-free graphs (Hegde, Sandeep, and Shashank, 2025), graphs of diameter at most~$2$ (Carr, 2025), and graphs of diameter at most~$3$ with $\delta(G) \ge 4$ (Temeller).
+
+Using symmetry-reduced existential forcing-tree certificates verified end-to-end in pure Lean~4 (1,135 build targets, 31 audited public theorems, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with independent \texttt{leanchecker} replay and zero \texttt{sorry} or \texttt{native\_decide}), we establish the conjecture for graphs of arbitrary finite order in three major frontiers:
+\begin{enumerate}
+  \item \textbf{$P_{17}$-free graphs (\texttt{p17\_free}):} Every finite graph with $\delta(G) \ge 3$ and no induced path on $17$ vertices contains a $2^k$-cycle ($k \ge 2$), advancing four steps beyond the $P_{13}$-free record (with complete verified proofs also exported for $P_8$-, $P_{10}$-, $P_{13}$-, $P_{14}$-, $P_{15}$-, and $P_{16}$-free graphs).
+  \item \textbf{Unrestricted diameter at most $3$ (\texttt{diam3\_four\_or\_eight}, \texttt{diam3}):} Every nonempty finite graph with $\delta(G) \ge 3$ and diameter at most~$3$ contains a simple $4$-cycle or a simple $8$-cycle.
+  \item \textbf{Diameter at most $4$ (\texttt{bipartite\_diam4}, \texttt{claw\_free\_diam4}, \texttt{diam4\_girth\_ge\_7}):} Every nonempty finite graph with $\delta(G) \ge 3$ and diameter at most~$4$ contains a $2^k$-cycle whenever it is bipartite, claw-free, or has girth at least~$7$ (alongside \texttt{diam4\_short\_cycle} showing $\delta \ge 2$ and diameter $\le 4$ already force girth $\le 9$).
+\end{enumerate}
+We also formalize Shauger's claw-free $\delta \ge 4$ theorem, the exact bidirectional cubic claw-free contraction equivalence (\texttt{cubic\_clawfree\_iff\_contracted\_gaps}), and a counterexample (\texttt{mixed\_detour\_counterexample}) clarifying distinctness hypotheses in partial-subdivision detour lifting.
+\end{abstract}
+
+\section{Introduction}
+Erd\H{o}s and Gy\'arf\'as~\cite{EG97} conjectured in 1995 that every graph of minimum degree at least~$3$ contains a simple cycle of length $2^k$ for some integer $k \ge 2$. The problem remains open in general (Erd\H{o}s Problem~\#64) and has attracted sustained attention along two principal structural axes: forbidden induced paths $P_k$ and bounded graph diameter.
+
+Along the forbidden-path axis, Gao and Shan~\cite{GS22} resolved $P_8$-free graphs, Hu and Shen~\cite{HS24} reached $P_{10}$-free graphs, and Hegde, Sandeep, and Shashank~\cite{HSS25} reached $P_{13}$-free graphs. Along the diameter axis, Carr~\cite{Car25} established the diameter-two case for $\delta \ge 3$, while subsequent work considered diameter three under the stronger condition $\delta \ge 4$.
+
+\begin{theorem}[Main Verified Theorems]
+\label{thm:main}
+Let $G$ be any nonempty finite simple graph on $n \ge 1$ vertices with minimum degree $\delta(G) \ge 3$. Then $G$ contains a simple cycle of length $2^k$ ($k \ge 2$) whenever any of the following holds:
+\begin{enumerate}
+  \item $G$ is $P_{17}$-free (\texttt{ErdosGyarfas.Solution.p17\_free});
+  \item $\mathrm{diam}(G) \le 3$, in which case $G$ in fact contains a simple $4$-cycle or $8$-cycle (\texttt{diam3\_four\_or\_eight}, \texttt{diam3});
+  \item $\mathrm{diam}(G) \le 4$ and $G$ is bipartite (\texttt{bipartite\_diam4}), claw-free (\texttt{claw\_free\_diam4}), or has girth at least~$7$ (\texttt{diam4\_girth\_ge\_7}).
+\end{enumerate}
+\end{theorem}
+
+\section{Existential Forcing-Tree Certificates for Arbitrary Finite Order}
+
+A central feature of our approach is that all theorems hold for \textbf{every finite order $n \ge 1$}, with no upper bound on $|V(G)|$. Rather than enumerating complete graphs, our search maintains a partial graph on $m$ named distinct vertices together with known adjacencies and non-adjacencies, and recursively applies sound universal moves valid in any putative counterexample $G$:
+\begin{itemize}
+  \item \textbf{Degree extension move:} Since $\delta(G) \ge 3$, any named vertex with fewer than $3$ known neighbors admits a neighbor distinct from up to two given neighbors; branching accounts for every existing vertex not already ruled nonadjacent as well as one fresh named vertex.
+  \item \textbf{Diameter move (diameter $\le d$):} Any two named vertices are joined by a walk of length at most $d$, branching over all possible internal vertex sequences (reusing existing names or introducing fresh names).
+  \item \textbf{Edge-split move:} Branch on whether two named vertices are adjacent or nonadjacent.
+  \item \textbf{Leaf closure:} Every leaf supplies an explicit, kernel-checked witness of either a simple $2^k$-cycle, a forbidden shorter cycle in the active girth case, a forbidden induced path $P_k$, or a reusable embedding into an already-closed configuration.
+\end{itemize}
+
+\section{Diameter at Most Three and Diameter at Most Four}
+
+\subsection{Unrestricted Diameter $\le 3$ (\texttt{diam3\_four\_or\_eight})}
+Assuming $G$ has no $4$-cycle, a short-cycle lemma (\texttt{ShortCycles.lean}) proves that $\delta(G) \ge 3$ and $\mathrm{diam}(G) \le 3$ force a simple cycle of length $3, 5, 6,$ or $7$. Branching sequentially on the smallest cycle length present, four kernel-checked forcing trees close every branch with either a shorter excluded cycle or an explicit simple $8$-cycle:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrl}
+\toprule
+Seed cycle length & Search states & Certificate moves & Leaves & Witness lengths \\
+\midrule
+3 & 16,690 & 97 & 5,639 & 4, 8 \\
+5 & 328 & 14 & 862 & 3, 4, 8 \\
+6 & 172 & 6 & 223 & 3, 4, 5, 8 \\
+7 & 2 & 2 & 55 & 3, 4, 5, 6, 8 \\
+\bottomrule
+\end{tabular}
+\caption{Kernel-checked certificate sizes proving \texttt{diam3\_four\_or\_eight}.}
+\end{table}
+
+\subsection{Diameter $\le 4$ Families}
+In \texttt{Diameter4Results.lean}, we first prove \texttt{diam4\_short\_cycle}: $\delta(G) \ge 2$ and $\mathrm{diam}(G) \le 4$ already guarantee a cycle of length at most~$9$. Under $\delta(G) \ge 3$ and girth at least~$7$, the shortest cycle has length $7, 8,$ or $9$; forcing certificates starting from $C_7$ and $C_9$ yield \texttt{diam4\_girth\_ge\_7}. For bipartite graphs, odd cycles are excluded and a dedicated $C_6$ certificate yields \texttt{bipartite\_diam4}. For claw-free graphs, either $G$ is $P_{12}$-free (already settled) or a $25$-step diameter certificate from $P_{12}$ forces a cycle of length $4 \dots 8$ or a $2^k$-cycle, whence our claw-free short-cycle theorem forces a $4$- or $8$-cycle (\texttt{claw\_free\_diam4}).
+
+\section{The Induced-Path Ladder through $P_{17}$-Free Graphs}
+
+To push past $P_{13}$-free to $P_{14}$-, $P_{15}$-, $P_{16}$-, and $P_{17}$-free graphs, we exploit a two-neighbor endpoint observation: at an endpoint $v_0$ of a longest induced path $P_{k-1}$, minimum degree~$3$ supplies two distinct neighbors outside the path. If both touch the same second path vertex, they complete a $4$-cycle. Combining this root reduction with priority ordering by longest induced path from the opposite endpoint, bit-packed natural-number adjacency encodings (`PackedSound.lean`), and reusable closed configurations yields complete Lean-verified certificates:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Theorem & Reachable configs & Total rule nodes & Max named vertices & Lean batches \\
+\midrule
+\texttt{p15\_free} & 23,844 & 1,313,889 & $\le 62$ & 110 \\
+\texttt{p16\_free} & 44,183 & 2,522,250 & 62 & 126 \\
+\texttt{p17\_free} & 93,175 & 5,573,810 & 62 & 279 \\
+\bottomrule
+\end{tabular}
+\caption{Verified forcing-certificate statistics for $P_{15}$-, $P_{16}$-, and $P_{17}$-free graphs.}
+\end{table}
+
+\section{Formal Verification}
+
+All 31 public theorems in \texttt{ErdosGyarfas.Solution} compile in pure Lean~4.34.0 (1,135 Lake jobs) against frozen \texttt{Defs.lean} and \texttt{Targets.lean} unchanged from commit \texttt{898bbda}. Both \texttt{Verify.lean} and independent \texttt{leanchecker} replays pass with exit code~0, confirming only standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, or \texttt{implemented\_by}.
+
+\begin{thebibliography}{9}
+\bibitem{Car25} A.~Carr, \emph{The Erd\H{o}s--Gy\'arf\'as conjecture for graphs of diameter two}, arXiv:2508.19302, 2025.
+\bibitem{EG97} P.~Erd\H{o}s, \emph{Some old and new problems in various branches of combinatorics}, Discrete Math.\ 165/166 (1997), 227--231.
+\bibitem{GS22} S.~Gao and S.~Shan, \emph{The Erd\H{o}s--Gy\'arf\'as conjecture for $P_8$-free graphs}, Discrete Math.\ 345 (2022).
+\bibitem{HSS25} A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank, \emph{The Erd\H{o}s--Gy\'arf\'as conjecture for $P_{13}$-free graphs}, 2025.
+\bibitem{HS24} L.~Hu and R.~Shen, \emph{The Erd\H{o}s--Gy\'arf\'as conjecture for $P_{10}$-free graphs}, 2024.
+\end{thebibliography}
+
+\end{document}

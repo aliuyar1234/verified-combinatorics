@@ -1,0 +1,131 @@
+{
+  "p": 286888483,
+  "q": 1000000000,
+  "factor_denominator": 10000000,
+  "weight_denominator": 10000000000,
+  "block_weights": [
+    8982722194,
+    10000000302,
+    10000000461,
+    10000001203,
+    10000000462,
+    10000001264,
+    10000093248,
+    10000000700,
+    10000002275,
+    10000016759,
+    9999998831,
+    9999926763,
+    10000002008,
+    10000000203
+  ],
+  "published_file": "data/frv-k4-minus.json.bz2",
+  "published_sha256": "3d043d1c6edc5e518811e3f2f0b3c8401c7fc101c8e6b24cac94d962d3836ad4",
+  "root_rows": [
+    {
+      "kind": "floor",
+      "colex_mask": 0,
+      "weight": 534
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 3,
+      "weight": 6063
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 54,
+      "weight": 1536
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 73,
+      "weight": 209
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 201,
+      "weight": 2144
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 220,
+      "weight": 69
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 8322,
+      "weight": 3967
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 9360,
+      "weight": 1647
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 4,
+      "weight": -453
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 5,
+      "weight": -1061
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 20,
+      "weight": -3714352
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 37,
+      "weight": 12017
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 38,
+      "weight": -8649
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 42,
+      "weight": 209758
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 44,
+      "weight": -32149
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 54,
+      "weight": 9166
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 60,
+      "weight": -20343
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 168,
+      "weight": -754253
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 184,
+      "weight": 16497
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 516,
+      "weight": -4381
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 554,
+      "weight": -30396
+    }
+  ]
+}

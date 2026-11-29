@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The Manickam--Mikl\'os--Singhi Conjecture for Eight-Element Subsets,\\
+Universal Linear Bound $n \ge 46{,}982k$, and Quadratic Bound $n \ge 3k^2$\\
+with Complete Formal Verification in Lean~4}
+\author{[Author Name]}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Manickam--Mikl\'os--Singhi (MMS) conjecture (1988) asserts that for all integers $k \ge 1$ and $n \ge 4k$, every sequence of $n$ real (equivalently integer) weights with nonnegative total sum has at least $\binom{n-1}{k-1}$ subsets of size $k$ whose sum is nonnegative. Prior milestones established the conjecture for $k \le 7$ (Hartke and Stolee, 2014), for $n \ge 8k^2$ (Chowdhury, Sarkis, and Shahriari, 2015), and linearly for $n \ge 10^{46}k$ (Pokrovskiy, 2015).
+
+We establish three simultaneous advances, each formally verified end-to-end in Lean~4 (692 build targets, 863 audited declarations, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with independent \texttt{leanchecker} replay and zero \texttt{sorry} or \texttt{native\_decide}):
+\begin{enumerate}
+  \item \textbf{Complete resolution of the open case $k = 8$:} For every $n \ge 32$, MMS holds for eight-element subsets (\texttt{mms\_eights}), alongside complete formal proofs for all $1 \le k \le 7$ ($n \ge 4k$).
+  \item \textbf{Universal linear bound $n \ge 46{,}982k$:} For every $k \ge 1$ and $n \ge 46{,}982k$, MMS holds (\texttt{mms\_linear\_46982}), improving Pokrovskiy's $10^{46}k$ threshold by more than $41$ orders of magnitude (a factor of $2.13 \times 10^{41}$).
+  \item \textbf{Universal quadratic bound $n \ge 3k^2$:} For every $k \ge 1$ and $n \ge 3k^2$, MMS holds (\texttt{mms\_quadratic\_three}), reducing Chowdhury--Sarkis--Shahriari's $8k^2$ bound by $62.5\%$.
+\end{enumerate}
+We also establish an exact minimum count $\binom{n-1}{k-1} + \binom{p-1}{k}$ for weightings with $p$ strictly positive entries satisfying $pk \le n$, and give an explicit counterexample to a displayed length-$3k$ local construction in Pokrovskiy's preprint together with a verified 15-slot replacement.
+\end{abstract}
+
+\section{Introduction}
+Let $x_1, \dots, x_n \in \mathbb{Z}$ satisfy $\sum_{i=1}^n x_i \ge 0$, and let $f(x; k)$ denote the number of $k$-element subsets $S \subseteq \{1, \dots, n\}$ such that $\sum_{i \in S} x_i \ge 0$. Manickam, Mikl\'os, and Singhi~\cite{MM88,MS88} proved that $f(x; k) \ge \binom{n-1}{k-1}$ whenever $k \mid n$ or $n$ is sufficiently large in terms of $k$, and conjectured that $n \ge 4k$ always suffices.
+
+Historically, exponential upper bounds were reduced to polynomial bounds $n \ge 33k^2$ by Alon, Huang, and Sudakov~\cite{AHS12} and $n \ge 8k^2$ by Chowdhury, Sarkis, and Shahriari~\cite{CSS15}, and finally to the first linear bound $n \ge 10^{46}k$ by Pokrovskiy~\cite{Pok15}. For fixed small values of $k$, Manickam and Mikl\'os proved $k \le 3$, and Hartke and Stolee~\cite{HS14} used LP-guided branch-and-cut to verify $k \le 7$ for all $n \ge 4k$, leaving $k = 8$ ($n \ge 32$) as the smallest open case of the conjecture.
+
+\begin{theorem}[Main Results, Formalized in Lean~4]
+\label{thm:main}
+Let $n, k \in \mathbb{N}$ with $k \ge 1$, and let $x : \mathrm{Fin}\,n \to \mathbb{Z}$ satisfy $\sum_{i} x(i) \ge 0$. Then $f(x; k) \ge \binom{n-1}{k-1}$ in each of the following regimes:
+\begin{enumerate}
+  \item \emph{(Exact small $k$, including open $k=8$):} $1 \le k \le 8$ and $n \ge 4k$ (\texttt{mms\_fours}, \texttt{mms\_fives}, \texttt{mms\_sixes}, \texttt{mms\_sevens}, \texttt{mms\_eights}).
+  \item \emph{(Universal quadratic bound):} $n \ge 3k^2$ for all $k \ge 1$ (\texttt{mms\_quadratic\_three}).
+  \item \emph{(Universal linear bound):} $n \ge 46{,}982k$ for all $k \ge 1$ (\texttt{mms\_linear\_46982}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Minimum for Sparse Positive Support]
+\label{thm:sparse}
+If $x : \mathrm{Fin}\,n \to \mathbb{Z}$ has nonnegative total sum and exactly $p \ge 1$ strictly positive entries with $pk \le n$, then
+\[
+  f(x; k) \ge \binom{n-1}{k-1} + \binom{p-1}{k},
+\]
+and this bound is sharp for all such $(n, k, p)$ (\texttt{fixed\_positive\_minimum}).
+\end{theorem}
+
+\section{Resolution of $k = 8$ (and Exact $k \le 7$)}
+
+By the classical extension lemma of Manickam and Mikl\'os (formalized in \texttt{Extension.lean}), establishing MMS for a fixed $k$ and all $n \ge 4k$ reduces to the $k - 1$ consecutive sizes $4k < n < 5k$ (since $k \mid n$ holds unconditionally, including $n = 4k$, and adding $k$ preserves the inequality). For $k = 8$, the entire infinite range $n \ge 32$ reduces to the seven sizes $n \in \{33, 34, 35, 36, 37, 38, 39\}$.
+
+\subsection{Even Sizes $n \in \{34, 36, 38\}$ via Scaling}
+For any even $n = 2m \ge 32$, pairing the $2m$ weights uniformly at random into $m$ pairs and applying our verified $k = 4$ theorem (\texttt{mms\_fours}, valid for all $m \ge 16$) to the pair sums yields \texttt{mms\_eights\_even}, immediately settling $n = 34, 36, 38$ (and every even $n \ge 32$).
+
+\subsection{Size $n = 39$ via Weighted Pair-Group Averaging}
+At $n = 39$, we partition the weights into $16$ pairs and $7$ singletons, assign multiplicity $33$ to each of the $\binom{16}{4} = 1{,}820$ four-pair choices and multiplicity $13$ to each of the $\binom{16}{3}\binom{7}{2} = 11{,}760$ three-pair-plus-two-singleton choices (total weighted choices $212{,}940$). Using exact integer sign-tree verification ($5{,}529$ nodes, $2{,}765$ leaves, $37{,}865$ integer-weighted dual rows in \texttt{Size39K8.lean}), Lean proves that at least $43{,}680$ weighted choices have nonnegative sum. Since $43{,}680 / 212{,}940 = 8/39$, averaging over all group assignments establishes $n = 39$.
+
+\subsection{Odd Sizes $n \in \{33, 35, 37\}$ via Two-Pool Layer Decomposition and Exact Sign Trees}
+For the hardest remaining odd sizes $n \in \{33, 35, 37\}$, we condition on the number $p$ of strictly positive weights:
+\begin{itemize}
+  \item $p \le 4$: settled immediately by Theorem~\ref{thm:sparse} ($pk \le n$).
+  \item $p$ near $n$ ($\binom{p}{8} \ge \binom{n-1}{7}$): all-positive subsets alone suffice.
+  \item Intermediate $p$: we partition all $8$-subsets into layers by their number $s$ of positive entries and allocate each layer across (i) cyclic mixed-window families with certified positive/nonpositive degree bounds (\texttt{PoolMixed.lean}), (ii) smaller-subset block reductions invoking $k=2$ or $k=4$ MMS on equal-sized blocks (\texttt{PoolBlocks.lean}), and (iii) exact integer LP-dual sign trees branching on sums of positive and nonpositive groups (\texttt{PoolWide.lean}). Independent permutation averaging over the positive and nonpositive pools turns layer bounds into exact subset counts.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Size $n$ & Positive counts $p$ & Settled by counting alone & Sign-tree nodes & Exact dual rows \\
+\midrule
+33 & 5--28 & 12 & 2,446 & 5,275 \\
+35 & 5--29 & 8  & 8,339 & 23,325 \\
+37 & 5--31 & 15 & 9,052 & 21,030 \\
+\bottomrule
+\end{tabular}
+\caption{Kernel-checked signed-pool certificate statistics closing $n \in \{33, 35, 37\}$ for $k = 8$.}
+\end{table}
+
+Together with exact sign-tree and scaling proofs for $k = 3, 4, 5, 6, 7$ ($19{,}590$ sign-tree nodes across $n = 29 \dots 34$ for $k = 7$), this yields complete formal proofs of MMS for all $1 \le k \le 8$ and $n \ge 4k$.
+
+\section{Universal Quadratic Bound $n \ge 3k^2$}
+
+For $1 \le k \le 8$, Theorem~\ref{thm:main}(1) already covers all $n \ge 4k$ (and $3k^2 \ge 4k$ for $k \ge 2$; $k = 1$ holds for all $n \ge 1$). For $k \ge 9$ and $n \ge 3k^2$ (\texttt{QuadraticThree.lean}), assume for contradiction that $f(x; k) < T := \binom{n-1}{k-1}$, where $x_1 \ge x_2 \ge \dots \ge x_n$. Then each of the top $k$ entries belongs to a negative $k$-subset; deleting that subset and trimming to a multiple of $k$ yields at least $D := \binom{n-2k}{k-1}$ nonnegative $k$-subsets avoiding that entry. Summing the omission loss across the top $k$ entries, every subset containing $j > 2$ entries of $\{1, \dots, k\}$ requires an excess correction covered by its $\binom{j}{3}$ triples, whose total count over all $k$-subsets is exactly $Q := \binom{k}{3}\binom{n-3}{k-3}$. Letting $H := \binom{n-2k+1}{k-1}$, the weighted accounting yields a contradiction whenever
+\[
+  T \le D + H \qquad \text{and} \qquad kT + Q \le (2k - 2)H,
+\]
+both of which Lean proves for every $k \ge 9$ and $n \ge 3k^2$ via cubic binomial bounds and nonnegative polynomial decompositions in $k - 9$ and $n - 3k^2$ (\texttt{BinomialQuadratic.lean}).
+
+\section{Universal Linear Bound $n \ge 46{,}982k$}
+
+To compress Pokrovskiy's $10^{46}k$ framework down to $46{,}982k$ (\texttt{EdgeAccounting.lean}), we overhaul every stage of the cyclic double-interval incidence proof:
+\begin{enumerate}
+  \item \textbf{Counterexample and 15-slot repair:} Pokrovskiy's displayed local construction fails its length-$3k$ implication at $k = 2, i = j = 1$ (formalized in \texttt{LinearIntervals.lean} via the 9-entry witness $(-1,-1,-1,-1,5,-1,-7,-1,-1)$). We replace it with a verified 15-slot clockwise construction covering lengths $2k, 3k, 4k$, and either $4k+j$ or $5k-j$.
+  \item \textbf{Exact slot-color multiplicity compression:} Instead of loose multiplicity caps, we construct an explicit 34-color merge table on 52 inverse slot labels across opposite orientations (and a 21-color table within a single orientation) verified by integer dimension-incompatibility certificates (\texttt{SlotColors.lean}). Within each sliding window, charging three clockwise and two reflected blocks yields an exact combined cost of $2 \cdot 34 + 21 = 89$ colors.
+  \item \textbf{Row-wise restricted sumset bootstrap:} In $\mathbb{Z}/k\mathbb{Z}$, for sign-covering sets $A, B$ with $g$ blocked rows and per-row loss at most $h$ ($2g + 4h < k$), we prove directly that $3k \le 4|Y| + 2g + 8h$ (\texttt{RestrictedSumset.lean}).
+  \item \textbf{Disjoint short-step error ranges and sliding-window packing:} Each seed draws short-step errors from three disjoint ranges and the joining path draws from a fourth disjoint range (\texttt{CyclicIntervals.lean}), lowering the short-step coefficient to $4$. For $k \ge 14{,}000$ with endpoint quota $\lfloor k/18 \rfloor$, aligned quota $\lfloor k/72 \rfloor$, $17{,}823$ failed windows, $1{,}395$ candidates per side, and $23{,}491$ layers of width $2k$, we obtain $n \ge 46{,}982k$; for $k < 14{,}000$, our quadratic theorem $n \ge 3k^2$ already implies $n \ge 42{,}000k < 46{,}982k$.
+\end{enumerate}
+
+\section{Formal Verification in Lean~4}
+
+All theorems are verified in pure Lean~4.34.0 against frozen specifications (\texttt{Defs.lean}, \texttt{Targets.lean}) unchanged from the initial commit. The full build (\texttt{lake build}, 692 jobs), axiom audit (\texttt{Verify.lean}, 863 public declarations), and independent kernel replay (\texttt{lake env leanchecker MMSConjecture.Solution}) succeed with exit code~0, reporting only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, or \texttt{implemented\_by}.
+
+\begin{thebibliography}{9}
+\bibitem{AHS12} N.~Alon, H.~Huang, and B.~Sudakov, \emph{Nonnegative $k$-sums, fractional covers, and probability of small deviations}, J.\ Combin.\ Theory Ser.\ B 102 (2012), 784--796.
+\bibitem{CSS15} A.~Chowdhury, G.~Sarkis, and S.~Shahriari, \emph{The Manickam--Mikl\'os--Singhi conjectures for sets and vector spaces}, J.\ Combin.\ Theory Ser.\ A 128 (2014), 84--103.
+\bibitem{HS14} S.~G.~Hartke and D.~Stolee, \emph{A branch-and-cut strategy for the Manickam--Mikl\'os--Singhi conjecture}, European J.\ Combin.\ 39 (2014), 1--15.
+\bibitem{MM88} N.~Manickam and D.~Mikl\'os, \emph{On the number of non-negative partial sums of a non-negative sum}, Colloq.\ Math.\ Soc.\ J\'anos Bolyai 52 (1987), 385--392.
+\bibitem{MS88} N.~Manickam and N.~M.~Singhi, \emph{First distribution invariants and EKR theorems}, J.\ Combin.\ Theory Ser.\ A 48 (1988), 91--103.
+\bibitem{Pok15} A.~Pokrovskiy, \emph{A linear bound on the Manickam--Mikl\'os--Singhi conjecture}, J.\ Combin.\ Theory Ser.\ A 133 (2015), 280--306.
+\end{thebibliography}
+
+\end{document}

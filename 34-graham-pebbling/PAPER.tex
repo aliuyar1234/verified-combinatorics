@@ -1,0 +1,121 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Formal Upper Bounds and Exact $t$-Pebbling Thresholds for the Lemke Graph\\
+and Its Cartesian Square: $64 \le \pi(L_1 \square L_1) \le 78$ in Lean~4}
+\author{[Author Name]}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Graham's pebbling conjecture (1989) states that for all finite connected graphs $G$ and $H$, the pebbling number of their Cartesian product satisfies $\pi(G \square H) \le \pi(G)\pi(H)$. The smallest and most celebrated potential counterexample is the Cartesian square $L_1 \square L_1$ of the $8$-vertex Lemke graph $L_1$, which satisfies $\pi(L_1) = 8$ yet fails the two-pebbling property, so Graham's conjecture predicts $\pi(L_1 \square L_1) = 64$. Prior to this work, the best published upper bound was $\pi(L_1 \square L_1) \le 85$ by Kenter, Skipper, and Troublefield (2019), obtained via floating-point integer linear programming.
+
+We establish the first kernel-verified all-root upper bound on $L_1 \square L_1$, improving the seven-year record by seven pebbles, together with exact multi-pebbling theorems and exhaustive structural reductions, all verified end-to-end in Lean~4.34.0 (126 build jobs, 54 audited declarations, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, independent \texttt{leanchecker} replay, and zero \texttt{sorry} or \texttt{native\_decide}):
+\begin{enumerate}
+  \item \textbf{Formal all-root bound (\texttt{lemkeSquare\_upper}):} $64 \le \pi(L_1 \square L_1) \le 78$. Every rooted bound is at most~$76$ on $63$ of the $64$ vertices, with only the bottleneck root $(2,2)$ at~$78$ (and only $103$ refined boxes remaining above~$77$).
+  \item \textbf{Exact $t$-pebbling numbers of $L_1$ (\texttt{lemkeFactorSharp}, \texttt{lemkeFactorMulti}):} For every integer $t \ge 1$, the exact $t$-pebbling threshold of $L_1$ is $8t$ at vertices~$2$ and~$5$, and $4t+4$ at the other six vertices. We also formalize the exact Class-$0$ bound $\pi(L_1) = 8$, the $16$-pebble Lemke prism theorem, and the Lemke-star theorem for arbitrary star sizes.
+  \item \textbf{Exact rooted certificates and order-$8$ census:} Standalone exact integer/rational certificates verify $\pi(L_1 \square L_1, r) = 64$ at $27$ of the $64$ roots ($3$ directly in Lean~4) and $70$ of $384$ roots across all $6$ minimal order-$8$ Lemke products. An exhaustive census of all $11{,}117$ connected order-$8$ graphs identifies $4{,}494$ Class-$0$ graphs, $53$ edge-minimal Class-$0$ graphs, and all $22$ order-$8$ Lemke graphs, and rules out any $64$-pebble counterexample containing a stack of size at least~$46$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+Given a finite connected graph $G$ and a distribution $C : V(G) \to \mathbb{N}$ of pebbles, a \emph{pebbling move} removes two pebbles from a vertex $u$ and places one pebble on an adjacent vertex $v$. The \emph{rooted pebbling number} $\pi(G, r)$ is the least $m$ such that every distribution of $m$ pebbles can move at least one pebble to $r$, and the \emph{pebbling number} is $\pi(G) = \max_{r \in V(G)} \pi(G, r)$. Chung~\cite{Chu89} introduced graph pebbling and stated R.~L.~Graham's conjecture:
+\[
+  \pi(G \square H) \le \pi(G)\pi(H).
+\]
+A graph $G$ is \emph{Class~$0$} if $\pi(G) = |V(G)|$. While Chung's two-pebbling property settles Graham's conjecture for broad families of graphs, Paul Lemke discovered an $8$-vertex Class-$0$ graph $L_1$ that violates the two-pebbling property (a $13$-pebble distribution supported on $5$ vertices fails to deliver two pebbles to root~$2$). Because of this obstruction, $L_1 \square L_1$ has stood for over three decades as the primary test case for Graham's conjecture.
+
+Kenter, Skipper, and Troublefield~\cite{KST19} used the Weight Function Lemma of Hurlbert~\cite{Hur11} and floating-point MIP optimization to report $\pi(L_1 \square L_1) \le 85$, while Pulaj, Wood, and Yerger~\cite{PWY24} ruled out counterexamples of support at most~$4$ via bilevel optimization. Here we break through the linear-weight barrier at the bottleneck roots using fiber-transfer inequalities, rooted energy weights, exact multi-pebbling factor thresholds, and packet-meeting bounds, achieving a fully kernel-verified bound of~$78$ in Lean~4.
+
+\begin{theorem}[Main Formalized Results in Lean~4]
+\label{thm:main}
+Let $L_1$ denote the original $8$-vertex Lemke graph (using the $1$-based labeling of~\cite{PWY24}).
+\begin{enumerate}
+  \item \emph{(All-root product bound, \texttt{lemkeSquare\_upper}, \texttt{squareLowerAtEveryRoot}):}
+  \[
+    64 \le \pi(L_1 \square L_1) \le 78.
+  \]
+  \item \emph{(Exact $t$-pebbling thresholds of $L_1$, \texttt{lemkeFactorSharp}):} For every integer $t \ge 1$ and every vertex $r \in V(L_1)$,
+  \[
+    \pi_t(L_1, r) = \begin{cases}
+      8t & \text{if } r \in \{2, 5\}, \\
+      4t + 4 & \text{if } r \in \{1, 3, 4, 6, 7, 8\}.
+    \end{cases}
+  \]
+  \item \emph{(Lemke prism and arbitrary stars, \texttt{prismBound}, \texttt{LemkeStar.valid}):} Every vertex in the center layer of $K_{1,k} \square L_1$ has rooted pebbling number at most $8(k+1)$; in particular $\pi(K_2 \square L_1, r) \le 16$ on every layer vertex.
+  \item \emph{(Two-pebbling exception classification, \texttt{lemkeTwoExceptions}, \texttt{thirteenCannotDeliverTwo}):} On $L_1$, any distribution with total mass plus support strictly exceeding $16$ delivers two pebbles to every root, except inside five explicit boxes at root~$2$; at mass plus support at least~$18$, only the classical $13$-pebble distribution survives.
+\end{enumerate}
+\end{theorem}
+
+\section{Weight Covers, Fiber Transfers, and Symmetry Reduction}
+
+The automorphism group of $L_1$ permutes the three interchangeable vertices $\{4, 6, 8\}$ freely, and $L_1 \square L_1$ additionally admits coordinate transposition $(i,j) \mapsto (j,i)$. Consequently, the $64$ labelled roots partition into $21$ symmetry orbits (\texttt{squareBoundOfRepresentatives}).
+
+For $18$ of the $21$ orbits, Lean verifies rooted upper bounds directly via integer weight covers and box splits built on short-cycle, tree, $L_1$-factor, and Lemke-prism cores (\texttt{WeightFunction.lean}, \texttt{Box.lean}). For the three hardest bottleneck orbits $(2,2)$, $(2,5)$, and $(5,5)$---where linear weight relaxations alone stall at $84$--$85$ pebbles (witnessed by explicit retained configurations in \texttt{search/bottleneck.json})---we formalize nonlinear \emph{fiber-transfer inequalities} (\texttt{FiberTransfer.lean}):
+\[
+  C(s) + \sum_i w_i \min(E_i, 8b_i) \le \sum_i 8 w_i b_i - 1,
+\]
+where $b$ is a solvable delivery vector on the factor graph, $E_i$ tracks target-weighted stock in row~$i$, and $w_i = 2^{\operatorname{dist}(\text{row}(s), i)}$. Replacing each concave $\min(E_i, 8b_i)$ by its exact rational chord over integer boxes yields linear cuts verified directly in Lean across $1{,}804$ leaves at $(2,2)$, $74$ leaves at $(2,5)$, and $274$ leaves at $(5,5)$.
+
+\section{Root-by-Root Bounds, Order-$8$ Census, and Stack Exhaustion}
+
+Combining fiber transfers, exact $4t+4$ row delivery credit, path-weighted packet transfers, meeting packets, and explicit move-sequence branching, our standalone exact integer/rational verifier certifies all $21$ orbits of $L_1 \square L_1$ and all $153$ orbits across the $6$ minimal order-$8$ Lemke products (Table~\ref{tab:orbits}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Product & Root orbits & Exact at $64$ (orbits) & Exact at $64$ (labelled roots) \\
+\midrule
+$L_1 \square L_1$ & 21 & 7 & 27 / 64 \\
+$L_1 \square L_2$ & 42 & 6 & 8 / 64 \\
+$L_1 \square L_3$ & 24 & 4 & 8 / 64 \\
+$L_2 \square L_2$ & 28 & 4 & 7 / 64 \\
+$L_2 \square L_3$ & 28 & 2 & 4 / 64 \\
+$L_3 \square L_3$ & 10 & 3 & 16 / 64 \\
+\midrule
+\textbf{Total} & \textbf{153} & \textbf{26} & \textbf{70 / 384} \\
+\bottomrule
+\end{tabular}
+\caption{Exact root coverage verified by standalone exact integer/rational certificates across all six minimal order-$8$ Lemke products.}
+\label{tab:orbits}
+\end{table}
+
+On $L_1 \square L_1$, the seven exact representatives are $(1,7)$, $(3,3)$, $(3,4)$, $(3,7)$, $(4,4)$, $(4,7)$, and $(7,7)$ (covering $27$ of $64$ roots), with $(7,7)$, $(3,7)$, and $(7,3)$ also directly checked at~$64$ inside Lean~4. Every labelled root except $(2,2)$ has a certified upper bound of at most~$76$; at $(2,2)$, a refined $14{,}032$-leaf proof reduces the cases exceeding~$77$ from $780$ down to $103$.
+
+Finally, an exhaustive C++ classification of McKay's catalogue of all $11{,}117$ connected unlabelled $8$-vertex graphs confirms $4{,}494$ Class-$0$ graphs, $53$ edge-minimal Class-$0$ graphs, and all $22$ order-$8$ Lemke graphs. Using Lean-verified packet and disjoint-supply rules (\texttt{Packets.lean}), an exhaustive C++ stack census rules out any $64$-pebble counterexample containing a single pile of at least $46$ pebbles across all $6$ minimal products (and hence across all pairs of the $22$ order-$8$ Lemke graphs by spanning inclusion, \texttt{Spanning.lean}) with no restriction on support size.
+
+\section{Formal Verification Audit}
+All Lean~4 proofs compile cleanly under Lean~4.34.0 using only the core Lean standard library. Frozen files \texttt{Defs.lean} and \texttt{Targets.lean} match baseline commit \texttt{af68b45} byte for byte. Independent verification confirms:
+\begin{itemize}
+  \item \texttt{lake build} passes all $126$ jobs cleanly.
+  \item \texttt{lake env lean GrahamPebbling/Verify.lean} audits all $54$ exported declarations; \texttt{lemkeSquare\_upper}, \texttt{lemke1\_pebbling\_le\_8}, \texttt{lemkeFactorSharp}, \texttt{prismBound}, and \texttt{LemkeStar.valid} use strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or \texttt{unsafe}.
+  \item Independent kernel replay via \texttt{lake env leanchecker GrahamPebbling.Solution} passes with exit code~$0$, and \texttt{python3 search/verify\_results.py} independently verifies all $153$ orbit certificates and all $21$ Lean certificate inputs.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Chu89} F.~R.~K.~Chung, \emph{Pebbling in hypercubes}, SIAM J.\ Discrete Math.\ \textbf{2} (1989), 467--472.
+\bibitem{FK02} R.~Feng and J.~Y.~Kim, \emph{Graham's pebbling conjecture on product of complete bipartite graphs}, Sci.\ China Ser.\ A \textbf{44} (2001), 817--822.
+\bibitem{GY17} Z.-T.~Gao and J.-H.~Yin, \emph{On the pebbling number of the Cartesian product of a Lemke graph and a complete graph}, Discrete Math.\ \textbf{340} (2017), 273--278.
+\bibitem{Hur11} G.~Hurlbert, \emph{The weight function lemma for graph pebbling}, J.\ Combin.\ Optim.\ \textbf{22} (2011), 224--241.
+\bibitem{KST19} F.~Kenter, D.~Skipper, and D.~Troublefield, \emph{A computational approach to Graham's pebbling conjecture}, arXiv:1905.08683 (2019).
+\bibitem{PWY24} J.~Pulaj, K.~Wood, and C.~Yerger, \emph{Bilevel programming for graph pebbling numbers}, arXiv:2411.19314 (2024).
+\end{thebibliography}
+
+\end{document}

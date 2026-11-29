@@ -1,0 +1,10 @@
+{"file": "abb_homogeneous_1.json", "vertices": 40, "triples": 184, "learned": 1448, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_2_2_7.json", "vertices": 150, "triples": 1350, "learned": 7802, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_3_3_11.json", "vertices": 267, "triples": 2841, "learned": 27630, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_3_3_4.json", "vertices": 170, "triples": 1533, "learned": 9693, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_4_4_11.json", "vertices": 226, "triples": 2364, "learned": 15456, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_4_4_9.json", "vertices": 257, "triples": 2567, "learned": 34114, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_5_5_11.json", "vertices": 370, "triples": 5193, "learned": 22077, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_5_5_12.json", "vertices": 377, "triples": 4706, "learned": 17231, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_5_5_13.json", "vertices": 311, "triples": 4330, "learned": 15562, "bounds": true, "identities": true, "rup": true}
+{"file": "abb_symbolic_5_5_14.json", "vertices": 356, "triples": 5133, "learned": 15289, "bounds": true, "identities": true, "rup": true}

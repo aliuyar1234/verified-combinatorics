@@ -1,0 +1,12 @@
+.lake/
+lean/.lake/
+*.olean
+*.ilean
+*.c
+*.o
+__pycache__/
+*.pyc
+.DS_Store
+/tmp/
+search/target/
+experiments/target/

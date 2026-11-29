@@ -1,0 +1,6 @@
+name = "RadoNumbers"
+version = "0.1.0"
+defaultTargets = ["RadoNumbers"]
+
+[[lean_lib]]
+name = "RadoNumbers"

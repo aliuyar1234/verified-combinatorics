@@ -1,0 +1,4 @@
+{"a": 15, "b": 26, "n": 87750, "vertices": 87750, "full": true, "rounds": 8, "result": "UNKNOWN", "conflict_budget": 30000, "progressions": true, "anchor": true}
+{"a": 17, "b": 18, "n": 88434, "vertices": 88434, "full": true, "rounds": 10, "result": "UNKNOWN", "conflict_budget": 30000, "progressions": true, "anchor": true}
+{"a": 17, "b": 19, "n": 93347, "vertices": 93347, "full": true, "rounds": 7, "result": "UNKNOWN", "conflict_budget": 30000, "progressions": true, "anchor": true}
+{"a": 17, "b": 33, "n": 162129, "vertices": 162129, "full": true, "rounds": 35, "result": "UNKNOWN", "conflict_budget": 30000, "progressions": true, "anchor": true}

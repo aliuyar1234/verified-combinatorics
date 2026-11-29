@@ -1,0 +1,512 @@
+{
+  "p": 717,
+  "q": 2500,
+  "factor_denominator": 10000000000000,
+  "weight_denominator": 1000000000000000000000,
+  "block_weights": [
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000,
+    1000000000000000000000
+  ],
+  "published_file": "data/frv-k4-minus.json.bz2",
+  "published_sha256": "3d043d1c6edc5e518811e3f2f0b3c8401c7fc101c8e6b24cac94d962d3836ad4",
+  "degree_ceiling": [
+    28688849,
+    100000000
+  ],
+  "integer_factors_file": "data/k4m_polish_seed_factors.json.bz2",
+  "integer_factors_sha256": "017f5e6f2276f957c335aae3469a467e67764871b0946577c48b32667b1a3a21",
+  "root_rows": [
+    {
+      "kind": "ceiling",
+      "colex_mask": 20,
+      "weight": 5920455572739200000000
+    },
+    {
+      "kind": "ceiling",
+      "colex_mask": 24,
+      "weight": 19107274529800000000
+    },
+    {
+      "kind": "ceiling",
+      "colex_mask": 200,
+      "weight": 153800370312500000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 4,
+      "weight": -1263699664055900000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 5,
+      "weight": 66230628972900000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 20,
+      "weight": -150207398878000000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 37,
+      "weight": 2314296388080700000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 38,
+      "weight": -525293677322700000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 42,
+      "weight": -1239624823752800000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 44,
+      "weight": -373124923983400000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 54,
+      "weight": -2053895746237100000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 60,
+      "weight": 239987739682800000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 169,
+      "weight": -300131836219100000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 184,
+      "weight": 2690475937194100000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 516,
+      "weight": -287149383373200000000
+    },
+    {
+      "kind": "degrees",
+      "colex_mask": 532,
+      "weight": -9977512508924100000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 0,
+      "weight": 18600414711800000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 1,
+      "weight": 30979081155300000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 3,
+      "weight": 8843560204560800000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 9,
+      "weight": 3439989211937600000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 19,
+      "weight": 46486020575000000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 21,
+      "weight": 3277373842084100000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 25,
+      "weight": 6082646565894300000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 28,
+      "weight": 184087455026700000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 54,
+      "weight": 92924600456500000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 56,
+      "weight": 146618530391200000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 58,
+      "weight": 3946313585577300000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 72,
+      "weight": 13490180553850100000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 74,
+      "weight": 205127434662800000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 92,
+      "weight": 767955634740600000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 184,
+      "weight": 46486604557500000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 202,
+      "weight": 1317892944577000000000
+    },
+    {
+      "kind": "floor",
+      "colex_mask": 220,
+      "weight": 18630313455500000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 204,
+      "weight": 1557222300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 560,
+      "weight": 11008906200000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 2348,
+      "weight": 1091250300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 2433,
+      "weight": 6885997020600000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 2472,
+      "weight": 1052365771100000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 2696,
+      "weight": 909054985603400000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 10440,
+      "weight": 10525468446600000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 10945,
+      "weight": 20208500000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 36624,
+      "weight": 28570704200000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 67740,
+      "weight": 8634277400000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 76313,
+      "weight": 9407444800000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 88512,
+      "weight": 62795455400000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 196803,
+      "weight": 12919201300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 196805,
+      "weight": 6059240600000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 196812,
+      "weight": 15906298300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 262163,
+      "weight": 382806105000000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 262313,
+      "weight": 958702967400000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 263186,
+      "weight": 507243887300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 265308,
+      "weight": 6741812900000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 268444,
+      "weight": 1870873400000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 270504,
+      "weight": 2203756794149800000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 270505,
+      "weight": 2920790491360800000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 270661,
+      "weight": 6342274933300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 271784,
+      "weight": 1885290711200000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 272586,
+      "weight": 51447292200000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 272777,
+      "weight": 1778178753897500000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 328069,
+      "weight": 71909812095700000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 331909,
+      "weight": 4342679900000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 332164,
+      "weight": 57439837426300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 336193,
+      "weight": 6234993837816800000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 336197,
+      "weight": 732607178700000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 344453,
+      "weight": 10918047073600000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 788617,
+      "weight": 6235712644500000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 788620,
+      "weight": 600463932300000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 856324,
+      "weight": 226946122570600000000
+    },
+    {
+      "kind": "local11-1-1",
+      "colex_mask": 856332,
+      "weight": 41830238700000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 513,
+      "weight": 720499890900000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 11009,
+      "weight": 2522489852000000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 11688,
+      "weight": 7202151600000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 13061,
+      "weight": 1229662459500000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 25473,
+      "weight": 71736678750700000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 45857,
+      "weight": 693208489300000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 74025,
+      "weight": 668787747000000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 82309,
+      "weight": 1251805003600000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 82569,
+      "weight": 2834108032614500000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 221736,
+      "weight": 3151459000000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 223752,
+      "weight": 1167248800000000
+    },
+    {
+      "kind": "local11-2",
+      "colex_mask": 530856,
+      "weight": 4276933200000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 2820,
+      "weight": 73938286700000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 4264,
+      "weight": 1318224748300000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 4300,
+      "weight": 2474843100000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 4633,
+      "weight": 14492652100000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 15042,
+      "weight": 14047023700000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 21249,
+      "weight": 575482504300000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 22980,
+      "weight": 2755595600000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 82569,
+      "weight": 1761990748409900000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 82721,
+      "weight": 25547837390500000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 86817,
+      "weight": 649019363000000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 156297,
+      "weight": 894742454700000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 524805,
+      "weight": 3637548900000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 528650,
+      "weight": 9474353400000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 533825,
+      "weight": 10988372800000000
+    },
+    {
+      "kind": "local12-3",
+      "colex_mask": 536901,
+      "weight": 3162033000000000
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+import ErdosGyarfas.Solution
+
+#print axioms ErdosGyarfas.Solution.diam2_four_or_eight
+#print axioms ErdosGyarfas.Solution.diam2
+#print axioms ErdosGyarfas.Solution.claw_free_min_deg4
+#print axioms ErdosGyarfas.Solution.claw_free_max_degree
+#print axioms ErdosGyarfas.Solution.contracted_cycle_interval
+#print axioms ErdosGyarfas.Solution.cubic_clawfree_iff_contracted_gaps
+#print axioms ErdosGyarfas.Solution.cubic_successor_cycle
+#print axioms ErdosGyarfas.Solution.claw_free_partial_subdivision
+#print axioms ErdosGyarfas.Solution.mixed_detour_counterexample
+#print axioms ErdosGyarfas.Solution.claw_free_short_cycle
+#print axioms ErdosGyarfas.Solution.diam3_short_cycle
+#print axioms ErdosGyarfas.Solution.claw_free_diam3
+#print axioms ErdosGyarfas.Solution.bipartite_diam3
+#print axioms ErdosGyarfas.Solution.diameter_three_core_complete
+#print axioms ErdosGyarfas.Solution.diam3_girth_ge_six
+#print axioms ErdosGyarfas.Solution.triangle_free_diam3
+#print axioms ErdosGyarfas.Solution.diam3_four_or_eight
+#print axioms ErdosGyarfas.Solution.diam3
+#print axioms ErdosGyarfas.Solution.p8_free
+#print axioms ErdosGyarfas.Solution.p10_free
+#print axioms ErdosGyarfas.Solution.pk_free_short_cycle
+#print axioms ErdosGyarfas.Solution.p14_free_short_cycle
+#print axioms ErdosGyarfas.Solution.p13_free
+#print axioms ErdosGyarfas.Solution.p14_free
+#print axioms ErdosGyarfas.Solution.p15_free
+#print axioms ErdosGyarfas.Solution.p16_free
+#print axioms ErdosGyarfas.Solution.p17_free
+#print axioms ErdosGyarfas.Solution.diam4_short_cycle
+#print axioms ErdosGyarfas.Solution.diam4_girth_ge_7
+#print axioms ErdosGyarfas.Solution.bipartite_diam4
+#print axioms ErdosGyarfas.Solution.claw_free_diam4

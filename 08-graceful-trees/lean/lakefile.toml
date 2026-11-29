@@ -1,0 +1,6 @@
+name = "GracefulTrees"
+version = "0.1.0"
+defaultTargets = ["GracefulTrees"]
+
+[[lean_lib]]
+name = "GracefulTrees"

@@ -1,0 +1,196 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\degTwo}{\mathrm{deg}_2}
+
+\title{Antimagic and Edge-Graceful Trees with at Most Four Degree-Two Vertices:\\
+A Machine-Checked Proof in Lean~4}
+
+\author{[Author Name]\thanks{Machine-verified Lean~4 formalization and computational artifacts are included in the companion repository.}}
+
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Hartsfield and Ringel (1990) conjectured that every connected graph other than $K_2$ is antimagic, and Lee (1989) conjectured that almost all odd-order trees are edge-graceful. For trees, Liang, Wong, and Zhu (2014) showed that every tree with at most one vertex of degree two is antimagic; more recently, Meng (2026) proved that odd-order trees with at most two degree-two vertices are edge-graceful, and Zeng (2026) announced the odd-order case with three degree-two vertices.
+
+We prove both conjectures unconditionally for trees with \emph{at most four vertices of degree two}:
+\begin{enumerate}
+    \item Every odd-order tree of order $n \ge 1$ with at most four vertices of degree two is edge-graceful.
+    \item Every tree of order $n \ge 3$ (of odd or even order) with at most four vertices of degree two is antimagic.
+\end{enumerate}
+Our proof combines explicit expanding Langford matching templates (giving unconditional maximum zero-sum triple packings for every odd $q \ge 57$ and initial core size $2 \le e \le 9$), a complete canonical classification of all $126$ abstract four-site branching-root profiles, two-swap and four-cycle modular cores checked across all $10{,}893$ normalized small-order configurations for odd $11 \le n \le 55$, and a leaf-deletion plus fixed-maximum reflection reduction for even orders. Along the way we also prove two sharp structural obstructions explaining why neither a uniform branching-root zero claim under $\degTwo(T) \le 4$ nor unit scaling of initial-segment palettes can hold universally.
+
+The entire proof—from the foundational definition of a finite simple tree to both headline theorems—is formally verified in Lean~4 (v4.34.0) with zero \texttt{sorry}, zero custom axioms (strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), zero \texttt{native\_decide}, and independent verification via \texttt{leanchecker} across $997$ public declarations.
+\end{abstract}
+
+\section{Introduction}
+
+Let $T = (V, E)$ be a finite simple tree of order $n = |V|$ with $|E| = n - 1$ edges. An \emph{edge labeling} of $T$ is a bijection $f : E \to \{1, 2, \dots, n-1\}$. For each vertex $v \in V$, its induced vertex sum is
+\[
+f^+(v) = \sum_{e \ni v} f(e).
+\]
+Following Hartsfield and Ringel~\cite{HartsfieldRingel1990}, $T$ is \emph{antimagic} if there exists an edge labeling $f$ such that the integers $f^+(v)$ ($v \in V$) are pairwise distinct. Following Lo~\cite{Lo1985} and Lee~\cite{Lee1989}, $T$ is \emph{edge-graceful} if there exists an edge labeling $f$ such that the residues $f^+(v) \bmod n$ ($v \in V$) are pairwise distinct. Clearly every edge-graceful tree is antimagic, and an elementary parity argument shows that an edge-graceful tree must have odd order (for $n \ge 2$).
+
+Hartsfield and Ringel~\cite{HartsfieldRingel1990} conjectured that every tree other than $K_2$ is antimagic, and Lee~\cite{Lee1989} conjectured that all trees of odd order are edge-graceful. Despite decades of work, both conjectures remain open in full generality, with vertices of degree two forming the central structural obstacle in bottom-up modular constructions:
+\begin{itemize}
+    \item Kaplan, Lev, and Roditty~\cite{KaplanLevRoditty2009} proved that every tree with at most one vertex of degree two is antimagic (with a subtle edge case corrected and extended by Liang, Wong, and Zhu~\cite{LiangWongZhu2014}).
+    \item For more than a decade, $\degTwo(T) \le 1$ remained the best unconditional degree-two threshold covering all trees (both odd and even orders).
+    \item In August 2026, Meng~\cite{Meng2026} proved that every odd-order tree with at most two degree-two vertices is edge-graceful, and in September 2026 Zeng~\cite{Zeng2026} posted an argument for odd-order trees with three degree-two vertices.
+\end{itemize}
+
+In this paper we push both unconditional theorems to at most \emph{four} degree-two vertices for all orders, completely resolving both odd-order edge-gracefulness and all-order antimagicness in this class, and providing a 100\% machine-checked Lean~4 formalization.
+
+\begin{theorem}[Main Theorem 1 — Edge-Graceful Trees]\label{thm:odd-four}
+Every tree $T$ of odd order $n \ge 1$ with at most four vertices of degree two is edge-graceful.
+\end{theorem}
+
+\begin{theorem}[Main Theorem 2 — Antimagic Trees]\label{thm:all-four}
+Every tree $T$ of order $n \ge 3$ (odd or even) with at most four vertices of degree two is antimagic.
+\end{theorem}
+
+In Lean~4, Theorems~\ref{thm:odd-four} and~\ref{thm:all-four} are exported with the exact frozen specifications \texttt{AntimagicTrees.Solution.odd\_four} and \texttt{AntimagicTrees.Solution.all\_four} directly over the primitive finite-tree structure \texttt{FinTree n}.
+
+\section{Preliminaries and Child-Block Formulation}
+
+Root a tree $T$ of odd order $q = 2K + 1$ at a vertex $r$. Every vertex $v \neq r$ has a unique parent at strictly smaller distance from $r$. Assigning the label $0$ to $r$ and the label of its incoming parent edge to each nonroot vertex $v$ yields a bijection $g : V \to \{0, 1, \dots, q-1\}$. The vertex sum of $v$ then satisfies
+\[
+f^+(v) \equiv g(v) + \sum_{c \in \mathrm{Ch}(v)} g(c) \pmod{q},
+\]
+where $\mathrm{Ch}(v)$ denotes the set of children of $v$. Consequently, if the child block of every vertex $v$ has sum $0 \pmod q$, then $f^+(v) \equiv g(v) \pmod q$ for all $v$, yielding an edge-graceful labeling with root residue $0$.
+
+More generally, vertices with $|\mathrm{Ch}(v)| \neq 1$ can absorb zero-sum blocks partitioned into symmetric pairs $\{i, -i\}$ and zero-sum triples $\{i, j, -(i+j)\}$ (or $\{i, j, q - i - j\}$) modulo $q$. Only \emph{unary sites}—nonroot vertices with exactly one child—prevent zero-sum child blocks, because a single nonzero edge label in $\{1, \dots, q-1\}$ cannot sum to $0 \pmod q$. When $T$ is rooted at a branching vertex ($\deg(r) \ge 3$), its unary sites are precisely the degree-two vertices of $T$.
+
+\section{Obstructions to Naive Generalizations}
+
+Before presenting the proof of Theorems~\ref{thm:odd-four} and~\ref{thm:all-four}, we record two formal obstructions (both proved in Lean~4) that shaped our architecture.
+
+\begin{proposition}[Branching-Root Zero Obstruction; \texttt{FourRootObstruction.lean}]\label{prop:root-obs}
+The stronger assertion that every odd tree of order $n \ge 57$ with $\degTwo(T) \le 4$ admits an edge-graceful labeling with residue $0$ at a branching vertex is \textbf{false}.
+\end{proposition}
+\begin{proof}
+Consider the $57$-vertex star with a single edge subdivided ($\degTwo(T) = 1$). Its center $c$ is the unique branching vertex, and the sum of all edge labels is $\sum_{i=1}^{56} i = 1596 \equiv 0 \pmod{57}$. Since $c$ is incident to every edge except the single leaf edge on the subdivided arm (whose label lies in $\{1, \dots, 56\}$), we have $f^+(c) \not\equiv 0 \pmod{57}$ for every edge bijection $f$.
+\end{proof}
+
+Even when $\degTwo(T) = 4$, fixing an arbitrary branching root can defeat a pure two-swap construction: a two-child regular parent supporting one length-three unary chain (incoming labels $a,b,c$) and one singleton unary site (incoming label $d$) forces $a+b \equiv c$, $b+c \equiv d$, and $a+d \equiv 0 \pmod q$, implying $2c \equiv 0 \pmod q$ and hence $c \equiv 0 \pmod q$, which is impossible for an edge label. Thus the branching root must be chosen carefully, and the case $\degTwo(T) \le 3$ must be treated separately (using our $\degTwo(T) \le 3$ theorem \texttt{Solution.odd\_three}).
+
+\begin{proposition}[Initial-Segment Packing and Unit-Scaling Obstruction; \texttt{FourPackingObstruction.lean}]\label{prop:unit-obs}
+At order $q = 27$ with $e = 9$ (leaving indices $\{10, 11, 12, 13\}$) and at $q = 15$ with $e = 4$, no unit scaling $x \mapsto ux \pmod q$ ($\gcd(u, q) = 1$) creates a zero-sum triple in the complement of $\{1, \dots, e\}$. Moreover, there exists a $7$-branch tree of order $27$ with $\degTwo(T) = 4$ that admits no two-swap core on $\{1, \dots, e\}$ ($e \le 9$) at any of its seven branching roots.
+\end{proposition}
+\begin{proof}
+Multiplication by a unit modulo $q$ is a reversible automorphism of $\Z/q\Z$ preserving zero-sum triples in both directions. At $q=27, e=9$, any two elements of $\{10,11,12,13\}$ sum to more than $13$ and any three sum to more than $27$, so no signed triple exists; thus none exists after scaling by any unit. Exhaustive checking of all $18$ units and all $7$ branch roots is verified in Lean, along with a complete labeling of the order-$27$ tree using the shifted core $\{5, \dots, 13\}$.
+\end{proof}
+
+\section{Unconditional Langford Packing for Odd Orders $q \ge 57$}
+
+Let $q = 2K + 1$ be odd, and suppose a local core consumes the initial pair indices $\{1, \dots, e\}$ ($2 \le e \le 9$). Each residual regular vertex of odd child-block size requires one zero-sum triple, and triples come in sign-negated pairs, so at most $\lfloor (K - e) / 3 \rfloor$ disjoint index triples can ever be demanded.
+
+\begin{theorem}[Unconditional Large-Order Packing; \texttt{FourIntervalPacking.lean}]\label{thm:packing}
+For every odd integer $q \ge 57$ and every initial core size $2 \le e \le 9$, the remaining index set $\{e+1, \dots, (q-1)/2\}$ contains $\lfloor ((q-1)/2 - e)/3 \rfloor$ pairwise disjoint triples $\{i, j, k\}$ satisfying either $i + j = k$ or $i + j + k = q$.
+\end{theorem}
+
+The proof avoids formalizing Simpson's general existence theorem for Langford sequences by introducing \emph{expanding parametric Langford templates} (\texttt{LangfordTemplates.lean}, \texttt{LangfordFamilies.lean}). For defects $d \in \{3, \dots, 10\}$ across all admissible residue classes modulo $4$, explicit finite anchor seeds expand linearly in a parameter $s \ge 0$ into disjoint position runs whose differences partition the required interval. When a hooked sequence overshoots the top index $K$ by one, replacing $K+1$ with $K$ negates that coordinate modulo $2K+1$ while preserving the zero-sum triple. Explicit kernel-checked certificates cover all odd $57 \le q \le 173$, and the expanding templates cover every odd $q \ge 175$ uniformly. Exhaustive computation shows that $q = 55, e = 9$ is the largest feasible pair below $175$ for which an initial segment falls short of the counting bound, confirming that the threshold $q \ge 57$ is sharp for $e \le 9$.
+
+\section{Proof of Theorem~\ref{thm:odd-four} (All Odd Orders)}
+
+For $\degTwo(T) \le 3$, our earlier theorem \texttt{Solution.odd\_three} establishes edge-gracefulness for all odd orders $n \ge 1$ via a five-row single-swap construction at a degree-two root (for $\degTwo(T) = 3$, using defects $3 \le d \le 7$ and explicit order-$11$ witnesses) and a branching-root construction (for $\degTwo(T) \le 2$). For $n \le 9$, \texttt{odd\_four\_through\_nine} handles every eligible tree directly.
+
+It remains to treat odd trees of order $n \ge 11$ with \emph{exactly four} degree-two vertices. We prove the stronger statement that every such tree admits an edge-graceful labeling with residue $0$ at a branching vertex:
+
+\begin{enumerate}
+    \item \textbf{Canonical Profile Extraction (\texttt{FourProfileExtraction.lean}, \texttt{FourTreeProfiles.lean}).}
+    For any tree with $\degTwo(T) = 4$, Lean proves there exists a branching vertex $r$ adjacent to a degree-two vertex. Rooting at $r$, the four unary sites organize into directed unary chains attached to named regular parents. Reducing each regular parent's child count modulo $2$ above its pinned heads yields a finite canonical profile. Across all trees, exactly $126$ normalized branching-root profiles arise.
+    \item \textbf{Large Odd Orders $n \ge 57$ (\texttt{FourProfileCoverage.lean}, \texttt{FourProfilePlacement.lean}, \texttt{FourLargeOdd.lean}).}
+    For each of the $126$ canonical profiles and each of the two spare-block parity regimes (two spare pairs or two spare triples), Lean verifies an initial-segment signed core on $\{1, \dots, e\}$ ($e \le 9$) satisfying the swap/cycle residue equations, parent pins, and capacity constraints ($252$ checked cores in total). Combining this with Theorem~\ref{thm:packing} installs the remaining zero-sum triples and pairs unconditionally, yielding \texttt{Solution.odd\_four\_large} for every odd $n \ge 57$.
+    \item \textbf{Small and Medium Odd Orders $11 \le n \le 55$ (\texttt{FourSmallRows/}).}
+    Because initial segments can have packing deficits below $57$ (Proposition~\ref{prop:unit-obs}), we normalize all realizable four-site configurations in $11 \le n \le 55$, yielding exactly $10{,}893$ normalized configurations. Signed rows with complementary packets cover $10{,}369$ configurations, and modular search supplies the remaining $524$ (including four-cycle cores). Lean kernel-checks all $10{,}893$ full label permutations and physical slot assignments, establishing \texttt{Solution.odd\_four} for all odd orders.
+\end{enumerate}
+
+\section{Proof of Theorem~\ref{thm:all-four} (All Odd and Even Orders)}
+
+Odd orders follow immediately from Theorem~\ref{thm:odd-four} since edge-graceful implies antimagic. Orders $3 \le n \le 9$ and $\degTwo(T) \le 3$ are handled by \texttt{all\_four\_through\_nine} and \texttt{all\_three}.
+
+Let $T$ be a tree of even order $n = q + 1 \ge 10$ with $\degTwo(T) = 4$.
+
+\begin{lemma}[Branch-Attached Leaf Lemma; \texttt{FourEvenLeaves.lean}, \texttt{FourTenDoubleStar.lean}]\label{lem:branch-leaf}
+Every tree of even order $n \ge 12$ with $\degTwo(T) = 4$ contains a leaf adjacent to a branching vertex. For $n = 10$, the sole exception without such a leaf is the double star of two degree-three branches each supporting two length-two pendant arms, which admits an explicit antimagic labeling (edge labels $8$ on the bridge, $5,6,7,9$ on branch-to-site edges, and $1,2,3,4$ on leaf edges).
+\end{lemma}
+\begin{proof}
+If every leaf has a degree-two neighbor, then at most four leaves can exist (each degree-two vertex can support at most one leaf when $n \ge 4$). Writing $b$ for the number of branching vertices, the degree sum satisfies $2(n-1) \ge 3b + 8 + (n - 4 - b) = n + 4 + 2b$, while the leaf count is $n - 4 - b \le 4$, giving $n \le 10$ with equality forcing two degree-three branches and four pendant sites.
+\end{proof}
+
+For $n \ge 12$, delete a leaf $\ell$ attached to a branching vertex $w$ to obtain an odd tree $T' = T - \ell$ of order $q = n - 1 \ge 11$.
+\begin{itemize}
+    \item \textbf{Case 1: $\deg_T(w) \ge 4$.} Then $T'$ still has $\degTwo(T') = 4$. By Theorem~\ref{thm:odd-four} (in its stronger branching-root-zero form), $T'$ has an edge-graceful labeling with residue $0$ at a branching vertex $r$. Restoring $\ell$ with edge label $q$ preserves all residues modulo $q$; the new leaf has sum $q$, and only $r$ can collide with $q$. If $r = w$, its positive sum increases by $q$; if $r \neq w$, reflecting all labels $i \mapsto q - i$ negates residues while sending any vertex of degree $d \ge 3$ with sum $q$ to sum $(d-1)q > q$.
+    \item \textbf{Case 2: $\deg_T(w) = 3$.} Now $w$ has degree $2$ in $T'$, so rooting $T'$ at $w$ yields a root with two children and four ordinary unary sites (\texttt{FourEvenSupport.lean}). A generalized profile analysis covers all $11$ additional two-child-root profiles (two using a four-cycle core at large order) to place residue $0$ at $w$, except for two chain shapes: a three-site chain sharing its regular parent with a singleton, and a four-site chain at reduced orders $q \in \{13, 19\}$. Those exceptional shapes are handled directly by the fixed-maximum reflection and cut-and-swap construction (\texttt{FourExceptionalCut.lean}).
+\end{itemize}
+Together with Lemma~\ref{lem:branch-leaf} and the smaller-order theorems, this completes the proof of Theorem~\ref{thm:all-four}.
+
+\section{Formal Verification in Lean~4}
+
+The complete Lean~4 development compiles cleanly under Lean~4.34.0 (zero Mathlib dependency) across $129$ Lake build jobs. The verification suite audits all $997$ public declarations in \texttt{AntimagicTrees.Solution} and confirms:
+\begin{itemize}
+    \item Every declaration depends solely on Lean's three standard axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+    \item Zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, or \texttt{implemented\_by}.
+    \item Independent kernel checking via \texttt{lake env leanchecker AntimagicTrees.Solution} exits with status $0$.
+    \item The frozen specification modules (\texttt{Defs.lean}, \texttt{Targets.lean}, \texttt{ExtendedTargets.lean}) are byte-for-byte unchanged from the baseline.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean Declaration in \texttt{AntimagicTrees.Solution} & Frozen Predicate & Scope \\
+\midrule
+\texttt{meng\_odd} & \texttt{Target\_Meng2026\_OddAtMostTwoDeg2} & Odd $n \ge 1$, $\degTwo \le 2$ (EG) \\
+\texttt{odd\_three} & \texttt{Target\_OddTrees\_AtMostThreeDeg2} & Odd $n \ge 1$, $\degTwo \le 3$ (EG) \\
+\texttt{all\_three} & \texttt{Target\_AllTrees\_AtMostThreeDeg2} & All $n \ge 3$, $\degTwo \le 3$ (AM) \\
+\texttt{odd\_four\_large} & Odd $n \ge 57$, $\degTwo \le 4$ & Odd $n \ge 57$, $\degTwo \le 4$ (EG) \\
+\texttt{odd\_four} & \texttt{Target\_OddTrees\_AtMostFourDeg2} & \textbf{All odd $n \ge 1$, $\degTwo \le 4$ (EG)} \\
+\texttt{all\_four} & \texttt{Target\_AllTrees\_AtMostFourDeg2} & \textbf{All $n \ge 3$, $\degTwo \le 4$ (AM)} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of verified top-level theorems in \texttt{AntimagicTrees.Solution} (EG = edge-graceful, AM = antimagic).}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{HartsfieldRingel1990}
+N.~Hartsfield and G.~Ringel, \emph{Pearls in Graph Theory}, Academic Press, Boston, 1990.
+
+\bibitem{KaplanLevRoditty2009}
+G.~Kaplan, A.~Lev, and Y.~Roditty, On zero-sum partitions and anti-magic trees, \emph{Discrete Mathematics} \textbf{309} (2009), 2010--2014.
+
+\bibitem{Lee1989}
+S.-M.~Lee, A conjecture on edge-graceful trees, \emph{Scientia, Ser.~A} \textbf{3} (1989), 45--57.
+
+\bibitem{LiangWongZhu2014}
+Y.-C.~Liang, T.-L.~Wong, and X.~Zhu, Anti-magic labeling of trees, \emph{Discrete Mathematics} \textbf{331} (2014), 9--14.
+
+\bibitem{Lo1985}
+S.-P.~Lo, On edge-graceful labelings of graphs, \emph{Congressus Numerantium} \textbf{50} (1985), 231--241.
+
+\bibitem{Meng2026}
+L.~Meng, Edge-graceful trees with at most two vertices of degree two, arXiv:2608.23881 (August 2026).
+
+\bibitem{Zeng2026}
+Z.~Zeng, Edge-graceful trees with three vertices of degree two, SSRN preprint 7387319 (September 2026).
+\end{thebibliography}
+
+\end{document}

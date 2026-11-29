@@ -1,0 +1,10 @@
+{"k": 2, "denominator": 1, "residue": 1, "vertices": 176, "edges": 322, "sat": true, "n_present": true}
+{"k": 3, "denominator": 1, "residue": 1, "vertices": 442, "edges": 1573, "sat": true, "n_present": true}
+{"k": 4, "denominator": 1, "residue": 1, "vertices": 892, "edges": 5094, "sat": true, "n_present": true}
+{"k": 5, "denominator": 1, "residue": 1, "vertices": 1574, "edges": 13258, "sat": true, "n_present": true}
+{"k": 4, "denominator": 2, "residue": 1, "vertices": 892, "edges": 10136, "sat": true, "n_present": true}
+{"k": 6, "denominator": 2, "residue": 1, "vertices": 2536, "edges": 57075, "sat": true, "n_present": true}
+{"k": 8, "denominator": 2, "residue": 1, "vertices": 5492, "edges": 204790, "sat": true, "n_present": true}
+{"k": 8, "denominator": 4, "residue": 1, "vertices": 5492, "edges": 202984, "sat": true, "n_present": true}
+{"k": 8, "denominator": 4, "residue": 3, "vertices": 5492, "edges": 202988, "sat": true, "n_present": true}
+{"k": 10, "denominator": 4, "residue": 1, "vertices": 10144, "edges": 562377, "sat": true, "n_present": true}

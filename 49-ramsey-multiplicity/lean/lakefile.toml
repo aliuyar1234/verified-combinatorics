@@ -1,0 +1,7 @@
+name = "RamseyMult"
+version = "0.1.0"
+defaultTargets = ["RamseyMult"]
+
+[[lean_lib]]
+name = "RamseyMult"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

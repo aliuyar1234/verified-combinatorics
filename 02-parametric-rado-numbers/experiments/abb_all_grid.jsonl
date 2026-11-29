@@ -1,0 +1,5 @@
+{"kind": "abb", "regime": "all", "k": 3, "vertices": 416, "triples": 1810, "sat": true}
+{"kind": "abb", "regime": "all", "k": 5, "vertices": 1512, "triples": 6478, "sat": true}
+{"kind": "abb", "regime": "all", "k": 7, "vertices": 3706, "triples": 42749, "sat": true}
+{"kind": "abb", "regime": "all", "k": 9, "vertices": 7354, "triples": 160426, "sat": true}
+{"kind": "abb", "regime": "all", "k": 12, "vertices": 16426, "triples": 582169, "sat": true}

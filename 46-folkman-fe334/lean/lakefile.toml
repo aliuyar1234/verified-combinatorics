@@ -1,0 +1,7 @@
+name = "Folkman"
+version = "0.1.0"
+defaultTargets = ["Folkman"]
+
+[[lean_lib]]
+name = "Folkman"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

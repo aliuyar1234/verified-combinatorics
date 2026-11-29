@@ -1,0 +1,7 @@
+name = "LinearArboricity"
+version = "0.1.0"
+defaultTargets = ["LinearArboricity"]
+
+[[lean_lib]]
+name = "LinearArboricity"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

@@ -1,0 +1,356 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanid}[1]{\texttt{#1}}
+\emergencystretch=1.5em
+
+\title{Kernel-Verified and Exact-Integer Ramsey Multiplicity\\
+Upper Bounds for $K_4$ and $K_5$ in Lean~4}
+\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Ramsey multiplicity constant $c_t$ is the asymptotic minimum fraction of monochromatic $t$-cliques over all $2$-edge-colorings of $K_n$. In peer-reviewed work, Parczyk, Pokutta, Spiegel, and Szab\'o (\emph{Found.\ Comput.\ Math.}, 2025) established the benchmark upper bounds $c_4 \le 4{,}551{,}721 / 150{,}994{,}944 \approx 0.03014486$ and $c_5 \le 2{,}320{,}651 / 1{,}358{,}954{,}496 \approx 0.00170767$. We present pure-standard-library Lean~4.34.0 kernel proofs strictly beating both published 2025 benchmarks and both $K_5$ stretch targets ($0.00170$ and $0.00168$), together with exact-integer refinements of two public November~2026 constructions:
+\begin{enumerate}[nosep]
+  \item \textbf{Kernel-verified $K_5$ upper bound (\leanid{RamseyMult.\allowbreak Solution.\allowbreak lift\_\allowbreak k5}):} Optimizing the base probability parameter of n\"utz's $512$-class balanced sign lift of Pinho's binary Cayley template from $299/457$ to $123/188$ yields
+  \[
+    c_5 \le \frac{38{,}166{,}257{,}399{,}267{,}207}{23{,}148{,}188{,}657{,}298{,}440{,}192} \approx 0.001648779434292095,
+  \]
+  verified end-to-end inside the Lean~4 kernel and independently confirmed by a direct C++20 multiset recount, lowering the November~27 public sign-lift fraction by approximately $1.524 \times 10^{-13}$.
+  \item \textbf{Kernel-verified compact $K_4$ upper bound (\leanid{RamseyMult.\allowbreak Solution.\allowbreak clebsch\_\allowbreak k4}):} Using vertex-pinning involutions and $24$ Clebsch orbit representatives on the $192$-class construction of Van Seters and Jothimani, Lean~4 proves unconditionally that
+  \[
+    c_4 \le \frac{1{,}013{,}294{,}255{,}057{,}839}{33{,}620{,}705{,}806{,}123{,}008} \approx 0.0301389941335883.
+  \]
+  \item \textbf{Exact-integer weighted $7{,}680$-class $K_4$ refinement (external C++ certificate):} Modifying a symmetric entry pair, optimizing the $192$ group masses, and applying a rounded projected gradient step to \.{I}nan's $7{,}680 \times 7{,}680$ rational graphon matrix produces an exact rational upper bound $c_4 \le 0.030138836535857076\ldots$, lowering that public witness by approximately $9.006 \times 10^{-12}$. Evaluating this $7{,}680$-class table inside Lean~4 remains open.
+  \item \textbf{Impossibility of uniform diagonal-coin and self-iteration improvements on the 2025 templates:} An exact set-partition recurrence and Bernstein positivity check prove that every diagonal probability $p \in (0,1]$ and infinite self-iteration strictly worsen both published Parczyk--Pokutta--Spiegel--Szab\'o templates.
+\end{enumerate}
+The entire Lean~4.34.0 project (17 source files, 750 audited declarations, zero Mathlib, zero \leanid{sorry} or \leanid{native\_\allowbreak decide}) builds cleanly and passes standalone \leanid{leanchecker} replay under strictly standard axioms.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+For an integer $t \ge 3$, let $M_t(G)$ denote the number of monochromatic $t$-cliques in a $2$-edge-coloring $G$ of the complete graph $K_n$, and define the \emph{Ramsey multiplicity constant}
+\[
+  c_t := \lim_{n \to \infty} \min_{G} \frac{M_t(G)}{\binom{n}{t}}.
+\]
+Goodman~\cite{Goodman1959} determined $c_3 = 1/4$, matching the expected density of a uniformly random $2$-coloring. In 1962, Erd\H{o}s~\cite{Erdos1962} conjectured that $c_t = 2^{1 - \binom{t}{2}}$ for every $t \ge 3$ (specifically $1/32 = 0.03125$ for $K_4$ and $1/512 = 0.001953125$ for $K_5$). Thomason~\cite{Thomason1989,Thomason1997} disproved Erd\H{o}s's conjecture for all $t \ge 4$, obtaining $c_4 < 0.030291$ and $c_5 < 0.001720$. Even-Zohar and Linial~\cite{EvenZoharLinial2015} refined Thomason's construction via iterated blow-ups to $c_4 < 0.030285$.
+
+In peer-reviewed work published in \emph{Foundations of Computational Mathematics}, Parczyk, Pokutta, Spiegel, and Szab\'o~\cite{PPSS2025} established
+\[
+  c_4 \le \frac{4{,}551{,}721}{2^{24}\cdot 3^2} = \frac{4{,}551{,}721}{150{,}994{,}944} \approx 0.03014486,
+  \qquad
+  c_5 \le \frac{2{,}320{,}651}{2^{24}\cdot 3^4} = \frac{2{,}320{,}651}{1{,}358{,}954{,}496} \approx 0.00170767
+\]
+using simple balanced blow-ups of $768$- and $192$-vertex unweighted Cayley graphs (their published text also notes a subsequent McKay improvement for $K_4$, while flag-algebra lower bounds stand at $c_4 > 0.0296$ and $c_5 > 0.001524$~\cite{GLLV2022}).
+
+\paragraph{Recent frontier and scope transparency.}
+Rapid computational activity in 2025--2026 has pushed both constants well below the 2025 peer-reviewed thresholds. An RSA~2025 abstract and a January~2026 Technion seminar by Feinstein and Even-Zohar~\cite{FeinsteinEvenZohar2026} announced $c_4 < 0.030139$ and $c_5 < 0.001652$. Subsequent public self-hosted witnesses in November~2026 provided explicit rational certificates: Van Seters and Jothimani~\cite{Clebsch192} constructed a compact $192$-class Clebsch step graphon; \.{I}nan~\cite{Inan2026} published a $7{,}680$-class rational witness on 24~November~2026 refining work of J.~SK, Van Seters--Jothimani, and Parczyk et~al.; and n\"utz~\cite{Nutz2026} built a $512$-class balanced sign lift of Pinho's~\cite{Pinho2026} $256$-class binary Cayley graphon, publishing a 27~November~2026 witness at base probability $299/457$.
+
+We emphasize full provenance and scope honesty:
+\begin{itemize}[nosep]
+  \item Both numerical improvements over the November~2026 public comparators are small refinements of those publicly disclosed constructions (a single rational parameter optimization in the $K_5$ sign lift, and coordinate/mass/gradient refinement of the $7{,}680$-class $K_4$ matrix).
+  \item Neither $K_4$ stretch target ($0.0301$ or $0.0300$) is reached, and both exact constants $c_4$ and $c_5$ remain open.
+  \item Peer-reviewed publications, seminar announcements, and self-hosted certificates carry distinct publication status; this paper reports verified computational and formal results with no claim of independent refereeing or absolute priority.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Summary of Ramsey multiplicity upper bounds established and verified in this work.}
+\label{tab:summary}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Exact Upper Bound & Decimal & Verification Scope \\
+\midrule
+$c_4$ (PPSS 2025) & $4{,}551{,}721 / 150{,}994{,}944$ & $0.0301448570\ldots$ & Frozen target baseline \\
+$c_4$ ($192$-class) & $1013294255057839 / 33620705806123008$ & $0.0301389941\ldots$ & Lean~4 (\leanid{clebsch\_k4}) \\
+$c_4$ ($7{,}680$-class) & Sec.~\ref{sec:k4} ($-9.006{\times}10^{-12}$ vs~\cite{Inan2026}) & $0.0301388365\ldots$ & Exact C++20 recount \\
+\midrule
+$c_5$ (PPSS 2025) & $2{,}320{,}651 / 1{,}358{,}954{,}496$ & $0.0017076738\ldots$ & Frozen target baseline \\
+$c_5$ ($512$-class) & $38166257399267207 / 23148188657298440192$ & $0.0016487794\ldots$ & Lean~4 (\leanid{lift\_k5}) + C++20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Finite Averaging Without Asymptotic Error}
+\label{sec:averaging}
+
+Let $m \ge 1$ and $d \ge 1$ be integers, let $h_0,\dots,h_{m-1} \in \mathbb{Z}_{>0}$ be integer class weights with total mass $H = \sum_{i=0}^{m-1} h_i$ (so $\mu_i = h_i / H$), and let $T \in \{0,\dots,d\}^{m \times m}$ be a symmetric integer matrix defining red edge probabilities $W_{ij} = T_{ij}/d \in [0,1]$. Sample labels $\phi(0),\dots,\phi(n-1) \in \{0,\dots,m-1\}$ independently with distribution $\mu$, and conditionally on $\phi$ color each unordered pair $\{u,v\} \in \binom{[n]}{2}$ red independently with probability $W_{\phi(u)\phi(v)}$ and blue with probability $1 - W_{\phi(u)\phi(v)}$. Because two distinct vertices may draw the same label, the diagonal entries $W_{ii}$ directly enter the expectation.
+
+\begin{proposition}[Finite First-Moment Upper Bound]
+\label{prop:averaging}
+For every integer $n \ge t$, there exists a symmetric $2$-edge-coloring $c : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \mathrm{Bool}$ whose unordered monochromatic $t$-clique count satisfies $M_t(c) \le \binom{n}{t} D_t(\mu, W)$, where
+\[
+  D_t(\mu, W) := \sum_{i_1,\dots,i_t \in \mathrm{Fin}\,m}
+  \Bigl(\prod_{a=1}^t \mu_{i_a}\Bigr)
+  \Bigl[\prod_{1 \le a < b \le t} W_{i_a i_b} + \prod_{1 \le a < b \le t} (1 - W_{i_a i_b})\Bigr].
+\]
+In particular, the exact finite bound holds at every $n \ge t$ with zero $O(1/n)$ error, so $c_t \le D_t(\mu, W)$.
+\end{proposition}
+
+\begin{proof}
+For any fixed unordered $t$-subset $\{v_1,\dots,v_t\} \subset [n]$, its labels are independent with distribution $\mu$ and its $\binom{t}{2}$ edges are conditionally independent given the labels, so the probability that $\{v_1,\dots,v_t\}$ is monochromatic equals $D_t(\mu, W)$. By linearity of expectation over all $\binom{n}{t}$ subsets, the expected monochromatic $t$-clique count is $\binom{n}{t} D_t(\mu, W)$. Clearing the common denominator $H^t d^{\binom{t}{2}}$ turns the expectation into a finite nonnegative integer weighted sum over all labelings and edge colorings; hence at least one concrete symmetric coloring attains count at most $\binom{n}{t} D_t(\mu, W)$.
+\end{proof}
+
+\paragraph{Pure-\leanid{Nat} Lean~4 formalization.}
+In the uniform-weight case ($h_i = 1$, $H = m$), Proposition~\ref{prop:averaging} is formalized completely in pure natural-number arithmetic (zero real numbers, zero Mathlib) as \leanid{RamseyMult.\allowbreak Four.\allowbreak exists\_\allowbreak coloring\_\allowbreak le\_\allowbreak graphon} for $t = 4$ and \leanid{ErdosC89b.\allowbreak exists\_\allowbreak coloring\_\allowbreak le\_\allowbreak graphon} for $t = 5$, yielding
+\[
+  d^{\binom{t}{2}} m^t \cdot M_t(c) \;\le\; \binom{n}{t} \bigl(\mathrm{homK}_t(m, T) + \mathrm{homK}_t(m, d - T)\bigr)
+\]
+for every $n \ge t$. The module \leanid{RamseyMult.\allowbreak Blowup} proves exact equivalence (\leanid{count4\_\allowbreak eq}, \leanid{choose4\_\allowbreak eq}, \leanid{count5\_\allowbreak eq}, \leanid{choose5\_\allowbreak eq}) between the recursive \leanid{finSum} clique counters and the frozen list-fold definitions \leanid{monoK4Count}, \leanid{choose4}, \leanid{monoK5Count}, and \leanid{choose5} in \leanid{RamseyMult/\allowbreak Defs.lean}, immediately discharging the asymptotic predicates \leanid{RamseyMultUpper4} and \leanid{RamseyMultUpper5} via \leanid{upper4\_\allowbreak of\_\allowbreak finite} and \leanid{upper5\_\allowbreak of\_\allowbreak finite}.
+
+\section{Four-Clique Bounds: Kernel-Verified Clebsch Model and Exact Weighted Refinement}
+\label{sec:k4}
+
+\subsection{Kernel-Verified Compact $192$-Class Clebsch Model}
+
+Following Van Seters and Jothimani~\cite{Clebsch192}, index $m = 192 = 3 \times 64$ classes as pairs $(b, u) \in \{0,1,2\} \times \mathbb{Z}_2^6$ with integer representation $x = 64 b + u$, and fix denominator $d = 41$. Write $z = u \oplus v$ with low $4$-bit Clebsch coordinate $r = z \bmod 16$, and mark $r \in \{0, 1, 2, 4, 8, 15\}$ as the closed Clebsch neighborhood of~$0$. The symmetric integer weight table \leanid{Cayley.\allowbreak weight} sets red numerators in $\{0, 22, 32, 41\}$ depending solely on $\mathbf{1}_{b_1 = b_2}$ and $z = u_1 \oplus u_2$.
+
+Evaluating $\mathrm{homK}_4(192, T)$ naively requires $192^4 = 1{,}358{,}954{,}496$ terms, which is far too large for direct kernel reduction. We collapse the sum in two formally verified symmetry stages inside \leanid{RamseyMult/\allowbreak Cayley.lean}:
+\begin{enumerate}[nosep]
+  \item \textbf{Vertex-pinning involution (\leanid{Cayley.\allowbreak hom\_\allowbreak pinned}):} For each $a \in \{0,\dots,191\}$, the involution $\tau_a(x)$ swaps block $0$ with block $\lfloor a/64 \rfloor$ and XORs the low $6$ bits with $a \bmod 64$, sending $a \mapsto 0$ while preserving \leanid{Cayley.\allowbreak weight} and its blue complement \leanid{Cayley.\allowbreak blue}. Reindexing the three free variables proves
+  \[
+    \mathrm{homK}_4(192, w) = 192 \cdot \mathrm{rooted}(192, w, 0).
+  \]
+  (The companion module \leanid{RamseyMult/\allowbreak Incidence.lean} also formalizes the general double-counting identity \leanid{clique\_\allowbreak incidence} $k |{\cal C}| = m |{\cal C}_0|$ for any $k$-uniform clique family with a transitive relabeling action.)
+  \item \textbf{Clebsch automorphism orbit compression (\leanid{ClebschRows0..3}, \leanid{ClebschCount}):} Permutations of the five closed-neighborhood generators of the $16$-vertex Clebsch graph together with swapping blocks $1 \leftrightarrow 2$ collapse all $192$ second-vertex rows $\mathrm{row}(192, w, 0, b)$ onto just $24$ canonical representatives in $\{0,1,3,16,17,19,\dots,112,113,115\}$. Pruning zero-weight edges via \leanid{fastRow\_\allowbreak eq} lets Lean's kernel evaluate all $24$ red and $24$ blue representative rows directly across four parallel shard modules, obtaining
+  \[
+    \mathrm{rooted}(192, \text{red}, 0) = 506{,}489{,}706{,}430{,}104,
+    \qquad
+    \mathrm{rooted}(192, \text{blue}, 0) = 506{,}804{,}548{,}627{,}735.
+  \]
+\end{enumerate}
+
+\begin{theorem}[Kernel-Verified $K_4$ Bound, \leanid{clebsch\_k4}]
+\label{thm:k4-lean}
+Every integer $n \ge 4$ admits a symmetric $2$-edge-coloring of $K_n$ with monochromatic $K_4$ density at most
+\begin{align*}
+  \frac{192 \cdot (506{,}489{,}706{,}430{,}104 + 506{,}804{,}548{,}627{,}735)}{192^4 \cdot 41^6}
+  &= \frac{1{,}013{,}294{,}255{,}057{,}839}{33{,}620{,}705{,}806{,}123{,}008} \\
+  &\approx 0.0301389941335883.
+\end{align*}
+Consequently, \leanid{Target\_\allowbreak Beat\_\allowbreak Erdos\_\allowbreak K4} and \leanid{Target\_\allowbreak Beat\_\allowbreak Parczyk2025\_\allowbreak K4} hold unconditionally.
+\end{theorem}
+
+\subsection{Exact-Integer Refinement of the $7{,}680$-Class Weighted $K_4$ Witness}
+
+To push $c_4$ further beyond the compact $192$-class model, we start from Emirhan \.{I}nan's 24~November~2026 $7{,}680 \times 7{,}680$ symmetric integer witness~\cite{Inan2026} (CC~BY~4.0), which organizes $7{,}680$ labels into $192$ coarse groups of $40$ consecutive fine labels with probability denominator $d = 2^{24} = 16{,}777{,}216$. Our discovery pipeline performs three steps:
+\begin{enumerate}[nosep]
+  \item exact single-coordinate minimization on the symmetric pair $(0, 2484)$ and $(2484, 0)$, shifting its numerator from $3{,}241{,}905$ to $3{,}305{,}133$;
+  \item optimization of $192$ positive integer group masses $h_0,\dots,h_{191}$ (stored in \leanid{research/\allowbreak witnesses/\allowbreak k4.masses}), assigning each fine label in group $g$ probability mass $h_g / (40 H)$ where $H = \sum_{g=0}^{191} h_g$; and
+  \item one projected gradient step on the fractional coarse block pairs, rounded back onto the exact grid $d = 2^{24}$ (stored as the row-major little-endian \texttt{uint32} matrix \leanid{research/\allowbreak witnesses/\allowbreak k4.u32le.gz}, uncompressed SHA-256 \texttt{ade300db\ldots 56532f5}).
+\end{enumerate}
+Floating-point optimization serves solely for discovery; certification reads only the frozen integer matrix $T$ and integer mass vector $h$.
+
+\begin{theorem}[Exact-Integer $7{,}680$-Class $K_4$ Bound; External Certificate]
+\label{thm:k4-weighted}
+For the frozen weighted $7{,}680$-class model $(h, T)$, Proposition~\ref{prop:averaging} yields the reduced exact rational upper bound $c_4 \le P_4 / Q_4 = (R + B) / ((40 H)^4 \cdot 2^{144}) \approx 0.030138836535857076$, where
+\begin{center}\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Part & Exact Decimal Value \\
+\midrule
+$P_4$ & \texttt{11578447828143476957935441983670815186184961547502217096069098967326841858657090381309} \\
+$Q_4$ & \texttt{384170364850290433466641643658998818671185573722921755464999863920087800592319119360000} \\
+\bottomrule
+\end{tabular}
+\end{center}
+This lowers \.{I}nan's reported fraction by approximately $9.006 \times 10^{-12}$. Evaluating these $7{,}680$-class integer sums inside the Lean~4 kernel remains open.
+\end{theorem}
+
+\begin{proof}[Exact integer certificate calculation]
+The standalone C++20 counter \leanid{research/\allowbreak recount\_\allowbreak k4.cpp} partitions the ordered sum in Proposition~\ref{prop:averaging} by unordered multisets of four coarse group indices (including coinciding groups), weighting each multiset by its multinomial ordering count and product of four group masses. Within each $40 \times 40$ block, a forbidden hard edge ($0$) immediately discards the color, a permitted hard edge contributes $2^{24}$, and whenever two vertices share a non-fractional coarse block, fixing the remaining two fine indices factors the inner $40 \times 40$ double sum into two independent $40$-term sums; fully fractional $6$-edge coarse patterns are summed directly over all $40^4$ fine tuples. Each two-edge contraction is bounded by $40 \cdot 2^{48}$, larger products use $64$-bit limbs with $128$-bit accumulators, unweighted coarse sums ($\le 24 \cdot 40^4 \cdot 2^{144}$) fit exact $256$-bit intermediates, and mass-weighted totals accumulate in arbitrary-precision \texttt{Boost.Multiprecision} integers. Writing each exact integer total in base $10^{44}$ as $u \cdot 10^{44} + v$:
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Exact Decimal Representation \\
+\midrule
+$R$ (high, $\times 10^{44}$) & \texttt{924618879257845095274830452214784208555901} \\
+$R$ (low, mod $10^{44}$) & \texttt{66439538440602671570041280195080506263285736} \\
+$B$ (high, $\times 10^{44}$) & \texttt{927932773245111217994840265172546221233692} \\
+$B$ (low, mod $10^{44}$) & \texttt{18320497032934434013435949274658007182815208} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The replay script \leanid{research/\allowbreak verify\_\allowbreak k4.py} validates the counter on $12$ randomized synthetic controls (nonuniform masses, loops, mixed hard/fractional patterns, and fully fractional blocks) against literal ordered $4$-tuple enumeration for both colors separately, independently reproduces \.{I}nan's exact base fraction
+\begin{center}\footnotesize
+\texttt{73070278155526479765345578606645339095483962096083909137 /}\\
+\texttt{2424455836135488232949728695296387575646833376892026880000}
+\end{center}
+on the original unweighted matrix, checks the SHA-256 digest of \leanid{k4.u32le.gz}, and verifies the reduced fraction $P_4 / Q_4$ above.
+\end{proof}
+
+\section{Five-Clique Bound: Kernel-Verified $512$-Class Sign Lift}
+\label{sec:k5}
+
+For $K_5$, Pinho~\cite{Pinho2026} constructed a $256$-part binary Cayley template on $\mathbb{Z}_2^8$, and n\"utz~\cite{Nutz2026} introduced a balanced $512$-part sign lift (doubling each part into two signed copies) governed by a single rational base probability $p \in [0, 1]$, together with a pure-Init Lean~4 proof at $p = 299/457$. Keeping the base masks (\leanid{PIN\_\allowbreak H}, \leanid{PIN\_\allowbreak F}, \leanid{PIN\_\allowbreak B}) and butterfly sign structure completely unchanged, optimizing the disclosed one-parameter polynomial in $p$ identifies the cleaner rational parameter
+\[
+  p = \frac{123}{188} \qquad (\text{amplitude } a = 65/188,\ \text{red numerators } 0, 58, 188 \text{ over } 188).
+\]
+In \leanid{RamseyMult/\allowbreak Lift.lean} and \leanid{RamseyMult/\allowbreak LiftCount.lean}, the $512$-part homomorphism count is decomposed into rooted base counts and signed quartic butterfly corrections using kernel-verified $256$-bit SWAR population counts (\leanid{pop256\_\allowbreak eq}). Regenerating all probability-dependent ground pair evaluations for $p = 123/188$ yields the exact red and blue integer totals
+\begin{align*}
+  R_5 &= 1{,}649{,}602{,}729{,}025{,}291{,}942{,}248{,}577{,}142{,}620{,}160, \\
+  B_5 &= 1{,}549{,}961{,}695{,}134{,}960{,}937{,}337{,}225{,}392{,}160{,}768, \\
+  R_5 + B_5 &= 3{,}199{,}564{,}424{,}160{,}252{,}879{,}585{,}802{,}534{,}780{,}928,
+\end{align*}
+with common denominator $188^{10} \cdot 512^5$.
+
+\begin{theorem}[Kernel-Verified $K_5$ Bound, \leanid{lift\_k5}]
+\label{thm:k5-lean}
+Every integer $n \ge 5$ admits a symmetric $2$-edge-coloring of $K_n$ with monochromatic $K_5$ density at most
+\begin{align*}
+  \frac{3{,}199{,}564{,}424{,}160{,}252{,}879{,}585{,}802{,}534{,}780{,}928}{188^{10} \cdot 512^5}
+  &= \frac{38{,}166{,}257{,}399{,}267{,}207}{23{,}148{,}188{,}657{,}298{,}440{,}192} \\
+  &\approx 0.001648779434292095.
+\end{align*}
+Consequently, \leanid{Target\_\allowbreak Beat\_\allowbreak Erdos\_\allowbreak K5}, \leanid{Target\_\allowbreak Beat\_\allowbreak Parczyk2025\_\allowbreak K5}, \leanid{Target\_\allowbreak K5\_\allowbreak Below\_\allowbreak 00170}, and \leanid{Target\_\allowbreak K5\_\allowbreak Below\_\allowbreak 00168} hold unconditionally, and \leanid{beats\_\allowbreak november\_\allowbreak 27\_\allowbreak lift} proves strict improvement over the $p = 299/457$ witness by approximately $1.524 \times 10^{-13}$.
+\end{theorem}
+
+An independent standalone C++20 program (\leanid{research/\allowbreak recount\_\allowbreak k5.cpp}) enumerates every unordered multiset of five labels in $\{0,\dots,511\}$ (including repetitions) weighted by its multinomial coefficient, using zero orbit or polynomial assumptions, and reproduces the exact red and blue totals $R_5$ and $B_5$ above.
+
+\section{Diagonal-Coin, Self-Iteration, and Orbit Search Experiments}
+\label{sec:experiments}
+
+A natural hypothesis for improving the unweighted binary Cayley templates of~\cite{PPSS2025} is to replace their all-blue diagonal blocks by a random coin of probability $p \in (0,1]$ or by recursively iterating a template inside each part.
+
+\begin{proposition}[Exact Partition Recurrence for Vertex-Transitive Blow-ups]
+\label{prop:diagonals}
+Let $G$ be a vertex-transitive $m$-vertex binary template, and for a fixed color let $A_j$ denote the number of ordered $j$-cliques of that color whose first vertex is pinned at a root. If pairs inside the same part have color-$s$-clique density $h_s$ (with $h_1 = 1$), then the resulting monochromatic $t$-clique density in that color equals
+\[
+  m^{1-t} \sum_{\pi \in \Pi([t])} A_{|\pi|} \prod_{B \in \pi} h_{|B|},
+\]
+where $\Pi([t])$ ranges over all set partitions of $\{1,\dots,t\}$. For an independent diagonal coin with color probability $z$, $h_s = z^{\binom{s}{2}}$; for infinite self-iteration, removing the one-block partition and dividing by $m^{t-1} - 1$ gives the exact fixed point.
+\end{proposition}
+
+Evaluating Proposition~\ref{prop:diagonals} exactly via \leanid{research/\allowbreak diagonals.py} (validated through $t = 5$ by literal tuple enumeration on $C_4$) yields Table~\ref{tab:diagonals}. For \emph{both} published templates of~\cite{PPSS2025}, the polynomial difference between the uniform-diagonal density at $p$ and at $p = 0$ has Bernstein coefficient $0$ at index $0$ and strictly positive Bernstein coefficients at every higher index. Consequently, \textbf{every $p \in (0,1]$ strictly worsens the original bound} in both families. Infinite self-iteration and two-level nesting of the published $192$-vertex template inside each part (yielding $32{,}237{,}187{,}924{,}341 / 1{,}068{,}725{,}302{,}198{,}272$ for $K_4$ and $3{,}446{,}376{,}429{,}881{,}611 / 1{,}846{,}757{,}322{,}198{,}614{,}016$ for $K_5$) also worsen both bounds, cleanly refuting the universal diagonal-improvement hypothesis.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact densities of the Parczyk--Pokutta--Spiegel--Szab\'o templates under diagonal modifications.}
+\label{tab:diagonals}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Modification & $K_4$ ($768$ parts) & $K_5$ ($192$ parts) \\
+\midrule
+Simple ($p = 0$) & $4551721 / 150994944$ & $2320651 / 1358954496$ \\
+Fair diagonal ($p = 1/2$) & $145744883 / 4831838208$ & $15975881 / 8589934592$ \\
+Infinite self-iteration & $8059150043913 / 267180871974913$ & $25291622266634639333 / 13544487552573442614029$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exploratory Cayley and continuous sweeps.}
+Our C++20 incremental orbit searcher (\leanid{research/\allowbreak cayley\_\allowbreak search.cpp}) swept $12$ group orders plus cyclic, direct-product, and dihedral families ($256$ proposal steps per configuration, verified by small-group controls and full final recounts), reaching best binary values $0.0301464495$ for $K_4$ at order $1{,}536$ and $0.0016512962$ for $K_5$ at order $2{,}048$. Continuous Cayley runs (\leanid{research/\allowbreak cayley\_\allowbreak weights.py}) at $192$, $384$, and $768$ parts reached a best floating value of $0.0301389359$ for $K_4$. All exploratory searches provide no optimality bounds and remain separate from the two frozen certified witnesses.
+
+\section{Lean~4 Formalization Audit and Reproducibility}
+\label{sec:audit}
+
+The formal proof compiles under pinned Lean~4.34.0 using solely the core Lean standard library (zero Mathlib). The modules \leanid{FiniteModel.lean} and \leanid{Lift.lean} adapt n\"utz's pure-Init development~\cite{Nutz2026} (modularized, exposing four-vertex marginalization, updated to $p = 123/188$, with regenerated \leanid{LiftCount.lean}); \leanid{Four.lean}, \leanid{Blowup.lean}, \leanid{Cayley.lean}, \leanid{ClebschRows0..3.lean}, \leanid{ClebschCount.lean}, and \leanid{Incidence.lean} provide the new four-clique averaging proof, list-fold bridge, and Clebsch symmetry certification.
+
+\begin{itemize}[nosep]
+  \item \textbf{Frozen specifications:} \leanid{Defs.lean} and \leanid{Targets.lean} under \leanid{lean/\allowbreak RamseyMult/} are verified byte-identical to commit \texttt{8c17cd6}.
+  \item \textbf{Zero forbidden tokens:} Scanning all $17$ \texttt{.lean} files confirms zero occurrences of \leanid{sorry}, \leanid{admit}, \leanid{axiom}, \leanid{native\_\allowbreak decide}, \leanid{implemented\_\allowbreak by}, \leanid{extern}, \leanid{unsafe}, \leanid{partial}, \leanid{Lean.\allowbreak ofReduceBool}, or \leanid{Lean.\allowbreak trustCompiler}.
+  \item \textbf{Build, axiom audit, and \leanid{leanchecker}:} \texttt{lake build}, \texttt{lake env lean Verify.lean} (auditing all $750$ declarations under \leanid{RamseyMult} and \leanid{ErdosC89b} strictly against \leanid{propext}, \leanid{Classical.\allowbreak choice}, and \leanid{Quot.\allowbreak sound}), and \texttt{lake env leanchecker RamseyMult.\allowbreak Solution} each exit~$0$.
+  \item \textbf{Exported verified theorems:} \leanid{clebsch\_\allowbreak k4}, \leanid{beat\_\allowbreak erdos\_\allowbreak k4}, \leanid{beat\_\allowbreak parczyk\_\allowbreak k4}, \leanid{lift\_\allowbreak k5}, \leanid{beat\_\allowbreak erdos\_\allowbreak k5}, \leanid{beat\_\allowbreak parczyk\_\allowbreak k5}, \leanid{k5\_\allowbreak below\_\allowbreak 00170}, \leanid{k5\_\allowbreak below\_\allowbreak 00168}, and \leanid{beats\_\allowbreak november\_\allowbreak 27\_\allowbreak lift}.
+  \item \textbf{Offline witness replay:} Both \leanid{research/\allowbreak recount\_\allowbreak k4.cpp} (via \leanid{research/\allowbreak verify\_\allowbreak k4.py}) and \leanid{research/\allowbreak recount\_\allowbreak k5.cpp} replay offline directly from the committed witness files; exact commands are recorded in \leanid{RESULTS.md}.
+\end{itemize}
+
+\begin{thebibliography}{10}\small
+
+\bibitem{Erdos1962}
+P.~Erd\H{o}s,
+\emph{On the number of complete subgraphs contained in certain graphs},
+Magyar Tud.\ Akad.\ Mat.\ Kutat\'o Int.\ K\"ozl.\ \textbf{7} (1962), 459--464.
+
+\bibitem{EvenZoharLinial2015}
+C.~Even-Zohar and N.~Linial,
+\emph{A note on the inducibility of $4$-vertex graphs},
+Graphs Combin.\ \textbf{31} (2015), 1367--1380.
+
+\bibitem{FeinsteinEvenZohar2026}
+N.~Feinstein and C.~Even-Zohar,
+\emph{Ramsey multiplicity of $K_4$ and $K_5$},
+RSA~2025 abstract and Technion Combinatorics Seminar announcement (21~January~2026),
+\url{https://math.technion.ac.il/events/noam-feinstein/}.
+
+\bibitem{Goodman1959}
+A.~W.~Goodman,
+\emph{On sets of acquaintances and strangers at any party},
+Amer.\ Math.\ Monthly \textbf{66} (1959), 778--783.
+
+\bibitem{GLLV2022}
+A.~Grzesik, J.~Lee, B.~Lidick\'y, and J.~Volec,
+\emph{On tripartite common graphs},
+Combin.\ Probab.\ Comput.\ \textbf{31} (2022), 907--923.
+
+\bibitem{Inan2026}
+E.~\.{I}nan,
+\emph{Public $7{,}680$-block four-clique Ramsey multiplicity certificate},
+Zenodo (November~2026), \href{https://doi.org/10.5281/zenodo.24517224}{doi:10.5281/zenodo.24517224}.
+
+\bibitem{Nutz2026}
+n\"utz,
+\emph{Balanced sign lift for $K_5$ Ramsey multiplicity and pure-Init Lean~4 proof},
+\href{https://github.com/teorth/optimizationproblems/pull/425}{optimizationproblems PR~\#425} and
+\href{https://github.com/cybergenesis621/math/tree/a79071215ee6698489da598fcafd4ebf7d978997/proofs/world-records/erdos-c89b-k5-ramsey}{commit \texttt{a790712}} (November~2026).
+
+\bibitem{PPSS2025}
+O.~Parczyk, S.~Pokutta, C.~Spiegel, and T.~Szab\'o,
+\emph{New Ramsey multiplicity bounds and search heuristics},
+Found.\ Comput.\ Math.\ \textbf{25} (2025), \href{https://doi.org/10.1007/s10208-024-09675-6}{doi:10.1007/s10208-024-09675-6}.
+
+\bibitem{Pinho2026}
+R.~Pinho,
+\emph{Binary Cayley five-clique construction},
+\href{https://github.com/rpinho/math-certificates/tree/1d38853f31112da873c632fb3d3bd05519eb832a/c89b/round4}{math-certificates/c89b/round4} (2026).
+
+\bibitem{Thomason1989}
+A.~Thomason,
+\emph{A disproof of a conjecture of Erd\H{o}s in Ramsey theory},
+J.\ London Math.\ Soc.\ \textbf{39} (1989), 246--255.
+
+\bibitem{Thomason1997}
+A.~Thomason,
+\emph{Graph products and monochromatic multiplicities},
+Combinatorica \textbf{17} (1997), 125--134.
+
+\bibitem{Clebsch192}
+L.~Van Seters and Jothimani,
+\emph{Compact $192$-part Clebsch construction and Lean~4 sources},
+\href{https://github.com/lukevs/k4-ramsey/tree/2cf216ba885fbb1b2d1b2d4920efeaa6ba438842/lean/K4Ramsey/Constructions/Clebsch192}{k4-ramsey/Clebsch192} (2026).
+
+\end{thebibliography}
+
+\end{document}

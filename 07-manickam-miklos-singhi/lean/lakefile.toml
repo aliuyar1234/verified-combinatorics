@@ -1,0 +1,6 @@
+name = "MMSConjecture"
+version = "0.1.0"
+defaultTargets = ["MMSConjecture"]
+
+[[lean_lib]]
+name = "MMSConjecture"

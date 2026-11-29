@@ -1,0 +1,7 @@
+{"order": 4, "verified": 0, "methods": {}}
+{"order": 6, "verified": 0, "methods": {}}
+{"order": 8, "verified": 3, "methods": {"nonadjacent": 2, "chain": 1}}
+{"order": 10, "verified": 20, "methods": {"nonadjacent": 16, "chain": 4}}
+{"order": 12, "verified": 111, "methods": {"nonadjacent": 95, "chain": 15, "order-12 reroot": 1}}
+{"order": 14, "verified": 583, "methods": {"nonadjacent": 526, "chain": 57}}
+{"order": 16, "verified": 2981, "methods": {"nonadjacent": 2762, "chain": 219}}

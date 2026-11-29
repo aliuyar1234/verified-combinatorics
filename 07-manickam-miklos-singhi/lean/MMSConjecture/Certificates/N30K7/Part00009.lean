@@ -1,0 +1,1540 @@
+import MMSConjecture.BlockCertificate
+import MMSConjecture.CertificateLiterals
+
+namespace MMSConjecture.N30K7
+
+set_option Elab.async false
+set_option maxRecDepth 65536
+set_option maxHeartbeats 0
+
+private noncomputable def box0 : List (Fin 30) := [1,5,7,9,12,17,29]
+private noncomputable def box1 : List (Fin 30) := [0,2,7,14,22,26,29]
+private noncomputable def box2 : List (Fin 30) := [3,6,7,10,14,22,25]
+private noncomputable def box3 : List (Fin 30) := [1,3,7,13,20,22,26]
+private noncomputable def box4 : List (Fin 30) := [2,6,9,13,16,20,23]
+private noncomputable def box5 : List (Fin 30) := [3,6,9,10,13,17,24]
+private noncomputable def box6 : List (Fin 30) := [1,6,8,10,16,22,27]
+private noncomputable def box7 : List (Fin 30) := [0,8,10,16,17,24,27]
+private noncomputable def box8 : List (Fin 30) := [0,3,6,13,19,23,29]
+private noncomputable def box9 : List (Fin 30) := [1,6,8,11,17,23,25]
+private noncomputable def box10 : List (Fin 30) := [2,4,8,11,15,23,25]
+private noncomputable def box11 : List (Fin 30) := [0,4,11,16,20,24,26]
+private noncomputable def box12 : List (Fin 30) := [0,6,9,12,17,20,24]
+private noncomputable def box13 : List (Fin 30) := [1,4,7,10,14,17,20]
+private noncomputable def box14 : List (Fin 30) := [0,3,8,13,19,22,25]
+private noncomputable def box15 : List (Fin 30) := [0,4,7,12,16,21,27]
+private noncomputable def seedPos : List (List (Fin 30)) := [box0,box1,box2,box3,box4,box5,box6,box7,box8,box9,box10,box11,box12,box13,box14,box15]
+private noncomputable def box16 : List (Fin 30) := [0,4,11,14,18,26,28]
+private noncomputable def box17 : List (Fin 30) := [0,5,12,16,19,21,28]
+private noncomputable def seedNeg : List (List (Fin 30)) := [box16,box17]
+private noncomputable def zeroMask : Nat := 0
+private noncomputable def seedMask : Nat := unionDigits% 30 1 1 zeroMask [0,4,7,12,16,21,27] [0,3,8,13,19,22,25] [1,4,7,10,14,17,20] [0,6,9,12,17,20,24] [0,4,11,16,20,24,26] [2,4,8,11,15,23,25] [1,6,8,11,17,23,25] [0,3,6,13,19,23,29] [0,8,10,16,17,24,27] [1,6,8,10,16,22,27] [3,6,9,10,13,17,24] [2,6,9,13,16,20,23] [1,3,7,13,20,22,26] [3,6,7,10,14,22,25] [0,2,7,14,22,26,29] [1,5,7,9,12,17,29]
+private theorem seedEq : fullUnion 1 seedPos = seedMask := by decide +kernel
+private theorem thresholdOK : binom 29 6 ≤ 475020 := by decide +kernel
+private noncomputable def tally := Packed.blockPopulation 1 1017900 5
+private noncomputable def box18 : List (Fin 30) := [0,5,8,13,18,25,29]
+private noncomputable def pos0 := box18 :: seedPos
+private noncomputable def neg0 := box18 :: seedNeg
+private noncomputable def mask0 := fullMask 1 box18 ||| seedMask
+private theorem eq0 : fullUnion 1 pos0 = mask0 := congrArg (fun a => fullMask 1 box18 ||| a) seedEq
+private noncomputable def box19 : List (Fin 30) := [2,4,9,10,17,23,27]
+private noncomputable def pos1 := box19 :: seedPos
+private noncomputable def neg1 := box19 :: neg0
+private noncomputable def mask1 := fullMask 1 box19 ||| seedMask
+private theorem eq1 : fullUnion 1 pos1 = mask1 := congrArg (fun a => fullMask 1 box19 ||| a) seedEq
+private noncomputable def box20 : List (Fin 30) := [3,7,13,14,22,24,26]
+private noncomputable def box21 : List (Fin 30) := [3,7,11,15,22,24,26]
+private noncomputable def box22 : List (Fin 30) := [3,9,13,15,19,22,26]
+private noncomputable def box23 : List (Fin 30) := [3,7,12,15,20,24,26]
+private noncomputable def box24 : List (Fin 30) := [7,10,11,16,20,22,24]
+private noncomputable def box25 : List (Fin 30) := [6,9,13,15,19,22,24]
+private noncomputable def leaf2 : SignCertificate.Tree 30 := .leaf [(210,box19),(210,box18),(210,box17),(30,box20),(60,box21),(60,box22),(60,box23),(30,box24),(30,box25)] [] 210
+private theorem checked2 : leaf2.checkCount tally 6 475020 seedMask seedPos neg1 := by decide +kernel
+private theorem ok2 : SignCertificate.Excludes 29 6 seedPos neg1 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf2 thresholdOK seedEq checked2
+private noncomputable def box26 : List (Fin 30) := [3,7,9,12,16,21,23]
+private noncomputable def pos3 := box26 :: pos1
+private noncomputable def neg3 := box26 :: neg0
+private noncomputable def mask3 := fullMask 1 box26 ||| mask1
+private theorem eq3 : fullUnion 1 pos3 = mask3 := congrArg (fun a => fullMask 1 box26 ||| a) eq1
+private noncomputable def box27 : List (Fin 30) := [2,10,13,18,20,22,26]
+private noncomputable def box28 : List (Fin 30) := [2,6,13,15,21,25,27]
+private noncomputable def box29 : List (Fin 30) := [2,6,13,17,20,24,27]
+private noncomputable def box30 : List (Fin 30) := [2,8,11,15,20,25,27]
+private noncomputable def box31 : List (Fin 30) := [2,9,10,16,22,24,27]
+private noncomputable def box32 : List (Fin 30) := [2,6,10,17,22,26,27]
+private noncomputable def box33 : List (Fin 30) := [1,5,11,19,22,24,29]
+private noncomputable def leaf4 : SignCertificate.Tree 30 := .leaf [(720,box16),(1080,box26),(750,box18),(120,box27),(60,box28),(420,box29),(30,box30),(90,box31),(120,box32),(90,box33),(120,box17)] [] 840
+private theorem checked4 : leaf4.checkCount tally 6 475020 mask1 pos1 neg3 := by decide +kernel
+private theorem ok4 : SignCertificate.Excludes 29 6 pos1 neg3 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf4 thresholdOK eq1 checked4
+private noncomputable def box34 : List (Fin 30) := [2,6,11,12,16,21,22]
+private noncomputable def pos5 := box34 :: pos3
+private noncomputable def neg5 := box34 :: neg0
+private noncomputable def mask5 := fullMask 1 box34 ||| mask3
+private theorem eq5 : fullUnion 1 pos5 = mask5 := congrArg (fun a => fullMask 1 box34 ||| a) eq3
+private noncomputable def box35 : List (Fin 30) := [3,4,10,19,22,24,28]
+private noncomputable def box36 : List (Fin 30) := [3,7,10,16,20,23,27]
+private noncomputable def box37 : List (Fin 30) := [4,8,9,14,20,24,27]
+private noncomputable def box38 : List (Fin 30) := [1,9,14,17,20,24,27]
+private noncomputable def box39 : List (Fin 30) := [3,9,10,15,21,24,26]
+private noncomputable def box40 : List (Fin 30) := [1,8,9,17,23,26,28]
+private noncomputable def box41 : List (Fin 30) := [4,7,9,15,19,24,27]
+private noncomputable def box42 : List (Fin 30) := [1,7,10,19,20,26,28]
+private noncomputable def leaf6 : SignCertificate.Tree 30 := .leaf [(120,box16),(240,box34),(210,box18),(30,box35),(120,box36),(30,box37),(30,box38),(30,box39),(30,box40),(30,box41),(30,box42)] [] 210
+private theorem checked6 : leaf6.checkCount tally 6 475020 mask3 pos3 neg5 := by decide +kernel
+private theorem ok6 : SignCertificate.Excludes 29 6 pos3 neg5 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf6 thresholdOK eq3 checked6
+private noncomputable def box43 : List (Fin 30) := [0,10,13,16,20,22,23]
+private noncomputable def pos7 := box43 :: pos5
+private noncomputable def neg7 := box43 :: neg0
+private noncomputable def mask7 := fullMask 1 box43 ||| mask5
+private theorem eq7 : fullUnion 1 pos7 = mask7 := congrArg (fun a => fullMask 1 box43 ||| a) eq5
+private noncomputable def box44 : List (Fin 30) := [2,7,10,15,17,21,23]
+private noncomputable def pos8 := box44 :: pos5
+private noncomputable def neg8 := box44 :: neg7
+private noncomputable def mask8 := fullMask 1 box44 ||| mask5
+private theorem eq8 : fullUnion 1 pos8 = mask8 := congrArg (fun a => fullMask 1 box44 ||| a) eq5
+private noncomputable def box45 : List (Fin 30) := [3,6,12,15,20,23,27]
+private noncomputable def box46 : List (Fin 30) := [4,6,9,12,19,27,28]
+private noncomputable def box47 : List (Fin 30) := [1,6,12,20,22,26,27]
+private noncomputable def box48 : List (Fin 30) := [3,7,9,16,21,24,27]
+private noncomputable def box49 : List (Fin 30) := [3,6,11,14,21,24,27]
+private noncomputable def box50 : List (Fin 30) := [4,6,9,14,20,26,27]
+private noncomputable def leaf9 : SignCertificate.Tree 30 := .leaf [(150,box16),(300,box44),(210,box18),(60,box45),(30,box46),(30,box17),(30,box47),(30,box48),(30,box49),(30,box50)] [] 210
+private theorem checked9 : leaf9.checkCount tally 6 475020 mask5 pos5 neg8 := by decide +kernel
+private theorem ok9 : SignCertificate.Excludes 29 6 pos5 neg8 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf9 thresholdOK eq5 checked9
+private noncomputable def box51 : List (Fin 30) := [5,7,8,10,15,17,21]
+private noncomputable def pos10 := box51 :: pos8
+private noncomputable def neg10 := box51 :: neg7
+private noncomputable def mask10 := fullMask 1 box51 ||| mask8
+private theorem eq10 : fullUnion 1 pos10 = mask10 := congrArg (fun a => fullMask 1 box51 ||| a) eq8
+private noncomputable def box52 : List (Fin 30) := [2,3,13,18,23,24,29]
+private noncomputable def box53 : List (Fin 30) := [2,3,14,16,22,25,29]
+private noncomputable def box54 : List (Fin 30) := [2,3,9,19,22,27,29]
+private noncomputable def box55 : List (Fin 30) := [2,6,9,18,24,25,27]
+private noncomputable def box56 : List (Fin 30) := [3,4,12,19,21,25,27]
+private noncomputable def box57 : List (Fin 30) := [1,3,11,22,24,26,29]
+private noncomputable def leaf11 : SignCertificate.Tree 30 := .leaf [(180,box16),(210,box51),(30,box52),(30,box53),(60,box18),(120,box43),(60,box54),(90,box55),(30,box17),(30,box45),(30,box56),(30,box57)] [] 210
+private theorem checked11 : leaf11.checkCount tally 6 475020 mask8 pos8 neg10 := by decide +kernel
+private theorem ok11 : SignCertificate.Excludes 29 6 pos8 neg10 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf11 thresholdOK eq8 checked11
+private noncomputable def box58 : List (Fin 30) := [3,4,7,11,15,26,27]
+private noncomputable def pos12 := box58 :: pos10
+private noncomputable def neg12 := box58 :: neg7
+private noncomputable def mask12 := fullMask 1 box58 ||| mask10
+private theorem eq12 : fullUnion 1 pos12 = mask12 := congrArg (fun a => fullMask 1 box58 ||| a) eq10
+private noncomputable def box59 : List (Fin 30) := [2,7,9,18,20,23,28]
+private noncomputable def box60 : List (Fin 30) := [2,6,9,16,21,24,28]
+private noncomputable def box61 : List (Fin 30) := [2,8,10,12,19,24,29]
+private noncomputable def box62 : List (Fin 30) := [8,9,12,14,19,23,24]
+private noncomputable def box63 : List (Fin 30) := [2,9,12,19,21,24,25]
+private noncomputable def box64 : List (Fin 30) := [6,9,12,17,18,22,24]
+private noncomputable def leaf13 : SignCertificate.Tree 30 := .leaf [(390,box18),(390,box43),(420,box58),(30,box59),(150,box60),(240,box17),(30,box61),(60,box62),(30,box63),(60,box64)] [] 420
+private theorem checked13 : leaf13.checkCount tally 6 475020 mask10 pos10 neg12 := by decide +kernel
+private theorem ok13 : SignCertificate.Excludes 29 6 pos10 neg12 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf13 thresholdOK eq10 checked13
+private noncomputable def box65 : List (Fin 30) := [1,4,6,12,17,19,29]
+private noncomputable def pos14 := box65 :: pos12
+private noncomputable def neg14 := box65 :: neg7
+private noncomputable def mask14 := fullMask 1 box65 ||| mask12
+private theorem eq14 : fullUnion 1 pos14 = mask14 := congrArg (fun a => fullMask 1 box65 ||| a) eq12
+private noncomputable def box66 : List (Fin 30) := [2,7,8,17,21,24,28]
+private noncomputable def box67 : List (Fin 30) := [2,7,8,14,24,25,28]
+private noncomputable def box68 : List (Fin 30) := [2,7,9,18,22,24,27]
+private noncomputable def box69 : List (Fin 30) := [3,7,14,15,21,24,25]
+private noncomputable def box70 : List (Fin 30) := [3,5,8,14,21,26,28]
+private noncomputable def box71 : List (Fin 30) := [3,8,11,15,20,23,26]
+private noncomputable def box72 : List (Fin 30) := [3,8,9,16,20,23,27]
+private noncomputable def box73 : List (Fin 30) := [2,9,10,15,21,24,27]
+private noncomputable def box74 : List (Fin 30) := [2,7,10,15,21,25,27]
+private noncomputable def box75 : List (Fin 30) := [5,8,13,15,18,21,25]
+private noncomputable def box76 : List (Fin 30) := [5,9,11,13,18,22,26]
+private noncomputable def box77 : List (Fin 30) := [3,8,9,13,22,25,27]
+private noncomputable def box78 : List (Fin 30) := [3,9,11,13,22,24,26]
+private noncomputable def box79 : List (Fin 30) := [5,8,9,13,16,24,28]
+private noncomputable def box80 : List (Fin 30) := [2,5,9,15,22,25,28]
+private noncomputable def leaf15 : SignCertificate.Tree 30 := .leaf [(30,box66),(120,box67),(90,box68),(660,box65),(360,box16),(150,box69),(360,box43),(30,box70),(120,box71),(240,box72),(30,box73),(240,box74),(30,box75),(90,box76),(30,box77),(60,box78),(30,box79),(60,box80)] [(30,box1)] 630
+private theorem checked15 : leaf15.checkCount tally 6 475020 mask12 pos12 neg14 := by decide +kernel
+private theorem ok15 : SignCertificate.Excludes 29 6 pos12 neg14 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf15 thresholdOK eq12 checked15
+private noncomputable def box81 : List (Fin 30) := [2,3,7,10,15,24,29]
+private noncomputable def pos16 := box81 :: pos14
+private noncomputable def neg16 := box81 :: neg7
+private noncomputable def mask16 : Nat := unionDigits% 30 1 1 seedMask [2,4,9,10,17,23,27] [3,7,9,12,16,21,23] [2,6,11,12,16,21,22] [2,7,10,15,17,21,23] [5,7,8,10,15,17,21] [3,4,7,11,15,26,27] [1,4,6,12,17,19,29] [2,3,7,10,15,24,29]
+private theorem cached16 : fullMask 1 box81 ||| mask14 = mask16 := by decide +kernel
+private theorem eq16 : fullUnion 1 pos16 = mask16 := (congrArg (fun a => fullMask 1 box81 ||| a) eq14).trans cached16
+private noncomputable def box82 : List (Fin 30) := [4,8,9,14,18,24,27]
+private noncomputable def box83 : List (Fin 30) := [5,8,9,12,19,25,27]
+private noncomputable def box84 : List (Fin 30) := [4,6,8,14,22,26,27]
+private noncomputable def box85 : List (Fin 30) := [4,6,9,14,19,26,27]
+private noncomputable def box86 : List (Fin 30) := [5,7,9,14,20,24,26]
+private noncomputable def box87 : List (Fin 30) := [1,6,13,17,21,25,27]
+private noncomputable def box88 : List (Fin 30) := [6,8,9,16,18,23,26]
+private noncomputable def box89 : List (Fin 30) := [4,8,12,14,20,22,25]
+private noncomputable def box90 : List (Fin 30) := [4,6,9,16,18,25,27]
+private noncomputable def leaf17 : SignCertificate.Tree 30 := .leaf [(60,box16),(210,box81),(150,box43),(150,box17),(30,box82),(30,box83),(30,box84),(30,box85),(30,box86),(60,box87),(60,box88),(30,box89),(30,box90)] [] 210
+private theorem checked17 : leaf17.checkCount tally 6 475020 mask14 pos14 neg16 := by decide +kernel
+private theorem ok17 : SignCertificate.Excludes 29 6 pos14 neg16 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf17 thresholdOK eq14 checked17
+private noncomputable def box91 : List (Fin 30) := [2,3,7,15,20,24,27]
+private noncomputable def pos18 := box91 :: pos16
+private noncomputable def neg18 := box91 :: neg7
+private noncomputable def mask18 := fullMask 1 box91 ||| mask16
+private theorem eq18 : fullUnion 1 pos18 = mask18 := congrArg (fun a => fullMask 1 box91 ||| a) eq16
+private noncomputable def box92 : List (Fin 30) := [4,7,9,12,17,23,29]
+private noncomputable def box93 : List (Fin 30) := [6,9,10,14,17,22,26]
+private noncomputable def box94 : List (Fin 30) := [4,10,11,15,19,21,25]
+private noncomputable def box95 : List (Fin 30) := [4,6,10,17,19,23,26]
+private noncomputable def box96 : List (Fin 30) := [6,9,11,12,18,23,26]
+private noncomputable def box97 : List (Fin 30) := [4,9,11,12,17,22,28]
+private noncomputable def leaf19 : SignCertificate.Tree 30 := .leaf [(180,box18),(60,box16),(90,box17),(90,box43),(30,box92),(210,box91),(90,box93),(30,box94),(30,box95),(30,box96),(60,box97)] [] 210
+private theorem checked19 : leaf19.checkCount tally 6 475020 mask16 pos16 neg18 := by decide +kernel
+private theorem ok19 : SignCertificate.Excludes 29 6 pos16 neg18 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf19 thresholdOK eq16 checked19
+private noncomputable def box98 : List (Fin 30) := [1,4,9,12,17,24,28]
+private noncomputable def pos20 := box98 :: pos18
+private noncomputable def neg20 := box98 :: neg7
+private noncomputable def mask20 := fullMask 1 box98 ||| mask18
+private theorem eq20 : fullUnion 1 pos20 = mask20 := congrArg (fun a => fullMask 1 box98 ||| a) eq18
+private noncomputable def box99 : List (Fin 30) := [6,7,11,15,16,21,27]
+private noncomputable def box100 : List (Fin 30) := [3,7,14,15,19,21,26]
+private noncomputable def box101 : List (Fin 30) := [2,6,11,17,20,23,27]
+private noncomputable def box102 : List (Fin 30) := [3,6,10,17,20,22,27]
+private noncomputable def box103 : List (Fin 30) := [6,8,11,14,16,21,26]
+private noncomputable def box104 : List (Fin 30) := [3,6,10,16,20,25,26]
+private noncomputable def box105 : List (Fin 30) := [3,6,10,15,22,24,26]
+private noncomputable def box106 : List (Fin 30) := [2,7,10,16,19,25,27]
+private noncomputable def box107 : List (Fin 30) := [3,7,11,14,18,23,27]
+private noncomputable def box108 : List (Fin 30) := [2,7,11,16,21,22,27]
+private noncomputable def box109 : List (Fin 30) := [2,8,10,15,21,23,27]
+private noncomputable def box110 : List (Fin 30) := [2,5,11,15,19,22,29]
+private noncomputable def leaf21 : SignCertificate.Tree 30 := .leaf [(90,box43),(30,box99),(180,box18),(210,box98),(90,box100),(60,box101),(30,box102),(30,box103),(30,box104),(30,box105),(30,box106),(30,box107),(30,box108),(30,box109),(30,box110)] [(30,box7)] 210
+private theorem checked21 : leaf21.checkCount tally 6 475020 mask18 pos18 neg20 := by decide +kernel
+private theorem ok21 : SignCertificate.Excludes 29 6 pos18 neg20 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf21 thresholdOK eq18 checked21
+private noncomputable def box111 : List (Fin 30) := [3,7,9,12,16,21,26]
+private noncomputable def pos22 := box111 :: pos20
+private noncomputable def neg22 := box111 :: neg7
+private noncomputable def mask22 := fullMask 1 box111 ||| mask20
+private theorem eq22 : fullUnion 1 pos22 = mask22 := congrArg (fun a => fullMask 1 box111 ||| a) eq20
+private noncomputable def box112 : List (Fin 30) := [2,4,11,18,22,23,28]
+private noncomputable def box113 : List (Fin 30) := [2,6,8,15,19,24,29]
+private noncomputable def box114 : List (Fin 30) := [4,6,12,14,19,24,25]
+private noncomputable def box115 : List (Fin 30) := [2,5,10,17,19,24,28]
+private noncomputable def box116 : List (Fin 30) := [2,4,14,18,22,23,27]
+private noncomputable def box117 : List (Fin 30) := [2,6,11,15,20,24,27]
+private noncomputable def box118 : List (Fin 30) := [1,6,10,17,21,24,28]
+private noncomputable def box119 : List (Fin 30) := [4,6,10,13,17,23,28]
+private noncomputable def leaf23 : SignCertificate.Tree 30 := .leaf [(30,box112),(90,box16),(120,box43),(210,box111),(30,box113),(30,box114),(180,box18),(30,box115),(30,box116),(90,box117),(30,box118),(30,box119)] [] 210
+private theorem checked23 : leaf23.checkCount tally 6 475020 mask20 pos20 neg22 := by decide +kernel
+private theorem ok23 : SignCertificate.Excludes 29 6 pos20 neg22 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf23 thresholdOK eq20 checked23
+private noncomputable def box120 : List (Fin 30) := [3,7,12,15,16,20,23]
+private noncomputable def pos24 := box120 :: pos22
+private noncomputable def neg24 := box120 :: neg7
+private noncomputable def mask24 := fullMask 1 box120 ||| mask22
+private theorem eq24 : fullUnion 1 pos24 = mask24 := congrArg (fun a => fullMask 1 box120 ||| a) eq22
+private noncomputable def box121 : List (Fin 30) := [3,6,9,16,21,24,26]
+private noncomputable def box122 : List (Fin 30) := [5,6,10,11,22,24,27]
+private noncomputable def box123 : List (Fin 30) := [2,7,10,12,21,24,28]
+private noncomputable def box124 : List (Fin 30) := [4,9,10,14,17,22,26]
+private noncomputable def box125 : List (Fin 30) := [4,8,10,14,17,21,27]
+private noncomputable def box126 : List (Fin 30) := [2,6,10,17,19,24,27]
+private noncomputable def box127 : List (Fin 30) := [2,9,10,17,21,22,26]
+private noncomputable def box128 : List (Fin 30) := [3,8,9,11,21,22,29]
+private noncomputable def box129 : List (Fin 30) := [1,6,9,15,20,24,29]
+private noncomputable def box130 : List (Fin 30) := [2,6,9,17,21,24,27]
+private noncomputable def box131 : List (Fin 30) := [1,8,9,19,22,24,27]
+private noncomputable def box132 : List (Fin 30) := [2,6,9,14,22,23,28]
+private noncomputable def box133 : List (Fin 30) := [4,6,10,16,21,22,25]
+private noncomputable def box134 : List (Fin 30) := [4,6,10,14,21,24,25]
+private noncomputable def box135 : List (Fin 30) := [1,6,10,18,22,24,27]
+private noncomputable def box136 : List (Fin 30) := [4,6,9,15,19,22,27]
+private noncomputable def leaf25 : SignCertificate.Tree 30 := .leaf [(1140,box18),(1050,box16),(120,box43),(30,box121),(1170,box120),(150,box122),(90,box123),(30,box124),(30,box125),(150,box126),(450,box127),(60,box128),(60,box129),(450,box130),(30,box131),(120,box132),(90,box133),(30,box134),(120,box135),(30,box136)] [] 1260
+private theorem checked25 : leaf25.checkCount tally 6 475020 mask22 pos22 neg24 := by decide +kernel
+private theorem ok25 : SignCertificate.Excludes 29 6 pos22 neg24 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf25 thresholdOK eq22 checked25
+private noncomputable def box137 : List (Fin 30) := [2,4,7,15,23,24,26]
+private noncomputable def pos26 := box137 :: pos24
+private noncomputable def neg26 := box137 :: neg7
+private noncomputable def mask26 := fullMask 1 box137 ||| mask24
+private theorem eq26 : fullUnion 1 pos26 = mask26 := congrArg (fun a => fullMask 1 box137 ||| a) eq24
+private noncomputable def box138 : List (Fin 30) := [2,8,11,14,19,20,28]
+private noncomputable def box139 : List (Fin 30) := [3,9,11,14,18,20,27]
+private noncomputable def box140 : List (Fin 30) := [3,9,12,16,17,22,25]
+private noncomputable def box141 : List (Fin 30) := [3,9,10,15,17,22,27]
+private noncomputable def box142 : List (Fin 30) := [2,6,11,14,17,24,28]
+private noncomputable def box143 : List (Fin 30) := [2,6,10,14,19,25,27]
+private noncomputable def box144 : List (Fin 30) := [1,7,12,14,21,24,27]
+private noncomputable def box145 : List (Fin 30) := [4,9,10,13,20,21,25]
+private noncomputable def box146 : List (Fin 30) := [4,9,10,12,16,21,28]
+private noncomputable def box147 : List (Fin 30) := [4,9,11,14,17,20,26]
+private noncomputable def box148 : List (Fin 30) := [6,9,11,14,17,19,25]
+private noncomputable def box149 : List (Fin 30) := [8,9,10,14,17,21,24]
+private noncomputable def box150 : List (Fin 30) := [1,6,9,14,21,25,28]
+private noncomputable def box151 : List (Fin 30) := [6,9,11,12,17,20,26]
+private noncomputable def box152 : List (Fin 30) := [1,9,11,17,19,22,27]
+private noncomputable def box153 : List (Fin 30) := [3,7,10,12,19,22,28]
+private noncomputable def box154 : List (Fin 30) := [1,8,10,17,20,23,27]
+private noncomputable def box155 : List (Fin 30) := [2,7,11,14,20,22,27]
+private noncomputable def box156 : List (Fin 30) := [3,6,10,14,20,22,27]
+private noncomputable def box157 : List (Fin 30) := [3,8,11,13,17,23,27]
+private noncomputable def box158 : List (Fin 30) := [3,7,11,12,17,21,29]
+private noncomputable def box159 : List (Fin 30) := [3,8,9,11,17,24,29]
+private noncomputable def leaf27 : SignCertificate.Tree 30 := .leaf [(27660,box137),(26280,box17),(8250,box43),(1440,box138),(5310,box139),(27030,box18),(4620,box16),(1740,box140),(9300,box141),(1710,box142),(2790,box143),(150,box144),(1620,box145),(690,box146),(2370,box147),(2160,box148),(1410,box149),(1620,box150),(2310,box151),(3690,box152),(600,box153),(2280,box154),(3360,box155),(10020,box156),(60,box157),(5190,box158),(4740,box159)] [] 36960
+private theorem checked27 : leaf27.checkCount tally 6 475020 mask24 pos24 neg26 := by decide +kernel
+private theorem ok27 : SignCertificate.Excludes 29 6 pos24 neg26 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf27 thresholdOK eq24 checked27
+private noncomputable def box160 : List (Fin 30) := [1,9,10,17,20,21,25]
+private noncomputable def pos28 := box160 :: pos26
+private noncomputable def neg28 := box160 :: neg7
+private noncomputable def mask28 := fullMask 1 box160 ||| mask26
+private theorem eq28 : fullUnion 1 pos28 = mask28 := congrArg (fun a => fullMask 1 box160 ||| a) eq26
+private noncomputable def box161 : List (Fin 30) := [1,7,11,15,19,24,27]
+private noncomputable def box162 : List (Fin 30) := [3,7,8,14,19,24,27]
+private noncomputable def box163 : List (Fin 30) := [2,7,12,16,19,22,25]
+private noncomputable def box164 : List (Fin 30) := [4,6,10,15,17,23,26]
+private noncomputable def box165 : List (Fin 30) := [3,6,8,13,17,22,29]
+private noncomputable def box166 : List (Fin 30) := [1,5,8,15,21,24,29]
+private noncomputable def box167 : List (Fin 30) := [3,5,9,16,21,24,26]
+private noncomputable def box168 : List (Fin 30) := [2,5,9,14,20,24,28]
+private noncomputable def box169 : List (Fin 30) := [4,7,10,15,16,21,27]
+private noncomputable def box170 : List (Fin 30) := [3,7,9,12,15,24,29]
+private noncomputable def box171 : List (Fin 30) := [3,7,9,13,15,23,29]
+private noncomputable def box172 : List (Fin 30) := [1,6,12,15,20,23,27]
+private noncomputable def box173 : List (Fin 30) := [2,5,8,13,20,23,29]
+private noncomputable def box174 : List (Fin 30) := [4,5,9,12,16,23,29]
+private noncomputable def box175 : List (Fin 30) := [1,5,12,16,21,23,27]
+private noncomputable def box176 : List (Fin 30) := [4,8,10,13,15,22,27]
+private noncomputable def box177 : List (Fin 30) := [3,6,9,13,19,24,27]
+private noncomputable def box178 : List (Fin 30) := [2,6,10,15,19,23,27]
+private noncomputable def box179 : List (Fin 30) := [2,6,8,14,21,23,28]
+private noncomputable def box180 : List (Fin 30) := [4,7,11,15,18,22,24]
+private noncomputable def box181 : List (Fin 30) := [4,7,12,15,18,21,24]
+private noncomputable def box182 : List (Fin 30) := [3,7,10,13,16,23,28]
+private noncomputable def box183 : List (Fin 30) := [3,7,12,15,20,23,24]
+private noncomputable def box184 : List (Fin 30) := [2,7,12,14,20,22,26]
+private noncomputable def box185 : List (Fin 30) := [2,8,12,16,20,22,24]
+private noncomputable def leaf29 : SignCertificate.Tree 30 := .leaf [(6210,box161),(180,box162),(6450,box163),(720,box17),(930,box164),(16650,box16),(6060,box18),(11580,box165),(1290,box166),(3420,box167),(3450,box168),(10800,box160),(1650,box169),(480,box170),(90,box171),(330,box172),(960,box173),(2850,box174),(4560,box175),(630,box176),(2220,box177),(7530,box178),(720,box179),(450,box180),(150,box181),(1770,box182),(3570,box183),(2310,box184),(1890,box185)] [] 23310
+private theorem checked29 : leaf29.checkCount tally 6 475020 mask26 pos26 neg28 := by decide +kernel
+private theorem ok29 : SignCertificate.Excludes 29 6 pos26 neg28 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf29 thresholdOK eq26 checked29
+private noncomputable def box186 : List (Fin 30) := [1,7,8,14,16,24,29]
+private noncomputable def box187 : List (Fin 30) := [1,6,14,18,19,22,25]
+private noncomputable def box188 : List (Fin 30) := [1,6,14,15,21,23,25]
+private noncomputable def box189 : List (Fin 30) := [2,7,8,12,16,25,28]
+private noncomputable def box190 : List (Fin 30) := [3,4,5,11,20,27,29]
+private noncomputable def box191 : List (Fin 30) := [1,3,5,16,24,26,29]
+private noncomputable def box192 : List (Fin 30) := [0,6,9,13,21,24,29]
+private noncomputable def box193 : List (Fin 30) := [0,6,9,15,17,26,29]
+private noncomputable def box194 : List (Fin 30) := [0,6,10,13,23,25,28]
+private noncomputable def box195 : List (Fin 30) := [7,11,12,13,15,17,23]
+private noncomputable def box196 : List (Fin 30) := [7,9,11,13,15,17,24]
+private noncomputable def box197 : List (Fin 30) := [8,10,12,13,15,17,23]
+private noncomputable def box198 : List (Fin 30) := [7,10,11,12,16,17,24]
+private noncomputable def box199 : List (Fin 30) := [3,4,13,16,19,21,26]
+private noncomputable def box200 : List (Fin 30) := [3,4,10,15,20,25,26]
+private noncomputable def box201 : List (Fin 30) := [2,4,9,17,19,25,27]
+private noncomputable def box202 : List (Fin 30) := [3,4,10,16,21,23,26]
+private noncomputable def box203 : List (Fin 30) := [1,5,11,13,21,22,28]
+private noncomputable def box204 : List (Fin 30) := [2,5,11,14,18,20,28]
+private noncomputable def box205 : List (Fin 30) := [2,6,8,17,20,22,27]
+private noncomputable def box206 : List (Fin 30) := [2,8,10,12,19,22,27]
+private noncomputable def box207 : List (Fin 30) := [2,7,9,13,20,22,27]
+private noncomputable def box208 : List (Fin 30) := [3,8,11,14,15,20,27]
+private noncomputable def leaf30 : SignCertificate.Tree 30 := .leaf [(28410,box186),(15420,box187),(11130,box188),(9570,box189),(6150,box190),(13350,box191),(23010,box192),(14760,box193),(4290,box194),(8340,box195),(9690,box196),(6390,box197),(13410,box198),(330,box199),(21120,box200),(21960,box201),(30480,box202),(17370,box203),(10830,box204),(5640,box16),(37980,box17),(17070,box205),(9990,box206),(16260,box207),(14250,box208)] [] 85680
+private theorem checked30 : leaf30.checkCount tally 6 475020 mask28 pos28 neg7 := by decide +kernel
+private theorem ok30 : SignCertificate.Excludes 29 6 pos28 neg7 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf30 thresholdOK eq28 checked30
+private theorem ok28 : SignCertificate.Excludes 29 6 pos26 neg7 := SignCertificate.splitExcludes box160 (by decide) ok30 ok29
+private theorem ok26 : SignCertificate.Excludes 29 6 pos24 neg7 := SignCertificate.splitExcludes box137 (by decide) ok28 ok27
+private theorem ok24 : SignCertificate.Excludes 29 6 pos22 neg7 := SignCertificate.splitExcludes box120 (by decide) ok26 ok25
+private theorem ok22 : SignCertificate.Excludes 29 6 pos20 neg7 := SignCertificate.splitExcludes box111 (by decide) ok24 ok23
+private theorem ok20 : SignCertificate.Excludes 29 6 pos18 neg7 := SignCertificate.splitExcludes box98 (by decide) ok22 ok21
+private theorem ok18 : SignCertificate.Excludes 29 6 pos16 neg7 := SignCertificate.splitExcludes box91 (by decide) ok20 ok19
+private theorem ok16 : SignCertificate.Excludes 29 6 pos14 neg7 := SignCertificate.splitExcludes box81 (by decide) ok18 ok17
+private theorem ok14 : SignCertificate.Excludes 29 6 pos12 neg7 := SignCertificate.splitExcludes box65 (by decide) ok16 ok15
+private theorem ok12 : SignCertificate.Excludes 29 6 pos10 neg7 := SignCertificate.splitExcludes box58 (by decide) ok14 ok13
+private theorem ok10 : SignCertificate.Excludes 29 6 pos8 neg7 := SignCertificate.splitExcludes box51 (by decide) ok12 ok11
+private theorem ok8 : SignCertificate.Excludes 29 6 pos5 neg7 := SignCertificate.splitExcludes box44 (by decide) ok10 ok9
+private noncomputable def box209 : List (Fin 30) := [1,3,8,11,14,24,28]
+private noncomputable def pos31 := box209 :: pos7
+private noncomputable def neg31 := box209 :: neg0
+private noncomputable def mask31 := fullMask 1 box209 ||| mask7
+private theorem eq31 : fullUnion 1 pos31 = mask31 := congrArg (fun a => fullMask 1 box209 ||| a) eq7
+private noncomputable def box210 : List (Fin 30) := [4,7,16,17,20,21,25]
+private noncomputable def box211 : List (Fin 30) := [5,7,10,14,20,23,26]
+private noncomputable def box212 : List (Fin 30) := [2,6,13,16,21,23,27]
+private noncomputable def box213 : List (Fin 30) := [4,6,10,15,19,23,27]
+private noncomputable def box214 : List (Fin 30) := [4,9,10,17,18,22,26]
+private noncomputable def box215 : List (Fin 30) := [2,8,12,17,21,23,26]
+private noncomputable def box216 : List (Fin 30) := [2,10,14,16,19,23,26]
+private noncomputable def box217 : List (Fin 30) := [4,7,12,14,20,22,26]
+private noncomputable def box218 : List (Fin 30) := [4,7,12,17,20,22,25]
+private noncomputable def box219 : List (Fin 30) := [2,6,13,17,21,25,26]
+private noncomputable def box220 : List (Fin 30) := [2,6,10,16,22,25,27]
+private noncomputable def box221 : List (Fin 30) := [2,7,15,18,19,22,27]
+private noncomputable def box222 : List (Fin 30) := [6,9,10,14,19,21,26]
+private noncomputable def box223 : List (Fin 30) := [6,9,10,15,18,21,26]
+private noncomputable def box224 : List (Fin 30) := [2,7,14,15,20,23,27]
+private noncomputable def box225 : List (Fin 30) := [5,6,10,16,20,23,26]
+private noncomputable def box226 : List (Fin 30) := [2,7,13,16,20,25,26]
+private noncomputable def box227 : List (Fin 30) := [2,7,13,17,19,23,27]
+private noncomputable def leaf32 : SignCertificate.Tree 30 := .leaf [(2100,box209),(60,box210),(60,box211),(1020,box18),(330,box212),(480,box213),(1080,box17),(660,box214),(120,box215),(120,box216),(360,box217),(540,box218),(210,box219),(240,box220),(300,box221),(180,box222),(120,box223),(240,box224),(240,box225),(30,box226),(510,box227)] [] 2100
+private theorem checked32 : leaf32.checkCount tally 6 475020 mask7 pos7 neg31 := by decide +kernel
+private theorem ok32 : SignCertificate.Excludes 29 6 pos7 neg31 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf32 thresholdOK eq7 checked32
+private noncomputable def box228 : List (Fin 30) := [1,2,8,13,17,22,29]
+private noncomputable def pos33 := box228 :: pos31
+private noncomputable def neg33 := box228 :: neg0
+private noncomputable def mask33 := fullMask 1 box228 ||| mask31
+private theorem eq33 : fullUnion 1 pos33 = mask33 := congrArg (fun a => fullMask 1 box228 ||| a) eq31
+private noncomputable def box229 : List (Fin 30) := [5,6,12,15,20,24,25]
+private noncomputable def box230 : List (Fin 30) := [3,7,11,18,21,24,25]
+private noncomputable def box231 : List (Fin 30) := [5,7,10,15,22,23,25]
+private noncomputable def box232 : List (Fin 30) := [3,7,10,16,18,24,27]
+private noncomputable def box233 : List (Fin 30) := [4,7,10,15,19,23,26]
+private noncomputable def box234 : List (Fin 30) := [4,7,9,15,18,24,27]
+private noncomputable def box235 : List (Fin 30) := [3,6,10,16,22,25,26]
+private noncomputable def box236 : List (Fin 30) := [4,6,9,14,20,25,27]
+private noncomputable def box237 : List (Fin 30) := [3,7,11,14,21,25,26]
+private noncomputable def box238 : List (Fin 30) := [6,7,9,12,20,25,27]
+private noncomputable def box239 : List (Fin 30) := [3,6,11,15,20,23,27]
+private noncomputable def box240 : List (Fin 30) := [3,9,11,14,19,24,26]
+private noncomputable def box241 : List (Fin 30) := [6,8,10,14,19,24,25]
+private noncomputable def box242 : List (Fin 30) := [5,9,10,12,21,24,26]
+private noncomputable def box243 : List (Fin 30) := [3,9,12,14,18,24,26]
+private noncomputable def box244 : List (Fin 30) := [3,9,12,17,20,22,25]
+private noncomputable def box245 : List (Fin 30) := [5,9,11,14,18,23,25]
+private noncomputable def leaf34 : SignCertificate.Tree 30 := .leaf [(1650,box16),(5670,box228),(240,box229),(780,box230),(300,box231),(4020,box17),(1170,box232),(1890,box233),(870,box234),(480,box235),(1260,box236),(360,box237),(300,box238),(2070,box239),(210,box240),(1320,box241),(510,box242),(570,box243),(30,box244),(600,box245)] [] 5670
+private theorem checked34 : leaf34.checkCount tally 6 475020 mask31 pos31 neg33 := by decide +kernel
+private theorem ok34 : SignCertificate.Excludes 29 6 pos31 neg33 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf34 thresholdOK eq31 checked34
+private noncomputable def box246 : List (Fin 30) := [1,3,10,15,19,23,26]
+private noncomputable def pos35 := box246 :: pos33
+private noncomputable def neg35 := box246 :: neg0
+private noncomputable def mask35 := fullMask 1 box246 ||| mask33
+private theorem eq35 : fullUnion 1 pos35 = mask35 := congrArg (fun a => fullMask 1 box246 ||| a) eq33
+private noncomputable def box247 : List (Fin 30) := [2,7,11,15,20,22,28]
+private noncomputable def box248 : List (Fin 30) := [2,6,9,17,20,22,29]
+private noncomputable def box249 : List (Fin 30) := [5,7,12,14,17,21,27]
+private noncomputable def box250 : List (Fin 30) := [4,7,11,14,17,21,28]
+private noncomputable def box251 : List (Fin 30) := [6,9,12,14,17,22,25]
+private noncomputable def box252 : List (Fin 30) := [5,6,9,14,17,24,28]
+private noncomputable def box253 : List (Fin 30) := [4,7,12,18,21,23,24]
+private noncomputable def box254 : List (Fin 30) := [8,9,12,16,17,22,24]
+private noncomputable def box255 : List (Fin 30) := [7,8,11,12,16,22,28]
+private noncomputable def box256 : List (Fin 30) := [6,7,9,13,20,21,28]
+private noncomputable def box257 : List (Fin 30) := [4,7,12,14,18,21,27]
+private noncomputable def box258 : List (Fin 30) := [2,8,9,14,21,24,28]
+private noncomputable def box259 : List (Fin 30) := [4,8,11,12,18,22,28]
+private noncomputable def leaf36 : SignCertificate.Tree 30 := .leaf [(30,box247),(120,box248),(510,box18),(1020,box246),(180,box249),(120,box250),(120,box251),(60,box252),(30,box253),(30,box254),(60,box255),(120,box17),(120,box256),(60,box257),(90,box258),(30,box259)] [] 630
+private theorem checked36 : leaf36.checkCount tally 6 475020 mask33 pos33 neg35 := by decide +kernel
+private theorem ok36 : SignCertificate.Excludes 29 6 pos33 neg35 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf36 thresholdOK eq33 checked36
+private noncomputable def box260 : List (Fin 30) := [2,3,7,11,20,24,27]
+private noncomputable def pos37 := box260 :: pos35
+private noncomputable def neg37 := box260 :: neg0
+private noncomputable def mask37 : Nat := unionDigits% 30 1 1 seedMask [2,4,9,10,17,23,27] [3,7,9,12,16,21,23] [2,6,11,12,16,21,22] [0,10,13,16,20,22,23] [1,3,8,11,14,24,28] [1,2,8,13,17,22,29] [1,3,10,15,19,23,26] [2,3,7,11,20,24,27]
+private theorem cached37 : fullMask 1 box260 ||| mask35 = mask37 := by decide +kernel
+private theorem eq37 : fullUnion 1 pos37 = mask37 := (congrArg (fun a => fullMask 1 box260 ||| a) eq35).trans cached37
+private noncomputable def box261 : List (Fin 30) := [2,7,10,14,22,25,27]
+private noncomputable def box262 : List (Fin 30) := [10,14,17,18,19,21,22]
+private noncomputable def box263 : List (Fin 30) := [4,9,13,14,17,21,26]
+private noncomputable def box264 : List (Fin 30) := [6,9,10,15,17,21,26]
+private noncomputable def box265 : List (Fin 30) := [5,8,10,14,17,23,26]
+private noncomputable def box266 : List (Fin 30) := [4,8,10,15,18,23,26]
+private noncomputable def box267 : List (Fin 30) := [3,8,10,15,21,23,26]
+private noncomputable def box268 : List (Fin 30) := [1,9,10,15,22,23,29]
+private noncomputable def box269 : List (Fin 30) := [4,8,14,15,17,23,25]
+private noncomputable def box270 : List (Fin 30) := [4,10,11,15,21,23,24]
+private noncomputable def leaf38 : SignCertificate.Tree 30 := .leaf [(360,box261),(330,box16),(90,box262),(4680,box260),(5580,box17),(3180,box18),(1590,box263),(570,box264),(750,box265),(1440,box266),(360,box267),(990,box268),(1500,box269),(180,box270)] [] 5040
+private theorem checked38 : leaf38.checkCount tally 6 475020 mask35 pos35 neg37 := by decide +kernel
+private theorem ok38 : SignCertificate.Excludes 29 6 pos35 neg37 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf38 thresholdOK eq35 checked38
+private noncomputable def box271 : List (Fin 30) := [1,4,6,12,17,24,28]
+private noncomputable def pos39 := box271 :: pos37
+private noncomputable def neg39 := box271 :: neg0
+private noncomputable def mask39 := fullMask 1 box271 ||| mask37
+private theorem eq39 : fullUnion 1 pos39 = mask39 := congrArg (fun a => fullMask 1 box271 ||| a) eq37
+private noncomputable def box272 : List (Fin 30) := [3,7,13,15,18,23,26]
+private noncomputable def box273 : List (Fin 30) := [3,8,11,14,18,22,27]
+private noncomputable def box274 : List (Fin 30) := [2,10,13,15,21,22,26]
+private noncomputable def box275 : List (Fin 30) := [2,7,11,16,20,23,27]
+private noncomputable def box276 : List (Fin 30) := [6,9,10,14,20,21,25]
+private noncomputable def box277 : List (Fin 30) := [6,9,11,15,18,20,25]
+private noncomputable def box278 : List (Fin 30) := [3,9,10,18,19,22,26]
+private noncomputable def box279 : List (Fin 30) := [3,9,10,16,20,22,26]
+private noncomputable def box280 : List (Fin 30) := [3,9,10,15,20,23,26]
+private noncomputable def box281 : List (Fin 30) := [2,9,14,15,18,22,27]
+private noncomputable def leaf40 : SignCertificate.Tree 30 := .leaf [(60,box17),(30,box272),(60,box273),(150,box18),(210,box271),(60,box274),(120,box275),(30,box276),(30,box277),(30,box278),(30,box279),(60,box280),(30,box281)] [] 210
+private theorem checked40 : leaf40.checkCount tally 6 475020 mask37 pos37 neg39 := by decide +kernel
+private theorem ok40 : SignCertificate.Excludes 29 6 pos37 neg39 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf40 thresholdOK eq37 checked40
+private noncomputable def box282 : List (Fin 30) := [1,4,7,16,20,21,27]
+private noncomputable def pos41 := box282 :: pos39
+private noncomputable def neg41 := box282 :: neg0
+private noncomputable def mask41 := fullMask 1 box282 ||| mask39
+private theorem eq41 : fullUnion 1 pos41 = mask41 := congrArg (fun a => fullMask 1 box282 ||| a) eq39
+private noncomputable def box283 : List (Fin 30) := [3,9,12,15,17,23,26]
+private noncomputable def box284 : List (Fin 30) := [3,10,11,15,17,24,26]
+private noncomputable def box285 : List (Fin 30) := [2,9,11,14,17,24,28]
+private noncomputable def box286 : List (Fin 30) := [2,10,11,14,23,24,26]
+private noncomputable def box287 : List (Fin 30) := [6,8,10,12,19,23,26]
+private noncomputable def box288 : List (Fin 30) := [2,6,10,12,21,24,29]
+private noncomputable def box289 : List (Fin 30) := [2,6,11,14,19,24,28]
+private noncomputable def box290 : List (Fin 30) := [3,8,10,13,18,22,28]
+private noncomputable def box291 : List (Fin 30) := [3,8,12,14,19,22,26]
+private noncomputable def box292 : List (Fin 30) := [5,9,11,15,18,22,24]
+private noncomputable def box293 : List (Fin 30) := [6,10,12,14,17,22,24]
+private noncomputable def box294 : List (Fin 30) := [2,6,10,15,21,23,28]
+private noncomputable def box295 : List (Fin 30) := [3,7,11,15,19,23,26]
+private noncomputable def box296 : List (Fin 30) := [3,10,11,17,19,22,25]
+private noncomputable def leaf42 : SignCertificate.Tree 30 := .leaf [(420,box282),(30,box17),(390,box18),(180,box283),(30,box284),(90,box285),(30,box286),(30,box287),(30,box288),(150,box289),(30,box290),(90,box291),(30,box292),(60,box293),(120,box294),(60,box295),(30,box296)] [] 420
+private theorem checked42 : leaf42.checkCount tally 6 475020 mask39 pos39 neg41 := by decide +kernel
+private theorem ok42 : SignCertificate.Excludes 29 6 pos39 neg41 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf42 thresholdOK eq39 checked42
+private noncomputable def box297 : List (Fin 30) := [3,6,9,11,17,23,24]
+private noncomputable def pos43 := box297 :: pos41
+private noncomputable def neg43 := box297 :: neg0
+private noncomputable def mask43 := fullMask 1 box297 ||| mask41
+private theorem eq43 : fullUnion 1 pos43 = mask43 := congrArg (fun a => fullMask 1 box297 ||| a) eq41
+private noncomputable def box298 : List (Fin 30) := [4,7,10,15,18,21,27]
+private noncomputable def box299 : List (Fin 30) := [1,4,10,16,21,27,29]
+private noncomputable def box300 : List (Fin 30) := [2,7,14,17,20,22,26]
+private noncomputable def box301 : List (Fin 30) := [2,9,14,15,20,22,26]
+private noncomputable def box302 : List (Fin 30) := [2,8,13,16,20,22,26]
+private noncomputable def box303 : List (Fin 30) := [2,7,10,15,21,24,27]
+private noncomputable def leaf44 : SignCertificate.Tree 30 := .leaf [(210,box297),(150,box18),(120,box16),(120,box17),(60,box298),(30,box299),(30,box300),(60,box301),(60,box302),(60,box303)] [] 210
+private theorem checked44 : leaf44.checkCount tally 6 475020 mask41 pos41 neg43 := by decide +kernel
+private theorem ok44 : SignCertificate.Excludes 29 6 pos41 neg43 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf44 thresholdOK eq41 checked44
+private noncomputable def box304 : List (Fin 30) := [1,4,10,14,17,24,27]
+private noncomputable def pos45 := box304 :: pos43
+private noncomputable def neg45 := box304 :: neg0
+private noncomputable def mask45 := fullMask 1 box304 ||| mask43
+private theorem eq45 : fullUnion 1 pos45 = mask45 := congrArg (fun a => fullMask 1 box304 ||| a) eq43
+private noncomputable def box305 : List (Fin 30) := [2,8,12,16,19,23,26]
+private noncomputable def box306 : List (Fin 30) := [2,9,11,16,20,23,26]
+private noncomputable def box307 : List (Fin 30) := [2,9,12,15,19,23,26]
+private noncomputable def box308 : List (Fin 30) := [3,8,13,15,20,22,25]
+private noncomputable def box309 : List (Fin 30) := [6,7,11,15,18,21,25]
+private noncomputable def box310 : List (Fin 30) := [2,7,9,15,21,23,28]
+private noncomputable def box311 : List (Fin 30) := [3,7,9,11,22,23,29]
+private noncomputable def box312 : List (Fin 30) := [3,7,9,13,20,23,28]
+private noncomputable def box313 : List (Fin 30) := [6,7,9,16,20,21,26]
+private noncomputable def box314 : List (Fin 30) := [3,8,11,14,20,22,26]
+private noncomputable def box315 : List (Fin 30) := [3,8,11,16,20,21,26]
+private noncomputable def box316 : List (Fin 30) := [3,7,10,18,20,22,26]
+private noncomputable def leaf46 : SignCertificate.Tree 30 := .leaf [(270,box304),(150,box17),(150,box18),(30,box305),(30,box306),(30,box307),(30,box308),(30,box309),(30,box310),(60,box311),(30,box312),(30,box313),(30,box314),(30,box315),(30,box316)] [(60,box7)] 210
+private theorem checked46 : leaf46.checkCount tally 6 475020 mask43 pos43 neg45 := by decide +kernel
+private theorem ok46 : SignCertificate.Excludes 29 6 pos43 neg45 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf46 thresholdOK eq43 checked46
+private noncomputable def box317 : List (Fin 30) := [3,7,10,15,17,21,23]
+private noncomputable def pos47 := box317 :: pos45
+private noncomputable def neg47 := box317 :: neg0
+private noncomputable def mask47 := fullMask 1 box317 ||| mask45
+private theorem eq47 : fullUnion 1 pos47 = mask47 := congrArg (fun a => fullMask 1 box317 ||| a) eq45
+private noncomputable def box318 : List (Fin 30) := [2,6,9,18,22,24,27]
+private noncomputable def box319 : List (Fin 30) := [2,6,9,16,22,25,27]
+private noncomputable def box320 : List (Fin 30) := [1,6,9,16,22,24,29]
+private noncomputable def box321 : List (Fin 30) := [2,9,12,14,18,24,27]
+private noncomputable def box322 : List (Fin 30) := [2,9,12,16,19,22,26]
+private noncomputable def box323 : List (Fin 30) := [2,6,11,16,20,24,27]
+private noncomputable def box324 : List (Fin 30) := [2,6,12,16,19,24,27]
+private noncomputable def box325 : List (Fin 30) := [4,6,9,13,20,24,27]
+private noncomputable def box326 : List (Fin 30) := [4,6,11,12,20,24,27]
+private noncomputable def box327 : List (Fin 30) := [4,8,9,12,20,24,27]
+private noncomputable def leaf48 : SignCertificate.Tree 30 := .leaf [(60,box318),(30,box319),(30,box320),(120,box17),(300,box16),(390,box18),(420,box317),(90,box321),(120,box322),(90,box323),(30,box324),(60,box325),(30,box326),(30,box327)] [] 420
+private theorem checked48 : leaf48.checkCount tally 6 475020 mask45 pos45 neg47 := by decide +kernel
+private theorem ok48 : SignCertificate.Excludes 29 6 pos45 neg47 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf48 thresholdOK eq45 checked48
+private noncomputable def box328 : List (Fin 30) := [1,3,7,16,20,23,28]
+private noncomputable def pos49 := box328 :: pos47
+private noncomputable def neg49 := box328 :: neg0
+private noncomputable def mask49 := fullMask 1 box328 ||| mask47
+private theorem eq49 : fullUnion 1 pos49 = mask49 := congrArg (fun a => fullMask 1 box328 ||| a) eq47
+private noncomputable def box329 : List (Fin 30) := [2,5,11,16,21,24,27]
+private noncomputable def box330 : List (Fin 30) := [2,9,10,13,21,24,27]
+private noncomputable def box331 : List (Fin 30) := [2,9,10,15,21,24,26]
+private noncomputable def box332 : List (Fin 30) := [4,9,10,12,19,21,27]
+private noncomputable def box333 : List (Fin 30) := [4,10,11,14,17,19,27]
+private noncomputable def box334 : List (Fin 30) := [4,6,10,15,20,22,26]
+private noncomputable def box335 : List (Fin 30) := [4,6,10,14,17,24,27]
+private noncomputable def box336 : List (Fin 30) := [2,9,12,14,19,22,27]
+private noncomputable def box337 : List (Fin 30) := [2,6,12,15,22,24,26]
+private noncomputable def box338 : List (Fin 30) := [6,8,11,15,18,21,24]
+private noncomputable def box339 : List (Fin 30) := [4,9,11,15,19,22,24]
+private noncomputable def box340 : List (Fin 30) := [6,8,11,14,17,19,26]
+private noncomputable def box341 : List (Fin 30) := [4,9,12,13,17,21,26]
+private noncomputable def box342 : List (Fin 30) := [2,8,11,15,21,23,26]
+private noncomputable def box343 : List (Fin 30) := [6,9,11,14,17,20,25]
+private noncomputable def box344 : List (Fin 30) := [6,9,10,12,17,20,27]
+private noncomputable def leaf50 : SignCertificate.Tree 30 := .leaf [(90,box329),(90,box16),(1260,box328),(60,box330),(210,box331),(1080,box18),(60,box332),(540,box333),(210,box334),(60,box335),(330,box336),(540,box337),(90,box338),(180,box339),(60,box340),(90,box17),(120,box341),(30,box342),(180,box343),(120,box344)] [] 1260
+private theorem checked50 : leaf50.checkCount tally 6 475020 mask47 pos47 neg49 := by decide +kernel
+private theorem ok50 : SignCertificate.Excludes 29 6 pos47 neg49 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf50 thresholdOK eq47 checked50
+private noncomputable def box345 : List (Fin 30) := [2,6,10,16,19,22,24]
+private noncomputable def pos51 := box345 :: pos49
+private noncomputable def neg51 := box345 :: neg0
+private noncomputable def mask51 := fullMask 1 box345 ||| mask49
+private theorem eq51 : fullUnion 1 pos51 = mask51 := congrArg (fun a => fullMask 1 box345 ||| a) eq49
+private noncomputable def box346 : List (Fin 30) := [1,6,9,15,23,25,28]
+private noncomputable def box347 : List (Fin 30) := [3,7,12,14,17,23,27]
+private noncomputable def box348 : List (Fin 30) := [4,7,9,14,17,23,27]
+private noncomputable def box349 : List (Fin 30) := [3,7,11,12,15,23,29]
+private noncomputable def box350 : List (Fin 30) := [4,8,9,12,21,23,26]
+private noncomputable def box351 : List (Fin 30) := [3,7,9,14,20,23,27]
+private noncomputable def box352 : List (Fin 30) := [3,7,9,15,21,22,27]
+private noncomputable def box353 : List (Fin 30) := [1,8,13,17,21,23,26]
+private noncomputable def box354 : List (Fin 30) := [3,7,12,15,20,21,26]
+private noncomputable def box355 : List (Fin 30) := [4,8,12,14,15,21,27]
+private noncomputable def box356 : List (Fin 30) := [3,9,11,15,17,21,27]
+private noncomputable def leaf52 : SignCertificate.Tree 30 := .leaf [(30,box346),(390,box18),(300,box16),(420,box345),(90,box17),(150,box347),(30,box348),(30,box349),(60,box350),(30,box351),(60,box352),(30,box353),(30,box354),(30,box355),(120,box356)] [] 420
+private theorem checked52 : leaf52.checkCount tally 6 475020 mask49 pos49 neg51 := by decide +kernel
+private theorem ok52 : SignCertificate.Excludes 29 6 pos49 neg51 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf52 thresholdOK eq49 checked52
+private noncomputable def box357 : List (Fin 30) := [5,7,9,12,14,20,23]
+private noncomputable def pos53 := box357 :: pos51
+private noncomputable def neg53 := box357 :: neg0
+private noncomputable def mask53 : Nat := unionDigits% 30 1 1 mask37 [1,4,6,12,17,24,28] [1,4,7,16,20,21,27] [3,6,9,11,17,23,24] [1,4,10,14,17,24,27] [3,7,10,15,17,21,23] [1,3,7,16,20,23,28] [2,6,10,16,19,22,24] [5,7,9,12,14,20,23]
+private theorem cached53 : fullMask 1 box357 ||| mask51 = mask53 := by decide +kernel
+private theorem eq53 : fullUnion 1 pos53 = mask53 := (congrArg (fun a => fullMask 1 box357 ||| a) eq51).trans cached53
+private noncomputable def box358 : List (Fin 30) := [2,3,14,17,22,25,27]
+private noncomputable def box359 : List (Fin 30) := [1,6,15,17,19,24,27]
+private noncomputable def box360 : List (Fin 30) := [1,4,8,18,21,25,29]
+private noncomputable def box361 : List (Fin 30) := [1,3,11,17,21,25,29]
+private noncomputable def box362 : List (Fin 30) := [2,4,13,16,22,24,27]
+private noncomputable def box363 : List (Fin 30) := [3,4,10,18,21,24,27]
+private noncomputable def box364 : List (Fin 30) := [2,8,11,15,19,22,27]
+private noncomputable def box365 : List (Fin 30) := [2,6,10,14,22,24,27]
+private noncomputable def box366 : List (Fin 30) := [1,3,10,17,21,26,29]
+private noncomputable def box367 : List (Fin 30) := [3,4,8,16,22,24,28]
+private noncomputable def box368 : List (Fin 30) := [2,8,13,16,19,24,25]
+private noncomputable def box369 : List (Fin 30) := [1,6,10,17,19,25,28]
+private noncomputable def leaf54 : SignCertificate.Tree 30 := .leaf [(660,box357),(180,box18),(150,box17),(60,box358),(330,box16),(60,box359),(30,box360),(120,box361),(120,box362),(90,box363),(180,box364),(120,box365),(300,box366),(60,box367),(150,box368),(90,box369)] [] 630
+private theorem checked54 : leaf54.checkCount tally 6 475020 mask51 pos51 neg53 := by decide +kernel
+private theorem ok54 : SignCertificate.Excludes 29 6 pos51 neg53 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf54 thresholdOK eq51 checked54
+private noncomputable def box370 : List (Fin 30) := [1,3,11,15,23,25,27]
+private noncomputable def pos55 := box370 :: pos53
+private noncomputable def neg55 := box370 :: neg0
+private noncomputable def mask55 := fullMask 1 box370 ||| mask53
+private theorem eq55 : fullUnion 1 pos55 = mask55 := congrArg (fun a => fullMask 1 box370 ||| a) eq53
+private noncomputable def box371 : List (Fin 30) := [2,6,9,13,18,21,29]
+private noncomputable def box372 : List (Fin 30) := [4,6,9,13,17,20,28]
+private noncomputable def box373 : List (Fin 30) := [2,4,8,14,20,24,29]
+private noncomputable def box374 : List (Fin 30) := [4,8,11,14,20,22,24]
+private noncomputable def box375 : List (Fin 30) := [1,7,11,16,20,24,27]
+private noncomputable def box376 : List (Fin 30) := [4,7,9,14,16,22,27]
+private noncomputable def box377 : List (Fin 30) := [4,9,12,15,17,21,24]
+private noncomputable def box378 : List (Fin 30) := [2,7,8,12,16,24,29]
+private noncomputable def box379 : List (Fin 30) := [2,7,11,15,18,22,27]
+private noncomputable def box380 : List (Fin 30) := [2,6,10,14,20,24,27]
+private noncomputable def box381 : List (Fin 30) := [2,4,9,17,20,24,28]
+private noncomputable def box382 : List (Fin 30) := [3,7,9,13,20,24,26]
+private noncomputable def box383 : List (Fin 30) := [2,8,10,13,17,22,28]
+private noncomputable def box384 : List (Fin 30) := [3,8,10,14,18,22,26]
+private noncomputable def box385 : List (Fin 30) := [4,9,11,16,19,20,24]
+private noncomputable def box386 : List (Fin 30) := [1,6,9,15,19,23,29]
+private noncomputable def box387 : List (Fin 30) := [1,7,13,17,19,24,26]
+private noncomputable def box388 : List (Fin 30) := [2,6,8,14,17,23,29]
+private noncomputable def box389 : List (Fin 30) := [2,7,10,12,18,23,28]
+private noncomputable def box390 : List (Fin 30) := [4,6,10,15,18,22,26]
+private noncomputable def box391 : List (Fin 30) := [4,8,10,14,17,23,25]
+private noncomputable def box392 : List (Fin 30) := [1,8,12,17,20,23,26]
+private noncomputable def box393 : List (Fin 30) := [2,6,9,14,17,21,29]
+private noncomputable def box394 : List (Fin 30) := [1,7,11,17,20,23,27]
+private noncomputable def box395 : List (Fin 30) := [4,7,10,12,19,22,26]
+private noncomputable def leaf56 : SignCertificate.Tree 30 := .leaf [(1980,box371),(2430,box372),(21690,box17),(10650,box18),(18900,box370),(4170,box373),(2550,box374),(4320,box375),(2310,box376),(1290,box377),(1410,box378),(390,box379),(2850,box380),(30,box381),(9090,box382),(4170,box383),(4350,box384),(2610,box385),(810,box386),(4020,box387),(1530,box388),(4020,box389),(10950,box390),(2790,box391),(720,box392),(11790,box393),(3570,box394),(3210,box395)] [] 32340
+private theorem checked56 : leaf56.checkCount tally 6 475020 mask53 pos53 neg55 := by decide +kernel
+private theorem ok56 : SignCertificate.Excludes 29 6 pos53 neg55 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf56 thresholdOK eq53 checked56
+private noncomputable def box396 : List (Fin 30) := [1,7,11,17,20,22,26]
+private noncomputable def box397 : List (Fin 30) := [1,7,11,15,21,23,26]
+private noncomputable def box398 : List (Fin 30) := [1,7,11,14,17,19,29]
+private noncomputable def box399 : List (Fin 30) := [1,7,11,13,18,22,28]
+private noncomputable def box400 : List (Fin 30) := [1,10,14,15,21,22,24]
+private noncomputable def box401 : List (Fin 30) := [2,7,9,12,16,26,27]
+private noncomputable def box402 : List (Fin 30) := [2,5,6,15,19,25,28]
+private noncomputable def box403 : List (Fin 30) := [2,5,6,13,21,25,28]
+private noncomputable def box404 : List (Fin 30) := [2,5,6,11,20,24,29]
+private noncomputable def box405 : List (Fin 30) := [2,4,6,15,19,27,28]
+private noncomputable def box406 : List (Fin 30) := [0,6,10,17,20,22,29]
+private noncomputable def box407 : List (Fin 30) := [0,6,11,14,17,25,29]
+private noncomputable def box408 : List (Fin 30) := [3,4,9,13,14,23,29]
+private noncomputable def box409 : List (Fin 30) := [4,7,9,13,18,22,25]
+private noncomputable def box410 : List (Fin 30) := [4,8,9,16,18,19,25]
+private noncomputable def box411 : List (Fin 30) := [4,6,8,14,19,23,25]
+private noncomputable def box412 : List (Fin 30) := [3,8,9,13,19,23,25]
+private noncomputable def box413 : List (Fin 30) := [3,5,10,12,17,24,27]
+private noncomputable def box414 : List (Fin 30) := [2,3,12,16,18,24,28]
+private noncomputable def box415 : List (Fin 30) := [0,5,15,18,20,24,27]
+private noncomputable def leaf57 : SignCertificate.Tree 30 := .leaf [(720,box396),(4080,box397),(2130,box398),(210,box399),(210,box400),(2550,box401),(60,box402),(1380,box403),(30,box404),(1290,box405),(3090,box406),(180,box407),(1920,box408),(2430,box409),(390,box410),(1320,box411),(1590,box412),(1800,box413),(2040,box414),(1710,box415),(2370,box17)] [] 7350
+private theorem checked57 : leaf57.checkCount tally 6 475020 mask55 pos55 neg0 := by decide +kernel
+private theorem ok57 : SignCertificate.Excludes 29 6 pos55 neg0 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf57 thresholdOK eq55 checked57
+private theorem ok55 : SignCertificate.Excludes 29 6 pos53 neg0 := SignCertificate.splitExcludes box370 (by decide) ok57 ok56
+private theorem ok53 : SignCertificate.Excludes 29 6 pos51 neg0 := SignCertificate.splitExcludes box357 (by decide) ok55 ok54
+private theorem ok51 : SignCertificate.Excludes 29 6 pos49 neg0 := SignCertificate.splitExcludes box345 (by decide) ok53 ok52
+private theorem ok49 : SignCertificate.Excludes 29 6 pos47 neg0 := SignCertificate.splitExcludes box328 (by decide) ok51 ok50
+private theorem ok47 : SignCertificate.Excludes 29 6 pos45 neg0 := SignCertificate.splitExcludes box317 (by decide) ok49 ok48
+private theorem ok45 : SignCertificate.Excludes 29 6 pos43 neg0 := SignCertificate.splitExcludes box304 (by decide) ok47 ok46
+private theorem ok43 : SignCertificate.Excludes 29 6 pos41 neg0 := SignCertificate.splitExcludes box297 (by decide) ok45 ok44
+private theorem ok41 : SignCertificate.Excludes 29 6 pos39 neg0 := SignCertificate.splitExcludes box282 (by decide) ok43 ok42
+private theorem ok39 : SignCertificate.Excludes 29 6 pos37 neg0 := SignCertificate.splitExcludes box271 (by decide) ok41 ok40
+private theorem ok37 : SignCertificate.Excludes 29 6 pos35 neg0 := SignCertificate.splitExcludes box260 (by decide) ok39 ok38
+private theorem ok35 : SignCertificate.Excludes 29 6 pos33 neg0 := SignCertificate.splitExcludes box246 (by decide) ok37 ok36
+private theorem ok33 : SignCertificate.Excludes 29 6 pos31 neg0 := SignCertificate.splitExcludes box228 (by decide) ok35 ok34
+private theorem ok31 : SignCertificate.Excludes 29 6 pos7 neg0 := SignCertificate.splitExcludes box209 (by decide) ok33 ok32
+private theorem ok7 : SignCertificate.Excludes 29 6 pos5 neg0 := SignCertificate.splitExcludes box43 (by decide) ok31 ok8
+private theorem ok5 : SignCertificate.Excludes 29 6 pos3 neg0 := SignCertificate.splitExcludes box34 (by decide) ok7 ok6
+private theorem ok3 : SignCertificate.Excludes 29 6 pos1 neg0 := SignCertificate.splitExcludes box26 (by decide) ok5 ok4
+private theorem ok1 : SignCertificate.Excludes 29 6 seedPos neg0 := SignCertificate.splitExcludes box19 (by decide) ok3 ok2
+private noncomputable def box416 : List (Fin 30) := [2,4,8,11,14,24,26]
+private noncomputable def pos58 := box416 :: pos0
+private noncomputable def neg58 := box416 :: seedNeg
+private noncomputable def mask58 := fullMask 1 box416 ||| mask0
+private theorem eq58 : fullUnion 1 pos58 = mask58 := congrArg (fun a => fullMask 1 box416 ||| a) eq0
+private noncomputable def box417 : List (Fin 30) := [1,7,9,17,22,25,29]
+private noncomputable def box418 : List (Fin 30) := [1,6,14,17,20,25,28]
+private noncomputable def box419 : List (Fin 30) := [6,10,13,17,20,22,23]
+private noncomputable def box420 : List (Fin 30) := [3,6,10,14,18,23,29]
+private noncomputable def box421 : List (Fin 30) := [3,9,10,14,19,23,27]
+private noncomputable def box422 : List (Fin 30) := [3,8,10,17,18,23,27]
+private noncomputable def box423 : List (Fin 30) := [1,10,16,17,21,23,27]
+private noncomputable def box424 : List (Fin 30) := [5,7,10,18,20,23,25]
+private noncomputable def leaf59 : SignCertificate.Tree 30 := .leaf [(90,box417),(30,box418),(630,box416),(30,box419),(630,box17),(90,box420),(60,box421),(60,box422),(90,box423),(90,box424)] [] 420
+private theorem checked59 : leaf59.checkCount tally 6 475020 mask0 pos0 neg58 := by decide +kernel
+private theorem ok59 : SignCertificate.Excludes 29 6 pos0 neg58 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf59 thresholdOK eq0 checked59
+private noncomputable def box425 : List (Fin 30) := [1,3,6,11,17,22,29]
+private noncomputable def pos60 := box425 :: pos58
+private noncomputable def neg60 := box425 :: seedNeg
+private noncomputable def mask60 := fullMask 1 box425 ||| mask58
+private theorem eq60 : fullUnion 1 pos60 = mask60 := congrArg (fun a => fullMask 1 box425 ||| a) eq58
+private noncomputable def box426 : List (Fin 30) := [6,8,10,15,19,23,25]
+private noncomputable def box427 : List (Fin 30) := [4,9,10,16,20,23,25]
+private noncomputable def box428 : List (Fin 30) := [5,8,9,14,18,23,27]
+private noncomputable def box429 : List (Fin 30) := [2,7,9,17,23,25,27]
+private noncomputable def box430 : List (Fin 30) := [5,8,9,13,18,25,27]
+private noncomputable def box431 : List (Fin 30) := [2,8,13,15,21,24,26]
+private noncomputable def box432 : List (Fin 30) := [2,8,12,15,20,23,27]
+private noncomputable def box433 : List (Fin 30) := [2,9,12,15,18,24,27]
+private noncomputable def box434 : List (Fin 30) := [4,7,10,14,20,24,26]
+private noncomputable def box435 : List (Fin 30) := [2,7,13,14,20,25,27]
+private noncomputable def leaf61 : SignCertificate.Tree 30 := .leaf [(60,box16),(60,box426),(60,box427),(210,box425),(150,box17),(30,box428),(30,box429),(30,box430),(60,box431),(30,box432),(60,box433),(90,box434),(30,box435)] [] 210
+private theorem checked61 : leaf61.checkCount tally 6 475020 mask58 pos58 neg60 := by decide +kernel
+private theorem ok61 : SignCertificate.Excludes 29 6 pos58 neg60 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf61 thresholdOK eq58 checked61
+private noncomputable def box436 : List (Fin 30) := [2,4,7,10,16,22,27]
+private noncomputable def pos62 := box436 :: pos60
+private noncomputable def neg62 := box436 :: seedNeg
+private noncomputable def mask62 := fullMask 1 box436 ||| mask60
+private theorem eq62 : fullUnion 1 pos62 = mask62 := congrArg (fun a => fullMask 1 box436 ||| a) eq60
+private noncomputable def box437 : List (Fin 30) := [1,9,15,18,21,25,26]
+private noncomputable def box438 : List (Fin 30) := [1,9,12,14,20,24,29]
+private noncomputable def box439 : List (Fin 30) := [1,8,13,14,20,24,29]
+private noncomputable def box440 : List (Fin 30) := [3,8,12,15,20,24,25]
+private noncomputable def box441 : List (Fin 30) := [6,9,12,13,18,23,25]
+private noncomputable def box442 : List (Fin 30) := [6,8,11,15,20,23,24]
+private noncomputable def leaf63 : SignCertificate.Tree 30 := .leaf [(90,box16),(300,box436),(90,box437),(60,box438),(30,box439),(90,box440),(180,box17),(30,box441),(30,box240),(30,box442)] [(30,box7)] 210
+private theorem checked63 : leaf63.checkCount tally 6 475020 mask60 pos60 neg62 := by decide +kernel
+private theorem ok63 : SignCertificate.Excludes 29 6 pos60 neg62 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf63 thresholdOK eq60 checked63
+private noncomputable def box443 : List (Fin 30) := [1,5,9,12,19,23,24]
+private noncomputable def pos64 := box443 :: pos62
+private noncomputable def neg64 := box443 :: seedNeg
+private noncomputable def mask64 := fullMask 1 box443 ||| mask62
+private theorem eq64 : fullUnion 1 pos64 = mask64 := congrArg (fun a => fullMask 1 box443 ||| a) eq62
+private noncomputable def box444 : List (Fin 30) := [2,8,10,17,18,22,29]
+private noncomputable def box445 : List (Fin 30) := [2,5,7,17,22,27,29]
+private noncomputable def box446 : List (Fin 30) := [3,7,13,15,19,21,27]
+private noncomputable def box447 : List (Fin 30) := [3,6,11,15,17,22,29]
+private noncomputable def box448 : List (Fin 30) := [3,7,8,15,17,26,29]
+private noncomputable def box449 : List (Fin 30) := [7,8,10,14,17,21,27]
+private noncomputable def box450 : List (Fin 30) := [3,8,10,14,17,22,29]
+private noncomputable def box451 : List (Fin 30) := [4,8,11,15,17,21,27]
+private noncomputable def box452 : List (Fin 30) := [2,8,12,16,20,22,27]
+private noncomputable def box453 : List (Fin 30) := [4,7,12,16,18,21,26]
+private noncomputable def box454 : List (Fin 30) := [2,6,7,16,22,27,29]
+private noncomputable def leaf65 : SignCertificate.Tree 30 := .leaf [(30,box444),(30,box445),(330,box16),(630,box443),(120,box446),(60,box447),(90,box448),(30,box449),(150,box450),(90,box17),(30,box451),(90,box452),(60,box453),(60,box454)] [] 420
+private theorem checked65 : leaf65.checkCount tally 6 475020 mask62 pos62 neg64 := by decide +kernel
+private theorem ok65 : SignCertificate.Excludes 29 6 pos62 neg64 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf65 thresholdOK eq62 checked65
+private noncomputable def box455 : List (Fin 30) := [1,2,7,9,15,27,29]
+private noncomputable def pos66 := box455 :: pos64
+private noncomputable def neg66 := box455 :: seedNeg
+private noncomputable def mask66 := fullMask 1 box455 ||| mask64
+private theorem eq66 : fullUnion 1 pos66 = mask66 := congrArg (fun a => fullMask 1 box455 ||| a) eq64
+private noncomputable def box456 : List (Fin 30) := [3,10,13,17,21,22,24]
+private noncomputable def box457 : List (Fin 30) := [5,8,11,14,18,23,25]
+private noncomputable def box458 : List (Fin 30) := [3,8,13,15,20,23,25]
+private noncomputable def box459 : List (Fin 30) := [3,8,13,17,18,21,26]
+private noncomputable def box460 : List (Fin 30) := [3,6,12,17,20,23,26]
+private noncomputable def box461 : List (Fin 30) := [3,6,11,17,20,24,26]
+private noncomputable def box462 : List (Fin 30) := [4,8,11,14,20,23,25]
+private noncomputable def box463 : List (Fin 30) := [3,6,10,18,21,24,26]
+private noncomputable def box464 : List (Fin 30) := [4,8,10,16,20,23,25]
+private noncomputable def box465 : List (Fin 30) := [4,8,13,14,17,22,26]
+private noncomputable def box466 : List (Fin 30) := [4,6,13,17,19,23,25]
+private noncomputable def box467 : List (Fin 30) := [6,8,12,13,17,22,26]
+private noncomputable def box468 : List (Fin 30) := [6,8,10,13,20,22,26]
+private noncomputable def box469 : List (Fin 30) := [3,10,13,16,18,22,25]
+private noncomputable def box470 : List (Fin 30) := [4,9,13,16,18,23,24]
+private noncomputable def box471 : List (Fin 30) := [3,8,10,14,22,24,26]
+private noncomputable def box472 : List (Fin 30) := [6,9,13,14,18,22,24]
+private noncomputable def leaf67 : SignCertificate.Tree 30 := .leaf [(90,box456),(630,box455),(540,box17),(90,box457),(30,box458),(30,box459),(30,box460),(180,box461),(30,box89),(270,box462),(90,box16),(150,box463),(30,box464),(30,box465),(90,box466),(30,box467),(60,box468),(90,box469),(90,box470),(30,box471),(90,box472)] [] 630
+private theorem checked67 : leaf67.checkCount tally 6 475020 mask64 pos64 neg66 := by decide +kernel
+private theorem ok67 : SignCertificate.Excludes 29 6 pos64 neg66 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf67 thresholdOK eq64 checked67
+private noncomputable def box473 : List (Fin 30) := [1,5,10,13,15,19,26]
+private noncomputable def pos68 := box473 :: pos66
+private noncomputable def neg68 := box473 :: seedNeg
+private noncomputable def mask68 := fullMask 1 box473 ||| mask66
+private theorem eq68 : fullUnion 1 pos68 = mask68 := congrArg (fun a => fullMask 1 box473 ||| a) eq66
+private noncomputable def box474 : List (Fin 30) := [4,8,9,12,23,24,27]
+private noncomputable def box475 : List (Fin 30) := [3,7,9,12,21,23,29]
+private noncomputable def box476 : List (Fin 30) := [3,4,8,16,23,25,29]
+private noncomputable def box477 : List (Fin 30) := [2,7,9,16,18,24,29]
+private noncomputable def box478 : List (Fin 30) := [2,4,9,18,21,25,29]
+private noncomputable def box479 : List (Fin 30) := [3,4,9,17,21,24,29]
+private noncomputable def box480 : List (Fin 30) := [5,8,9,18,20,23,25]
+private noncomputable def box481 : List (Fin 30) := [6,8,9,16,20,24,25]
+private noncomputable def box482 : List (Fin 30) := [3,8,12,14,22,24,25]
+private noncomputable def box483 : List (Fin 30) := [6,7,9,18,20,24,25]
+private noncomputable def box484 : List (Fin 30) := [3,7,11,18,21,23,25]
+private noncomputable def box485 : List (Fin 30) := [2,6,8,16,22,24,29]
+private noncomputable def leaf69 : SignCertificate.Tree 30 := .leaf [(60,box72),(150,box16),(600,box473),(270,box17),(30,box474),(30,box475),(60,box476),(30,box477),(90,box478),(90,box479),(30,box480),(30,box481),(90,box482),(30,box483),(90,box484),(120,box485)] [] 420
+private theorem checked69 : leaf69.checkCount tally 6 475020 mask66 pos66 neg68 := by decide +kernel
+private theorem ok69 : SignCertificate.Excludes 29 6 pos66 neg68 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf69 thresholdOK eq66 checked69
+private noncomputable def box486 : List (Fin 30) := [2,4,7,14,17,22,25]
+private noncomputable def pos70 := box486 :: pos68
+private noncomputable def neg70 := box486 :: seedNeg
+private noncomputable def mask70 : Nat := unionDigits% 30 1 1 seedMask [0,5,8,13,18,25,29] [2,4,8,11,14,24,26] [1,3,6,11,17,22,29] [2,4,7,10,16,22,27] [1,5,9,12,19,23,24] [1,2,7,9,15,27,29] [1,5,10,13,15,19,26] [2,4,7,14,17,22,25]
+private theorem cached70 : fullMask 1 box486 ||| mask68 = mask70 := by decide +kernel
+private theorem eq70 : fullUnion 1 pos70 = mask70 := (congrArg (fun a => fullMask 1 box486 ||| a) eq68).trans cached70
+private noncomputable def box487 : List (Fin 30) := [6,8,10,13,18,23,26]
+private noncomputable def box488 : List (Fin 30) := [3,9,11,12,21,24,27]
+private noncomputable def box489 : List (Fin 30) := [1,9,10,16,20,24,29]
+private noncomputable def box490 : List (Fin 30) := [1,7,10,15,20,26,29]
+private noncomputable def box491 : List (Fin 30) := [6,7,9,13,19,23,27]
+private noncomputable def box492 : List (Fin 30) := [3,6,9,13,20,23,29]
+private noncomputable def box493 : List (Fin 30) := [1,9,11,18,23,24,27]
+private noncomputable def box494 : List (Fin 30) := [3,8,10,13,20,24,27]
+private noncomputable def box495 : List (Fin 30) := [1,9,11,15,21,23,29]
+private noncomputable def leaf71 : SignCertificate.Tree 30 := .leaf [(120,box16),(30,box487),(240,box486),(180,box17),(30,box488),(30,box489),(30,box490),(30,box491),(30,box492),(30,box493),(120,box494),(30,box495)] [] 210
+private theorem checked71 : leaf71.checkCount tally 6 475020 mask68 pos68 neg70 := by decide +kernel
+private theorem ok71 : SignCertificate.Excludes 29 6 pos68 neg70 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf71 thresholdOK eq68 checked71
+private noncomputable def box496 : List (Fin 30) := [3,7,8,13,15,19,23]
+private noncomputable def pos72 := box496 :: pos70
+private noncomputable def neg72 := box496 :: seedNeg
+private noncomputable def mask72 := fullMask 1 box496 ||| mask70
+private theorem eq72 : fullUnion 1 pos72 = mask72 := congrArg (fun a => fullMask 1 box496 ||| a) eq70
+private noncomputable def box497 : List (Fin 30) := [2,6,10,12,22,25,29]
+private noncomputable def box498 : List (Fin 30) := [2,5,10,18,22,26,27]
+private noncomputable def box499 : List (Fin 30) := [2,6,10,19,21,24,27]
+private noncomputable def box500 : List (Fin 30) := [1,6,9,17,23,25,29]
+private noncomputable def box501 : List (Fin 30) := [2,6,11,16,20,25,27]
+private noncomputable def box502 : List (Fin 30) := [1,8,12,17,21,25,27]
+private noncomputable def box503 : List (Fin 30) := [2,7,10,16,21,24,27]
+private noncomputable def leaf73 : SignCertificate.Tree 30 := .leaf [(150,box16),(270,box496),(30,box497),(60,box498),(30,box499),(150,box17),(90,box500),(60,box501),(30,box502),(30,box503)] [] 210
+private theorem checked73 : leaf73.checkCount tally 6 475020 mask70 pos70 neg72 := by decide +kernel
+private theorem ok73 : SignCertificate.Excludes 29 6 pos70 neg72 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf73 thresholdOK eq70 checked73
+private noncomputable def box504 : List (Fin 30) := [2,7,9,13,15,20,25]
+private noncomputable def pos74 := box504 :: pos72
+private noncomputable def neg74 := box504 :: seedNeg
+private noncomputable def mask74 := fullMask 1 box504 ||| mask72
+private theorem eq74 : fullUnion 1 pos74 = mask74 := congrArg (fun a => fullMask 1 box504 ||| a) eq72
+private noncomputable def box505 : List (Fin 30) := [1,8,12,17,21,24,27]
+private noncomputable def box506 : List (Fin 30) := [1,6,11,15,22,24,29]
+private noncomputable def box507 : List (Fin 30) := [1,5,11,18,21,24,29]
+private noncomputable def box508 : List (Fin 30) := [3,6,9,18,21,23,27]
+private noncomputable def box509 : List (Fin 30) := [3,6,11,16,22,23,26]
+private noncomputable def box510 : List (Fin 30) := [3,6,10,19,22,23,26]
+private noncomputable def box511 : List (Fin 30) := [4,6,10,16,19,22,27]
+private noncomputable def box512 : List (Fin 30) := [3,4,10,17,19,24,29]
+private noncomputable def box513 : List (Fin 30) := [3,6,8,18,23,24,27]
+private noncomputable def box514 : List (Fin 30) := [1,4,10,16,23,27,29]
+private noncomputable def box515 : List (Fin 30) := [4,6,8,17,20,24,27]
+private noncomputable def box516 : List (Fin 30) := [5,8,10,11,21,24,27]
+private noncomputable def box517 : List (Fin 30) := [3,6,10,14,21,24,27]
+private noncomputable def box518 : List (Fin 30) := [4,8,10,12,20,23,27]
+private noncomputable def leaf75 : SignCertificate.Tree 30 := .leaf [(540,box16),(1470,box504),(30,box505),(900,box17),(300,box506),(120,box507),(60,box508),(60,box509),(30,box510),(60,box511),(30,box512),(360,box513),(210,box514),(90,box515),(30,box516),(90,box517),(120,box518)] [] 1050
+private theorem checked75 : leaf75.checkCount tally 6 475020 mask72 pos72 neg74 := by decide +kernel
+private theorem ok75 : SignCertificate.Excludes 29 6 pos72 neg74 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf75 thresholdOK eq72 checked75
+private noncomputable def box519 : List (Fin 30) := [0,9,12,14,18,22,27]
+private noncomputable def pos76 := box519 :: pos74
+private noncomputable def neg76 := box519 :: seedNeg
+private noncomputable def mask76 := fullMask 1 box519 ||| mask74
+private theorem eq76 : fullUnion 1 pos76 = mask76 := congrArg (fun a => fullMask 1 box519 ||| a) eq74
+private noncomputable def box520 : List (Fin 30) := [3,5,6,8,13,20,29]
+private noncomputable def pos77 := box520 :: pos74
+private noncomputable def neg77 := box520 :: neg76
+private noncomputable def mask77 := fullMask 1 box520 ||| mask74
+private theorem eq77 : fullUnion 1 pos77 = mask77 := congrArg (fun a => fullMask 1 box520 ||| a) eq74
+private noncomputable def box521 : List (Fin 30) := [2,10,14,16,19,24,25]
+private noncomputable def box522 : List (Fin 30) := [1,10,16,17,21,23,26]
+private noncomputable def box523 : List (Fin 30) := [2,8,15,17,20,23,25]
+private noncomputable def box524 : List (Fin 30) := [2,7,13,18,22,24,25]
+private noncomputable def box525 : List (Fin 30) := [4,9,11,16,19,23,24]
+private noncomputable def box526 : List (Fin 30) := [2,7,9,19,21,24,27]
+private noncomputable def box527 : List (Fin 30) := [1,7,10,16,22,25,28]
+private noncomputable def box528 : List (Fin 30) := [2,10,12,17,21,23,25]
+private noncomputable def box529 : List (Fin 30) := [1,8,11,17,21,25,27]
+private noncomputable def box530 : List (Fin 30) := [1,6,14,17,23,24,27]
+private noncomputable def box531 : List (Fin 30) := [1,7,12,17,23,24,27]
+private noncomputable def box532 : List (Fin 30) := [2,7,11,16,19,24,27]
+private noncomputable def leaf78 : SignCertificate.Tree 30 := .leaf [(480,box520),(300,box16),(120,box521),(120,box522),(240,box519),(60,box523),(90,box524),(60,box525),(30,box526),(90,box527),(30,box17),(90,box528),(30,box529),(30,box530),(60,box531),(30,box532)] [(60,box18)] 420
+private theorem checked78 : leaf78.checkCount tally 6 475020 mask74 pos74 neg77 := by decide +kernel
+private theorem ok78 : SignCertificate.Excludes 29 6 pos74 neg77 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf78 thresholdOK eq74 checked78
+private noncomputable def box533 : List (Fin 30) := [2,4,6,10,20,25,26]
+private noncomputable def pos79 := box533 :: pos77
+private noncomputable def neg79 := box533 :: neg76
+private noncomputable def mask79 := fullMask 1 box533 ||| mask77
+private theorem eq79 : fullUnion 1 pos79 = mask79 := congrArg (fun a => fullMask 1 box533 ||| a) eq77
+private noncomputable def box534 : List (Fin 30) := [3,7,11,16,18,24,26]
+private noncomputable def box535 : List (Fin 30) := [3,8,11,15,17,20,29]
+private noncomputable def box536 : List (Fin 30) := [3,7,11,14,17,23,28]
+private noncomputable def box537 : List (Fin 30) := [1,8,11,15,20,23,29]
+private noncomputable def box538 : List (Fin 30) := [3,6,8,14,19,24,29]
+private noncomputable def box539 : List (Fin 30) := [3,7,8,15,19,23,29]
+private noncomputable def box540 : List (Fin 30) := [6,8,13,15,17,22,24]
+private noncomputable def box541 : List (Fin 30) := [3,8,9,13,17,24,29]
+private noncomputable def box542 : List (Fin 30) := [1,5,11,16,22,24,29]
+private noncomputable def leaf80 : SignCertificate.Tree 30 := .leaf [(30,box534),(210,box533),(150,box17),(180,box519),(30,box535),(60,box536),(30,box537),(30,box538),(30,box539),(60,box540),(30,box541),(60,box542)] [] 210
+private theorem checked80 : leaf80.checkCount tally 6 475020 mask77 pos77 neg79 := by decide +kernel
+private theorem ok80 : SignCertificate.Excludes 29 6 pos77 neg79 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf80 thresholdOK eq77 checked80
+private noncomputable def box543 : List (Fin 30) := [1,3,6,13,19,23,29]
+private noncomputable def pos81 := box543 :: pos79
+private noncomputable def neg81 := box543 :: neg76
+private noncomputable def mask81 := fullMask 1 box543 ||| mask79
+private theorem eq81 : fullUnion 1 pos81 = mask81 := congrArg (fun a => fullMask 1 box543 ||| a) eq79
+private noncomputable def box544 : List (Fin 30) := [4,8,9,14,19,22,27]
+private noncomputable def box545 : List (Fin 30) := [2,8,9,16,18,25,28]
+private noncomputable def box546 : List (Fin 30) := [2,8,12,17,21,24,25]
+private noncomputable def box547 : List (Fin 30) := [2,7,9,16,22,25,27]
+private noncomputable def box548 : List (Fin 30) := [2,9,11,16,19,24,26]
+private noncomputable def box549 : List (Fin 30) := [2,8,10,15,20,24,27]
+private noncomputable def box550 : List (Fin 30) := [6,8,10,14,17,22,26]
+private noncomputable def box551 : List (Fin 30) := [4,7,10,15,19,22,26]
+private noncomputable def box552 : List (Fin 30) := [2,7,10,16,20,24,27]
+private noncomputable def box553 : List (Fin 30) := [4,7,10,14,21,22,26]
+private noncomputable def box554 : List (Fin 30) := [5,8,12,15,17,21,25]
+private noncomputable def box555 : List (Fin 30) := [5,9,11,15,17,21,25]
+private noncomputable def box556 : List (Fin 30) := [5,8,11,15,17,22,25]
+private noncomputable def box557 : List (Fin 30) := [4,8,9,15,17,24,27]
+private noncomputable def box558 : List (Fin 30) := [4,7,9,12,18,24,28]
+private noncomputable def box559 : List (Fin 30) := [4,9,10,15,17,23,26]
+private noncomputable def box560 : List (Fin 30) := [2,9,10,17,21,24,26]
+private noncomputable def leaf82 : SignCertificate.Tree 30 := .leaf [(420,box16),(840,box543),(30,box544),(90,box545),(30,box546),(90,box547),(210,box17),(210,box519),(60,box548),(90,box549),(30,box550),(60,box551),(390,box552),(150,box553),(270,box554),(90,box555),(270,box556),(30,box557),(120,box558),(30,box559),(90,box560)] [] 840
+private theorem checked82 : leaf82.checkCount tally 6 475020 mask79 pos79 neg81 := by decide +kernel
+private theorem ok82 : SignCertificate.Excludes 29 6 pos79 neg81 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf82 thresholdOK eq79 checked82
+private noncomputable def box561 : List (Fin 30) := [2,5,7,16,19,21,24]
+private noncomputable def pos83 := box561 :: pos81
+private noncomputable def neg83 := box561 :: neg76
+private noncomputable def mask83 := fullMask 1 box561 ||| mask81
+private theorem eq83 : fullUnion 1 pos83 = mask83 := congrArg (fun a => fullMask 1 box561 ||| a) eq81
+private noncomputable def box562 : List (Fin 30) := [4,8,10,13,16,25,27]
+private noncomputable def box563 : List (Fin 30) := [3,6,11,14,17,23,28]
+private noncomputable def box564 : List (Fin 30) := [3,6,10,13,17,26,28]
+private noncomputable def box565 : List (Fin 30) := [3,6,10,12,19,23,29]
+private noncomputable def box566 : List (Fin 30) := [4,7,9,13,15,25,29]
+private noncomputable def box567 : List (Fin 30) := [1,8,10,13,22,25,29]
+private noncomputable def leaf84 : SignCertificate.Tree 30 := .leaf [(150,box16),(270,box561),(180,box519),(30,box562),(60,box563),(60,box564),(30,box565),(30,box566),(90,box567)] [] 210
+private theorem checked84 : leaf84.checkCount tally 6 475020 mask81 pos81 neg83 := by decide +kernel
+private theorem ok84 : SignCertificate.Excludes 29 6 pos81 neg83 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf84 thresholdOK eq81 checked84
+private noncomputable def box568 : List (Fin 30) := [3,7,10,12,15,20,23]
+private noncomputable def pos85 := box568 :: pos83
+private noncomputable def neg85 := box568 :: neg76
+private noncomputable def mask85 := fullMask 1 box568 ||| mask83
+private theorem eq85 : fullUnion 1 pos85 = mask85 := congrArg (fun a => fullMask 1 box568 ||| a) eq83
+private noncomputable def box569 : List (Fin 30) := [2,8,9,19,23,25,26]
+private noncomputable def box570 : List (Fin 30) := [1,4,9,20,24,25,29]
+private noncomputable def box571 : List (Fin 30) := [4,6,8,17,19,24,27]
+private noncomputable def box572 : List (Fin 30) := [2,6,9,14,19,25,29]
+private noncomputable def box573 : List (Fin 30) := [2,6,9,17,22,25,27]
+private noncomputable def box574 : List (Fin 30) := [2,5,8,16,22,24,29]
+private noncomputable def box575 : List (Fin 30) := [1,7,8,19,21,25,29]
+private noncomputable def box576 : List (Fin 30) := [1,8,11,15,23,25,27]
+private noncomputable def box577 : List (Fin 30) := [1,6,8,16,23,26,29]
+private noncomputable def box578 : List (Fin 30) := [1,5,8,18,23,26,29]
+private noncomputable def box579 : List (Fin 30) := [1,6,11,18,22,25,27]
+private noncomputable def leaf86 : SignCertificate.Tree 30 := .leaf [(570,box17),(150,box519),(1020,box568),(60,box569),(30,box570),(60,box571),(60,box572),(570,box16),(540,box573),(180,box574),(60,box575),(30,box576),(120,box577),(90,box578),(60,box579)] [] 840
+private theorem checked86 : leaf86.checkCount tally 6 475020 mask83 pos83 neg85 := by decide +kernel
+private theorem ok86 : SignCertificate.Excludes 29 6 pos83 neg85 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf86 thresholdOK eq83 checked86
+private noncomputable def box580 : List (Fin 30) := [0,6,13,17,20,22,26]
+private noncomputable def pos87 := box580 :: pos85
+private noncomputable def neg87 := box580 :: neg76
+private noncomputable def mask87 : Nat := unionDigits% 30 1 1 mask70 [3,7,8,13,15,19,23] [2,7,9,13,15,20,25] [3,5,6,8,13,20,29] [2,4,6,10,20,25,26] [1,3,6,13,19,23,29] [2,5,7,16,19,21,24] [3,7,10,12,15,20,23] [0,6,13,17,20,22,26]
+private theorem cached87 : fullMask 1 box580 ||| mask85 = mask87 := by decide +kernel
+private theorem eq87 : fullUnion 1 pos87 = mask87 := (congrArg (fun a => fullMask 1 box580 ||| a) eq85).trans cached87
+private noncomputable def box581 : List (Fin 30) := [5,6,8,11,13,19,23]
+private noncomputable def pos88 := box581 :: pos85
+private noncomputable def neg88 := box581 :: neg87
+private noncomputable def mask88 : Nat := unionDigits% 30 1 1 mask70 [3,7,8,13,15,19,23] [2,7,9,13,15,20,25] [3,5,6,8,13,20,29] [2,4,6,10,20,25,26] [1,3,6,13,19,23,29] [2,5,7,16,19,21,24] [3,7,10,12,15,20,23] [5,6,8,11,13,19,23]
+private theorem cached88 : fullMask 1 box581 ||| mask85 = mask88 := by decide +kernel
+private theorem eq88 : fullUnion 1 pos88 = mask88 := (congrArg (fun a => fullMask 1 box581 ||| a) eq85).trans cached88
+private noncomputable def box582 : List (Fin 30) := [2,3,12,17,20,25,29]
+private noncomputable def box583 : List (Fin 30) := [2,3,10,16,21,27,29]
+private noncomputable def box584 : List (Fin 30) := [2,3,9,20,23,25,29]
+private noncomputable def box585 : List (Fin 30) := [3,4,9,17,21,24,28]
+private noncomputable def box586 : List (Fin 30) := [1,7,9,16,21,24,29]
+private noncomputable def box587 : List (Fin 30) := [1,4,14,16,21,24,29]
+private noncomputable def box588 : List (Fin 30) := [2,4,10,16,22,25,28]
+private noncomputable def box589 : List (Fin 30) := [3,8,10,16,21,24,25]
+private noncomputable def box590 : List (Fin 30) := [1,7,10,17,23,25,27]
+private noncomputable def box591 : List (Fin 30) := [1,7,10,15,21,25,28]
+private noncomputable def leaf89 : SignCertificate.Tree 30 := .leaf [(210,box581),(90,box580),(120,box16),(90,box519),(60,box582),(60,box583),(30,box584),(30,box585),(30,box586),(30,box587),(30,box588),(30,box589),(30,box590),(30,box591),(30,box552)] [] 210
+private theorem checked89 : leaf89.checkCount tally 6 475020 mask85 pos85 neg88 := by decide +kernel
+private theorem ok89 : SignCertificate.Excludes 29 6 pos85 neg88 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf89 thresholdOK eq85 checked89
+private noncomputable def box592 : List (Fin 30) := [3,5,8,11,16,21,27]
+private noncomputable def pos90 := box592 :: pos88
+private noncomputable def neg90 := box592 :: neg87
+private noncomputable def mask90 := fullMask 1 box592 ||| mask88
+private theorem eq90 : fullUnion 1 pos90 = mask90 := congrArg (fun a => fullMask 1 box592 ||| a) eq88
+private noncomputable def box593 : List (Fin 30) := [2,6,9,13,22,25,28]
+private noncomputable def box594 : List (Fin 30) := [1,7,10,17,19,25,28]
+private noncomputable def box595 : List (Fin 30) := [2,4,10,15,19,25,29]
+private noncomputable def box596 : List (Fin 30) := [1,7,9,15,21,24,29]
+private noncomputable def box597 : List (Fin 30) := [1,7,10,15,20,24,29]
+private noncomputable def box598 : List (Fin 30) := [1,4,10,19,22,24,29]
+private noncomputable def box599 : List (Fin 30) := [1,7,12,15,19,24,28]
+private noncomputable def box600 : List (Fin 30) := [2,6,10,14,19,24,28]
+private noncomputable def box601 : List (Fin 30) := [2,7,10,14,18,24,28]
+private noncomputable def box602 : List (Fin 30) := [2,7,9,13,19,24,29]
+private noncomputable def box603 : List (Fin 30) := [2,9,12,17,19,23,25]
+private noncomputable def box604 : List (Fin 30) := [4,7,11,15,18,23,25]
+private noncomputable def box605 : List (Fin 30) := [4,7,12,14,18,23,25]
+private noncomputable def box606 : List (Fin 30) := [2,9,13,15,19,24,25]
+private noncomputable def box607 : List (Fin 30) := [2,7,9,15,18,25,28]
+private noncomputable def box608 : List (Fin 30) := [2,7,9,12,19,25,29]
+private noncomputable def leaf91 : SignCertificate.Tree 30 := .leaf [(30,box593),(300,box519),(870,box592),(690,box580),(30,box594),(300,box595),(180,box596),(150,box597),(150,box598),(30,box599),(90,box600),(120,box601),(30,box602),(90,box603),(150,box16),(30,box604),(180,box605),(90,box606),(60,box607),(30,box608)] [] 840
+private theorem checked91 : leaf91.checkCount tally 6 475020 mask88 pos88 neg90 := by decide +kernel
+private theorem ok91 : SignCertificate.Excludes 29 6 pos88 neg90 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf91 thresholdOK eq88 checked91
+private noncomputable def box609 : List (Fin 30) := [1,3,7,13,20,24,28]
+private noncomputable def pos92 := box609 :: pos90
+private noncomputable def neg92 := box609 :: neg87
+private noncomputable def mask92 := fullMask 1 box609 ||| mask90
+private theorem eq92 : fullUnion 1 pos92 = mask92 := congrArg (fun a => fullMask 1 box609 ||| a) eq90
+private noncomputable def box610 : List (Fin 30) := [2,7,10,13,18,23,29]
+private noncomputable def box611 : List (Fin 30) := [4,8,10,12,16,21,29]
+private noncomputable def box612 : List (Fin 30) := [4,5,10,12,17,25,29]
+private noncomputable def box613 : List (Fin 30) := [2,4,10,17,23,25,27]
+private noncomputable def box614 : List (Fin 30) := [2,6,12,16,21,23,26]
+private noncomputable def box615 : List (Fin 30) := [2,10,12,16,17,23,26]
+private noncomputable def box616 : List (Fin 30) := [5,6,11,14,17,22,27]
+private noncomputable def box617 : List (Fin 30) := [6,8,10,15,17,20,26]
+private noncomputable def box618 : List (Fin 30) := [5,8,11,15,17,21,25]
+private noncomputable def box619 : List (Fin 30) := [4,8,10,15,19,22,25]
+private noncomputable def box620 : List (Fin 30) := [5,6,9,16,18,22,27]
+private noncomputable def box621 : List (Fin 30) := [2,6,9,16,19,22,29]
+private noncomputable def box622 : List (Fin 30) := [2,6,9,14,19,23,29]
+private noncomputable def box623 : List (Fin 30) := [2,8,11,16,19,23,26]
+private noncomputable def box624 : List (Fin 30) := [4,6,11,15,17,24,26]
+private noncomputable def box625 : List (Fin 30) := [3,6,10,16,18,23,27]
+private noncomputable def box626 : List (Fin 30) := [5,6,10,15,17,25,26]
+private noncomputable def leaf93 : SignCertificate.Tree 30 := .leaf [(1140,box17),(1230,box16),(2370,box519),(4500,box609),(120,box610),(570,box611),(90,box612),(1230,box613),(570,box334),(300,box614),(150,box615),(120,box616),(270,box617),(1890,box618),(660,box619),(660,box620),(330,box621),(1260,box622),(1230,box623),(150,box624),(240,box625),(720,box626)] [] 4620
+private theorem checked93 : leaf93.checkCount tally 6 475020 mask90 pos90 neg92 := by decide +kernel
+private theorem ok93 : SignCertificate.Excludes 29 6 pos90 neg92 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf93 thresholdOK eq90 checked93
+private noncomputable def box627 : List (Fin 30) := [1,2,7,19,21,24,27]
+private noncomputable def pos94 := box627 :: pos92
+private noncomputable def neg94 := box627 :: neg87
+private noncomputable def mask94 := fullMask 1 box627 ||| mask92
+private theorem eq94 : fullUnion 1 pos94 = mask94 := congrArg (fun a => fullMask 1 box627 ||| a) eq92
+private noncomputable def box628 : List (Fin 30) := [3,8,11,15,18,21,26]
+private noncomputable def box629 : List (Fin 30) := [3,6,9,13,16,25,29]
+private noncomputable def box630 : List (Fin 30) := [3,8,10,13,15,23,29]
+private noncomputable def box631 : List (Fin 30) := [5,9,10,15,19,20,25]
+private noncomputable def box632 : List (Fin 30) := [4,8,10,15,18,22,25]
+private noncomputable def box633 : List (Fin 30) := [3,5,11,15,17,23,28]
+private noncomputable def box634 : List (Fin 30) := [4,9,11,14,17,22,25]
+private noncomputable def box635 : List (Fin 30) := [5,9,12,15,17,22,23]
+private noncomputable def box636 : List (Fin 30) := [6,8,11,14,17,20,25]
+private noncomputable def box637 : List (Fin 30) := [5,6,10,13,17,20,29]
+private noncomputable def box638 : List (Fin 30) := [3,6,10,12,18,23,29]
+private noncomputable def box639 : List (Fin 30) := [4,9,12,14,16,22,25]
+private noncomputable def box640 : List (Fin 30) := [4,9,10,13,17,23,26]
+private noncomputable def box641 : List (Fin 30) := [5,8,10,16,17,20,26]
+private noncomputable def box642 : List (Fin 30) := [5,8,12,14,16,20,26]
+private noncomputable def leaf95 : SignCertificate.Tree 30 := .leaf [(30,box628),(840,box627),(360,box629),(510,box16),(300,box17),(30,box580),(270,box630),(30,box631),(150,box632),(30,box633),(30,box634),(270,box635),(240,box636),(60,box637),(150,box638),(30,box639),(120,box640),(60,box641),(90,box642)] [] 840
+private theorem checked95 : leaf95.checkCount tally 6 475020 mask92 pos92 neg94 := by decide +kernel
+private theorem ok95 : SignCertificate.Excludes 29 6 pos92 neg94 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf95 thresholdOK eq92 checked95
+private noncomputable def box643 : List (Fin 30) := [2,4,6,11,15,26,28]
+private noncomputable def pos96 := box643 :: pos94
+private noncomputable def neg96 := box643 :: neg87
+private noncomputable def mask96 := fullMask 1 box643 ||| mask94
+private theorem eq96 : fullUnion 1 pos96 = mask96 := congrArg (fun a => fullMask 1 box643 ||| a) eq94
+private noncomputable def box644 : List (Fin 30) := [3,9,12,15,19,20,25]
+private noncomputable def box645 : List (Fin 30) := [3,8,12,17,19,20,25]
+private noncomputable def box646 : List (Fin 30) := [3,8,10,14,18,23,26]
+private noncomputable def box647 : List (Fin 30) := [3,6,10,14,18,24,27]
+private noncomputable def box648 : List (Fin 30) := [5,8,10,13,17,24,25]
+private noncomputable def box649 : List (Fin 30) := [5,8,10,16,18,20,25]
+private noncomputable def box650 : List (Fin 30) := [5,7,10,15,17,23,25]
+private noncomputable def box651 : List (Fin 30) := [3,8,12,14,20,23,24]
+private noncomputable def box652 : List (Fin 30) := [3,5,13,17,20,23,25]
+private noncomputable def box653 : List (Fin 30) := [3,5,9,16,20,24,27]
+private noncomputable def box654 : List (Fin 30) := [5,7,10,16,19,22,24]
+private noncomputable def box655 : List (Fin 30) := [3,7,10,17,21,22,25]
+private noncomputable def box656 : List (Fin 30) := [1,6,10,15,20,23,29]
+private noncomputable def box657 : List (Fin 30) := [1,8,15,17,20,23,25]
+private noncomputable def box658 : List (Fin 30) := [1,8,13,18,21,23,25]
+private noncomputable def box659 : List (Fin 30) := [3,7,8,13,17,24,29]
+private noncomputable def box660 : List (Fin 30) := [1,7,10,14,19,24,29]
+private noncomputable def leaf97 : SignCertificate.Tree 30 := .leaf [(6300,box643),(450,box644),(480,box645),(2550,box17),(210,box646),(240,box647),(4080,box519),(600,box648),(120,box649),(90,box650),(810,box651),(180,box652),(1770,box653),(990,box654),(1230,box655),(1860,box656),(630,box657),(2520,box658),(930,box659),(960,box660)] [] 6300
+private theorem checked97 : leaf97.checkCount tally 6 475020 mask94 pos94 neg96 := by decide +kernel
+private theorem ok97 : SignCertificate.Excludes 29 6 pos94 neg96 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf97 thresholdOK eq94 checked97
+private noncomputable def box661 : List (Fin 30) := [2,4,9,11,17,22,29]
+private noncomputable def pos98 := box661 :: pos96
+private noncomputable def neg98 := box661 :: neg87
+private noncomputable def mask98 := fullMask 1 box661 ||| mask96
+private theorem eq98 : fullUnion 1 pos98 = mask98 := congrArg (fun a => fullMask 1 box661 ||| a) eq96
+private noncomputable def box662 : List (Fin 30) := [1,5,13,16,20,25,27]
+private noncomputable def box663 : List (Fin 30) := [1,7,9,17,19,25,28]
+private noncomputable def box664 : List (Fin 30) := [3,8,11,15,18,22,25]
+private noncomputable def box665 : List (Fin 30) := [4,6,10,14,20,24,25]
+private noncomputable def box666 : List (Fin 30) := [5,8,10,14,16,23,25]
+private noncomputable def box667 : List (Fin 30) := [6,8,10,13,16,24,25]
+private noncomputable def box668 : List (Fin 30) := [3,7,10,14,18,24,26]
+private noncomputable def box669 : List (Fin 30) := [2,6,10,15,22,24,26]
+private noncomputable def box670 : List (Fin 30) := [1,7,10,22,23,24,26]
+private noncomputable def box671 : List (Fin 30) := [3,7,10,15,20,23,25]
+private noncomputable def box672 : List (Fin 30) := [1,7,10,15,20,24,28]
+private noncomputable def box673 : List (Fin 30) := [3,7,8,14,21,24,27]
+private noncomputable def box674 : List (Fin 30) := [5,6,8,12,22,24,27]
+private noncomputable def box675 : List (Fin 30) := [1,6,8,14,24,25,29]
+private noncomputable def box676 : List (Fin 30) := [3,6,10,14,18,23,27]
+private noncomputable def box677 : List (Fin 30) := [3,6,8,14,18,25,28]
+private noncomputable def box678 : List (Fin 30) := [3,6,13,15,18,23,25]
+private noncomputable def box679 : List (Fin 30) := [1,7,12,15,19,24,27]
+private noncomputable def box680 : List (Fin 30) := [1,7,13,15,20,25,26]
+private noncomputable def leaf99 : SignCertificate.Tree 30 := .leaf [(480,box662),(240,box663),(8880,box17),(2670,box580),(240,box664),(11310,box661),(240,box665),(1170,box666),(870,box667),(1950,box668),(240,box669),(360,box670),(360,box671),(1470,box672),(2730,box673),(1020,box674),(240,box675),(4890,box676),(960,box677),(420,box678),(2430,box679),(6330,box680)] [] 11550
+private theorem checked99 : leaf99.checkCount tally 6 475020 mask96 pos96 neg98 := by decide +kernel
+private theorem ok99 : SignCertificate.Excludes 29 6 pos96 neg98 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf99 thresholdOK eq96 checked99
+private noncomputable def box681 : List (Fin 30) := [1,3,9,13,23,25,29]
+private noncomputable def pos100 := box681 :: pos98
+private noncomputable def neg100 := box681 :: neg87
+private noncomputable def mask100 := fullMask 1 box681 ||| mask98
+private theorem eq100 : fullUnion 1 pos100 = mask100 := congrArg (fun a => fullMask 1 box681 ||| a) eq98
+private noncomputable def box682 : List (Fin 30) := [3,7,11,15,18,20,26]
+private noncomputable def box683 : List (Fin 30) := [2,7,11,15,18,21,27]
+private noncomputable def box684 : List (Fin 30) := [4,7,10,14,20,22,24]
+private noncomputable def box685 : List (Fin 30) := [5,7,10,14,18,22,24]
+private noncomputable def box686 : List (Fin 30) := [4,6,8,15,17,24,27]
+private noncomputable def box687 : List (Fin 30) := [1,7,10,17,22,24,26]
+private noncomputable def box688 : List (Fin 30) := [2,6,11,15,17,24,27]
+private noncomputable def box689 : List (Fin 30) := [2,6,11,17,19,22,26]
+private noncomputable def box690 : List (Fin 30) := [2,7,10,14,20,22,27]
+private noncomputable def box691 : List (Fin 30) := [2,8,10,15,20,22,26]
+private noncomputable def box692 : List (Fin 30) := [6,8,10,14,18,20,24]
+private noncomputable def box693 : List (Fin 30) := [5,8,11,13,18,20,24]
+private noncomputable def box694 : List (Fin 30) := [4,6,8,12,17,23,29]
+private noncomputable def box695 : List (Fin 30) := [2,7,10,16,18,22,27]
+private noncomputable def box696 : List (Fin 30) := [4,7,12,13,17,20,26]
+private noncomputable def box697 : List (Fin 30) := [5,8,10,12,16,22,26]
+private noncomputable def box698 : List (Fin 30) := [1,8,12,16,19,22,26]
+private noncomputable def box699 : List (Fin 30) := [4,7,11,15,17,20,25]
+private noncomputable def box700 : List (Fin 30) := [4,7,8,12,17,22,29]
+private noncomputable def box701 : List (Fin 30) := [4,6,10,15,18,21,26]
+private noncomputable def box702 : List (Fin 30) := [2,8,11,14,20,21,26]
+private noncomputable def box703 : List (Fin 30) := [4,6,9,15,17,24,26]
+private noncomputable def box704 : List (Fin 30) := [4,8,9,15,17,21,26]
+private noncomputable def leaf101 : SignCertificate.Tree 30 := .leaf [(210,box16),(750,box681),(90,box682),(60,box683),(30,box684),(630,box17),(120,box685),(270,box686),(30,box687),(120,box688),(120,box689),(240,box690),(30,box178),(60,box691),(150,box692),(60,box693),(60,box694),(120,box695),(30,box696),(30,box697),(60,box698),(90,box699),(30,box700),(30,box701),(90,box702),(60,box703),(30,box704)] [] 840
+private theorem checked101 : leaf101.checkCount tally 6 475020 mask98 pos98 neg100 := by decide +kernel
+private theorem ok101 : SignCertificate.Excludes 29 6 pos98 neg100 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf101 thresholdOK eq98 checked101
+private noncomputable def box705 : List (Fin 30) := [1,9,10,14,17,22,28]
+private noncomputable def box706 : List (Fin 30) := [1,8,14,15,19,21,24]
+private noncomputable def box707 : List (Fin 30) := [3,6,7,16,18,22,28]
+private noncomputable def box708 : List (Fin 30) := [3,5,7,14,20,23,28]
+private noncomputable def box709 : List (Fin 30) := [3,4,7,15,20,25,28]
+private noncomputable def box710 : List (Fin 30) := [2,3,12,15,21,24,27]
+private noncomputable def box711 : List (Fin 30) := [2,5,12,14,16,24,27]
+private noncomputable def box712 : List (Fin 30) := [2,5,12,16,18,23,25]
+private noncomputable def box713 : List (Fin 30) := [2,6,8,11,20,24,29]
+private noncomputable def box714 : List (Fin 30) := [4,6,8,11,16,23,29]
+private noncomputable def box715 : List (Fin 30) := [1,7,10,13,19,23,28]
+private noncomputable def box716 : List (Fin 30) := [1,7,8,13,21,24,29]
+private noncomputable def box717 : List (Fin 30) := [4,5,9,14,18,21,27]
+private noncomputable def box718 : List (Fin 30) := [4,5,9,16,18,21,26]
+private noncomputable def box719 : List (Fin 30) := [1,7,10,16,22,24,25]
+private noncomputable def box720 : List (Fin 30) := [3,8,9,11,17,25,27]
+private noncomputable def box721 : List (Fin 30) := [3,5,10,15,20,22,25]
+private noncomputable def leaf102 : SignCertificate.Tree 30 := .leaf [(4680,box705),(2130,box706),(1080,box707),(2760,box708),(330,box709),(7380,box580),(4080,box710),(2850,box711),(6600,box712),(3990,box713),(1920,box714),(8460,box715),(2430,box716),(5130,box717),(2250,box718),(8640,box16),(2250,box17),(1320,box719),(6210,box720),(3810,box721)] [] 18270
+private theorem checked102 : leaf102.checkCount tally 6 475020 mask100 pos100 neg87 := by decide +kernel
+private theorem ok102 : SignCertificate.Excludes 29 6 pos100 neg87 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf102 thresholdOK eq100 checked102
+private theorem ok100 : SignCertificate.Excludes 29 6 pos98 neg87 := SignCertificate.splitExcludes box681 (by decide) ok102 ok101
+private theorem ok98 : SignCertificate.Excludes 29 6 pos96 neg87 := SignCertificate.splitExcludes box661 (by decide) ok100 ok99
+private theorem ok96 : SignCertificate.Excludes 29 6 pos94 neg87 := SignCertificate.splitExcludes box643 (by decide) ok98 ok97
+private theorem ok94 : SignCertificate.Excludes 29 6 pos92 neg87 := SignCertificate.splitExcludes box627 (by decide) ok96 ok95
+private theorem ok92 : SignCertificate.Excludes 29 6 pos90 neg87 := SignCertificate.splitExcludes box609 (by decide) ok94 ok93
+private theorem ok90 : SignCertificate.Excludes 29 6 pos88 neg87 := SignCertificate.splitExcludes box592 (by decide) ok92 ok91
+private theorem ok88 : SignCertificate.Excludes 29 6 pos85 neg87 := SignCertificate.splitExcludes box581 (by decide) ok90 ok89
+private noncomputable def box722 : List (Fin 30) := [5,6,8,10,14,16,26]
+private noncomputable def pos103 := box722 :: pos87
+private noncomputable def neg103 := box722 :: neg76
+private noncomputable def mask103 := fullMask 1 box722 ||| mask87
+private theorem eq103 : fullUnion 1 pos103 = mask103 := congrArg (fun a => fullMask 1 box722 ||| a) eq87
+private noncomputable def box723 : List (Fin 30) := [2,4,9,19,21,24,28]
+private noncomputable def box724 : List (Fin 30) := [2,4,10,16,20,23,29]
+private noncomputable def box725 : List (Fin 30) := [1,3,13,19,22,24,29]
+private noncomputable def box726 : List (Fin 30) := [1,3,12,17,22,25,29]
+private noncomputable def box727 : List (Fin 30) := [2,7,13,18,20,23,25]
+private noncomputable def box728 : List (Fin 30) := [1,4,11,18,21,25,28]
+private noncomputable def box729 : List (Fin 30) := [1,7,11,20,21,23,27]
+private noncomputable def box730 : List (Fin 30) := [3,4,9,18,23,24,27]
+private noncomputable def box731 : List (Fin 30) := [3,4,11,18,21,23,27]
+private noncomputable def box732 : List (Fin 30) := [4,7,11,15,17,23,25]
+private noncomputable def box733 : List (Fin 30) := [2,4,13,19,21,23,27]
+private noncomputable def box734 : List (Fin 30) := [2,7,11,13,19,23,28]
+private noncomputable def box735 : List (Fin 30) := [2,3,12,17,20,24,29]
+private noncomputable def box736 : List (Fin 30) := [2,3,11,17,21,24,29]
+private noncomputable def leaf104 : SignCertificate.Tree 30 := .leaf [(300,box16),(840,box519),(1620,box722),(420,box723),(90,box724),(660,box725),(390,box726),(540,box727),(360,box728),(330,box17),(60,box729),(60,box730),(30,box731),(180,box732),(30,box733),(60,box734),(90,box735),(240,box736)] [] 1470
+private theorem checked104 : leaf104.checkCount tally 6 475020 mask87 pos87 neg103 := by decide +kernel
+private theorem ok104 : SignCertificate.Excludes 29 6 pos87 neg103 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf104 thresholdOK eq87 checked104
+private noncomputable def box737 : List (Fin 30) := [1,6,8,13,17,21,29]
+private noncomputable def pos105 := box737 :: pos103
+private noncomputable def neg105 := box737 :: neg76
+private noncomputable def mask105 := fullMask 1 box737 ||| mask103
+private theorem eq105 : fullUnion 1 pos105 = mask105 := congrArg (fun a => fullMask 1 box737 ||| a) eq103
+private noncomputable def box738 : List (Fin 30) := [2,4,11,16,19,24,28]
+private noncomputable def box739 : List (Fin 30) := [4,7,10,15,18,23,25]
+private noncomputable def box740 : List (Fin 30) := [2,9,10,18,20,22,26]
+private noncomputable def box741 : List (Fin 30) := [3,7,11,16,18,24,25]
+private noncomputable def box742 : List (Fin 30) := [3,7,10,12,21,23,27]
+private noncomputable def box743 : List (Fin 30) := [3,5,10,12,20,24,28]
+private noncomputable def box744 : List (Fin 30) := [3,5,11,14,19,23,27]
+private noncomputable def box745 : List (Fin 30) := [3,6,9,15,19,23,27]
+private noncomputable def box746 : List (Fin 30) := [2,6,10,16,20,23,27]
+private noncomputable def box747 : List (Fin 30) := [3,7,10,14,20,23,26]
+private noncomputable def box748 : List (Fin 30) := [2,5,9,16,22,25,27]
+private noncomputable def box749 : List (Fin 30) := [3,4,10,16,20,25,27]
+private noncomputable def box750 : List (Fin 30) := [2,4,9,18,23,25,27]
+private noncomputable def box751 : List (Fin 30) := [2,5,9,15,20,24,28]
+private noncomputable def box752 : List (Fin 30) := [3,5,10,15,22,24,26]
+private noncomputable def box753 : List (Fin 30) := [2,7,11,15,20,24,26]
+private noncomputable def box754 : List (Fin 30) := [2,9,11,15,20,24,25]
+private noncomputable def box755 : List (Fin 30) := [2,7,12,16,19,23,26]
+private noncomputable def leaf106 : SignCertificate.Tree 30 := .leaf [(2310,box737),(120,box738),(840,box519),(690,box17),(780,box16),(660,box739),(60,box740),(360,box741),(180,box742),(150,box743),(360,box744),(30,box745),(30,box746),(330,box747),(120,box748),(480,box749),(270,box750),(570,box751),(420,box752),(270,box753),(420,box754),(450,box755)] [] 2310
+private theorem checked106 : leaf106.checkCount tally 6 475020 mask103 pos103 neg105 := by decide +kernel
+private theorem ok106 : SignCertificate.Excludes 29 6 pos103 neg105 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf106 thresholdOK eq103 checked106
+private noncomputable def box756 : List (Fin 30) := [6,8,9,13,15,19,21]
+private noncomputable def pos107 := box756 :: pos105
+private noncomputable def neg107 := box756 :: neg76
+private noncomputable def mask107 := fullMask 1 box756 ||| mask105
+private theorem eq107 : fullUnion 1 pos107 = mask107 := congrArg (fun a => fullMask 1 box756 ||| a) eq105
+private noncomputable def box757 : List (Fin 30) := [1,4,7,20,22,26,29]
+private noncomputable def box758 : List (Fin 30) := [1,3,10,16,24,25,29]
+private noncomputable def box759 : List (Fin 30) := [3,7,11,12,20,22,27]
+private noncomputable def box760 : List (Fin 30) := [2,7,11,14,18,23,27]
+private noncomputable def box761 : List (Fin 30) := [2,4,7,17,23,24,29]
+private noncomputable def box762 : List (Fin 30) := [1,5,10,17,23,25,27]
+private noncomputable def box763 : List (Fin 30) := [3,5,10,14,20,23,27]
+private noncomputable def box764 : List (Fin 30) := [2,7,12,17,18,22,26]
+private noncomputable def box765 : List (Fin 30) := [2,3,12,17,22,25,27]
+private noncomputable def box766 : List (Fin 30) := [2,5,12,17,20,24,26]
+private noncomputable def leaf108 : SignCertificate.Tree 30 := .leaf [(210,box756),(30,box757),(120,box16),(90,box17),(120,box758),(30,box759),(60,box760),(60,box761),(60,box762),(30,box763),(30,box764),(30,box765),(30,box766)] [] 210
+private theorem checked108 : leaf108.checkCount tally 6 475020 mask105 pos105 neg107 := by decide +kernel
+private theorem ok108 : SignCertificate.Excludes 29 6 pos105 neg107 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf108 thresholdOK eq105 checked108
+private noncomputable def box767 : List (Fin 30) := [1,3,11,15,22,25,27]
+private noncomputable def pos109 := box767 :: pos107
+private noncomputable def neg109 := box767 :: neg76
+private noncomputable def mask109 := fullMask 1 box767 ||| mask107
+private theorem eq109 : fullUnion 1 pos109 = mask109 := congrArg (fun a => fullMask 1 box767 ||| a) eq107
+private noncomputable def box768 : List (Fin 30) := [2,5,9,15,20,23,28]
+private noncomputable def box769 : List (Fin 30) := [1,5,9,16,19,25,29]
+private noncomputable def box770 : List (Fin 30) := [1,5,10,15,23,25,27]
+private noncomputable def box771 : List (Fin 30) := [4,7,8,13,20,24,26]
+private noncomputable def box772 : List (Fin 30) := [3,7,9,11,17,24,28]
+private noncomputable def box773 : List (Fin 30) := [2,7,10,16,20,22,26]
+private noncomputable def box774 : List (Fin 30) := [2,8,10,16,18,23,26]
+private noncomputable def box775 : List (Fin 30) := [2,6,10,13,20,24,27]
+private noncomputable def box776 : List (Fin 30) := [2,6,10,15,20,22,27]
+private noncomputable def box777 : List (Fin 30) := [2,6,9,14,17,23,29]
+private noncomputable def box778 : List (Fin 30) := [4,6,10,13,17,24,26]
+private noncomputable def box779 : List (Fin 30) := [4,7,10,14,18,20,26]
+private noncomputable def box780 : List (Fin 30) := [4,7,10,15,17,22,25]
+private noncomputable def box781 : List (Fin 30) := [2,7,11,13,18,23,27]
+private noncomputable def box782 : List (Fin 30) := [5,8,10,13,17,20,26]
+private noncomputable def box783 : List (Fin 30) := [4,8,11,13,18,22,24]
+private noncomputable def box784 : List (Fin 30) := [4,6,8,13,18,24,27]
+private noncomputable def box785 : List (Fin 30) := [3,8,10,13,20,23,25]
+private noncomputable def box786 : List (Fin 30) := [3,8,9,14,20,24,25]
+private noncomputable def box787 : List (Fin 30) := [2,7,8,11,20,25,29]
+private noncomputable def box788 : List (Fin 30) := [3,7,8,10,20,24,29]
+private noncomputable def box789 : List (Fin 30) := [3,7,10,15,19,22,25]
+private noncomputable def box790 : List (Fin 30) := [1,7,9,13,21,24,29]
+private noncomputable def box791 : List (Fin 30) := [2,7,9,12,17,24,29]
+private noncomputable def leaf110 : SignCertificate.Tree 30 := .leaf [(60,box768),(240,box769),(60,box770),(3660,box771),(240,box519),(1770,box16),(15630,box17),(180,box772),(750,box773),(3540,box774),(60,box775),(30,box776),(12480,box767),(10200,box777),(2850,box129),(930,box778),(5340,box779),(390,box780),(1200,box781),(1650,box782),(1980,box783),(3570,box784),(2580,box785),(90,box786),(30,box787),(540,box788),(1770,box789),(2010,box790),(1770,box791)] [] 17640
+private theorem checked110 : leaf110.checkCount tally 6 475020 mask107 pos107 neg109 := by decide +kernel
+private theorem ok110 : SignCertificate.Excludes 29 6 pos107 neg109 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf110 thresholdOK eq107 checked110
+private noncomputable def box792 : List (Fin 30) := [1,7,9,19,21,24,25]
+private noncomputable def box793 : List (Fin 30) := [1,7,9,16,17,24,28]
+private noncomputable def box794 : List (Fin 30) := [1,7,9,15,18,26,27]
+private noncomputable def box795 : List (Fin 30) := [1,7,9,14,18,22,29]
+private noncomputable def box796 : List (Fin 30) := [1,6,11,13,16,24,29]
+private noncomputable def box797 : List (Fin 30) := [2,4,5,12,22,27,29]
+private noncomputable def box798 : List (Fin 30) := [2,3,5,18,22,25,29]
+private noncomputable def box799 : List (Fin 30) := [0,6,13,18,22,24,27]
+private noncomputable def box800 : List (Fin 30) := [0,6,14,19,22,23,27]
+private noncomputable def box801 : List (Fin 30) := [4,8,12,14,17,18,23]
+private noncomputable def box802 : List (Fin 30) := [4,5,10,15,16,23,25]
+private noncomputable def box803 : List (Fin 30) := [3,5,8,10,14,26,29]
+private noncomputable def box804 : List (Fin 30) := [1,3,11,20,21,23,28]
+private noncomputable def box805 : List (Fin 30) := [3,7,8,11,20,23,26]
+private noncomputable def box806 : List (Fin 30) := [2,5,8,17,20,22,27]
+private noncomputable def box807 : List (Fin 30) := [2,8,12,15,17,19,25]
+private noncomputable def leaf111 : SignCertificate.Tree 30 := .leaf [(4470,box792),(1650,box793),(4830,box794),(6540,box795),(3720,box796),(9030,box797),(360,box798),(4890,box799),(2640,box800),(6390,box801),(7590,box802),(7440,box803),(5880,box804),(13410,box805),(3030,box806),(14670,box807),(4080,box16),(15480,box17)] [] 27090
+private theorem checked111 : leaf111.checkCount tally 6 475020 mask109 pos109 neg76 := by decide +kernel
+private theorem ok111 : SignCertificate.Excludes 29 6 pos109 neg76 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf111 thresholdOK eq109 checked111
+private theorem ok109 : SignCertificate.Excludes 29 6 pos107 neg76 := SignCertificate.splitExcludes box767 (by decide) ok111 ok110
+private theorem ok107 : SignCertificate.Excludes 29 6 pos105 neg76 := SignCertificate.splitExcludes box756 (by decide) ok109 ok108
+private theorem ok105 : SignCertificate.Excludes 29 6 pos103 neg76 := SignCertificate.splitExcludes box737 (by decide) ok107 ok106
+private theorem ok103 : SignCertificate.Excludes 29 6 pos87 neg76 := SignCertificate.splitExcludes box722 (by decide) ok105 ok104
+private theorem ok87 : SignCertificate.Excludes 29 6 pos85 neg76 := SignCertificate.splitExcludes box580 (by decide) ok103 ok88
+private theorem ok85 : SignCertificate.Excludes 29 6 pos83 neg76 := SignCertificate.splitExcludes box568 (by decide) ok87 ok86
+private theorem ok83 : SignCertificate.Excludes 29 6 pos81 neg76 := SignCertificate.splitExcludes box561 (by decide) ok85 ok84
+private theorem ok81 : SignCertificate.Excludes 29 6 pos79 neg76 := SignCertificate.splitExcludes box543 (by decide) ok83 ok82
+private theorem ok79 : SignCertificate.Excludes 29 6 pos77 neg76 := SignCertificate.splitExcludes box533 (by decide) ok81 ok80
+private theorem ok77 : SignCertificate.Excludes 29 6 pos74 neg76 := SignCertificate.splitExcludes box520 (by decide) ok79 ok78
+private noncomputable def box808 : List (Fin 30) := [1,4,9,12,15,24,27]
+private noncomputable def pos112 := box808 :: pos76
+private noncomputable def neg112 := box808 :: seedNeg
+private noncomputable def mask112 := fullMask 1 box808 ||| mask76
+private theorem eq112 : fullUnion 1 pos112 = mask112 := congrArg (fun a => fullMask 1 box808 ||| a) eq76
+private noncomputable def box809 : List (Fin 30) := [3,7,11,17,20,23,25]
+private noncomputable def box810 : List (Fin 30) := [2,6,8,13,22,25,29]
+private noncomputable def box811 : List (Fin 30) := [3,7,8,15,19,22,29]
+private noncomputable def box812 : List (Fin 30) := [2,8,10,17,21,24,26]
+private noncomputable def box813 : List (Fin 30) := [3,10,11,14,19,22,26]
+private noncomputable def box814 : List (Fin 30) := [2,5,8,18,22,23,29]
+private noncomputable def box815 : List (Fin 30) := [2,6,10,15,18,23,29]
+private noncomputable def box816 : List (Fin 30) := [2,7,10,14,20,23,28]
+private noncomputable def box817 : List (Fin 30) := [3,6,10,17,21,23,26]
+private noncomputable def box818 : List (Fin 30) := [3,7,13,16,18,22,26]
+private noncomputable def box819 : List (Fin 30) := [5,8,10,14,18,21,26]
+private noncomputable def box820 : List (Fin 30) := [7,8,10,14,18,22,25]
+private noncomputable def box821 : List (Fin 30) := [2,8,16,18,20,22,25]
+private noncomputable def box822 : List (Fin 30) := [3,8,12,14,20,22,26]
+private noncomputable def leaf113 : SignCertificate.Tree 30 := .leaf [(420,box16),(1290,box808),(360,box809),(870,box17),(30,box810),(180,box811),(60,box812),(270,box813),(270,box814),(120,box815),(210,box816),(90,box817),(60,box818),(60,box819),(240,box820),(120,box821),(90,box822)] [(240,box519)] 1050
+private theorem checked113 : leaf113.checkCount tally 6 475020 mask76 pos76 neg112 := by decide +kernel
+private theorem ok113 : SignCertificate.Excludes 29 6 pos76 neg112 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf113 thresholdOK eq76 checked113
+private noncomputable def box823 : List (Fin 30) := [1,6,8,10,15,21,29]
+private noncomputable def pos114 := box823 :: pos112
+private noncomputable def neg114 := box823 :: seedNeg
+private noncomputable def mask114 := fullMask 1 box823 ||| mask112
+private theorem eq114 : fullUnion 1 pos114 = mask114 := congrArg (fun a => fullMask 1 box823 ||| a) eq112
+private noncomputable def box824 : List (Fin 30) := [3,5,9,16,22,24,27]
+private noncomputable def box825 : List (Fin 30) := [3,9,12,17,18,22,25]
+private noncomputable def box826 : List (Fin 30) := [3,9,12,15,19,22,25]
+private noncomputable def box827 : List (Fin 30) := [3,6,13,17,20,23,25]
+private noncomputable def box828 : List (Fin 30) := [2,5,12,17,20,24,27]
+private noncomputable def box829 : List (Fin 30) := [2,9,12,18,20,23,25]
+private noncomputable def box830 : List (Fin 30) := [2,7,11,17,20,22,27]
+private noncomputable def box831 : List (Fin 30) := [3,7,12,13,19,23,27]
+private noncomputable def box832 : List (Fin 30) := [4,7,12,14,19,23,25]
+private noncomputable def box833 : List (Fin 30) := [2,7,13,16,19,24,26]
+private noncomputable def box834 : List (Fin 30) := [2,7,9,17,20,25,27]
+private noncomputable def box835 : List (Fin 30) := [3,9,11,13,19,24,26]
+private noncomputable def box836 : List (Fin 30) := [3,9,13,16,19,23,24]
+private noncomputable def box837 : List (Fin 30) := [2,7,12,17,20,23,26]
+private noncomputable def box838 : List (Fin 30) := [3,7,11,16,21,23,25]
+private noncomputable def leaf115 : SignCertificate.Tree 30 := .leaf [(300,box16),(120,box824),(420,box823),(60,box825),(30,box826),(30,box827),(180,box828),(60,box829),(120,box17),(30,box830),(30,box831),(120,box832),(30,box833),(60,box834),(30,box835),(60,box836),(60,box837),(60,box838)] [] 420
+private theorem checked115 : leaf115.checkCount tally 6 475020 mask112 pos112 neg114 := by decide +kernel
+private theorem ok115 : SignCertificate.Excludes 29 6 pos112 neg114 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf115 thresholdOK eq112 checked115
+private noncomputable def box839 : List (Fin 30) := [1,4,11,15,17,22,24]
+private noncomputable def pos116 := box839 :: pos114
+private noncomputable def neg116 := box839 :: seedNeg
+private noncomputable def mask116 := fullMask 1 box839 ||| mask114
+private theorem eq116 : fullUnion 1 pos116 = mask116 := congrArg (fun a => fullMask 1 box839 ||| a) eq114
+private noncomputable def box840 : List (Fin 30) := [3,6,10,15,19,23,27]
+private noncomputable def box841 : List (Fin 30) := [2,7,10,14,22,24,27]
+private noncomputable def box842 : List (Fin 30) := [3,6,9,10,22,26,29]
+private noncomputable def box843 : List (Fin 30) := [3,7,9,10,20,27,29]
+private noncomputable def box844 : List (Fin 30) := [2,9,10,13,18,25,28]
+private noncomputable def box845 : List (Fin 30) := [2,6,8,13,20,26,29]
+private noncomputable def box846 : List (Fin 30) := [6,7,10,14,18,20,27]
+private noncomputable def box847 : List (Fin 30) := [2,7,8,13,21,25,29]
+private noncomputable def box848 : List (Fin 30) := [6,8,9,13,19,21,27]
+private noncomputable def box849 : List (Fin 30) := [3,6,9,13,19,23,29]
+private noncomputable def box850 : List (Fin 30) := [3,6,8,14,19,23,29]
+private noncomputable def box851 : List (Fin 30) := [3,8,10,14,20,23,26]
+private noncomputable def box852 : List (Fin 30) := [2,7,9,14,23,26,27]
+private noncomputable def box853 : List (Fin 30) := [2,6,9,17,21,25,27]
+private noncomputable def box854 : List (Fin 30) := [3,6,8,18,20,24,27]
+private noncomputable def box855 : List (Fin 30) := [2,7,9,18,19,26,27]
+private noncomputable def box856 : List (Fin 30) := [7,8,9,14,19,24,25]
+private noncomputable def leaf117 : SignCertificate.Tree 30 := .leaf [(1230,box17),(870,box16),(2910,box839),(60,box840),(210,box841),(120,box842),(990,box843),(60,box844),(300,box845),(60,box846),(450,box847),(360,box848),(120,box849),(60,box850),(600,box851),(120,box852),(60,box853),(150,box854),(90,box855),(180,box856)] [] 2100
+private theorem checked117 : leaf117.checkCount tally 6 475020 mask114 pos114 neg116 := by decide +kernel
+private theorem ok117 : SignCertificate.Excludes 29 6 pos114 neg116 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf117 thresholdOK eq114 checked117
+private noncomputable def box857 : List (Fin 30) := [1,3,9,13,18,21,29]
+private noncomputable def pos118 := box857 :: pos116
+private noncomputable def neg118 := box857 :: seedNeg
+private noncomputable def mask118 := fullMask 1 box857 ||| mask116
+private theorem eq118 : fullUnion 1 pos118 = mask118 := congrArg (fun a => fullMask 1 box857 ||| a) eq116
+private noncomputable def box858 : List (Fin 30) := [4,6,8,16,22,24,26]
+private noncomputable def box859 : List (Fin 30) := [2,7,10,15,20,24,27]
+private noncomputable def box860 : List (Fin 30) := [5,8,11,14,17,22,25]
+private noncomputable def box861 : List (Fin 30) := [4,7,12,16,17,23,25]
+private noncomputable def box862 : List (Fin 30) := [6,7,10,12,19,23,26]
+private noncomputable def box863 : List (Fin 30) := [2,6,8,17,23,25,27]
+private noncomputable def box864 : List (Fin 30) := [4,6,10,14,20,23,26]
+private noncomputable def box865 : List (Fin 30) := [4,6,12,15,17,24,26]
+private noncomputable def box866 : List (Fin 30) := [6,8,11,14,16,23,25]
+private noncomputable def leaf119 : SignCertificate.Tree 30 := .leaf [(210,box857),(90,box16),(120,box17),(30,box858),(150,box859),(90,box860),(30,box861),(30,box862),(60,box863),(30,box864),(30,box865),(30,box866)] [] 210
+private theorem checked119 : leaf119.checkCount tally 6 475020 mask116 pos116 neg118 := by decide +kernel
+private theorem ok119 : SignCertificate.Excludes 29 6 pos116 neg118 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf119 thresholdOK eq116 checked119
+private noncomputable def box867 : List (Fin 30) := [3,6,7,9,15,23,27]
+private noncomputable def pos120 := box867 :: pos118
+private noncomputable def neg120 := box867 :: seedNeg
+private noncomputable def mask120 : Nat := unionDigits% 30 1 1 mask70 [3,7,8,13,15,19,23] [2,7,9,13,15,20,25] [0,9,12,14,18,22,27] [1,4,9,12,15,24,27] [1,6,8,10,15,21,29] [1,4,11,15,17,22,24] [1,3,9,13,18,21,29] [3,6,7,9,15,23,27]
+private theorem cached120 : fullMask 1 box867 ||| mask118 = mask120 := by decide +kernel
+private theorem eq120 : fullUnion 1 pos120 = mask120 := (congrArg (fun a => fullMask 1 box867 ||| a) eq118).trans cached120
+private noncomputable def box868 : List (Fin 30) := [2,9,12,18,20,22,25]
+private noncomputable def box869 : List (Fin 30) := [1,10,14,19,21,24,25]
+private noncomputable def box870 : List (Fin 30) := [1,10,13,17,20,24,26]
+private noncomputable def box871 : List (Fin 30) := [2,8,12,16,21,24,25]
+private noncomputable def box872 : List (Fin 30) := [2,8,10,13,17,24,29]
+private noncomputable def box873 : List (Fin 30) := [4,7,10,15,20,22,25]
+private noncomputable def box874 : List (Fin 30) := [4,8,11,14,19,21,25]
+private noncomputable def box875 : List (Fin 30) := [2,8,11,16,19,24,26]
+private noncomputable def leaf121 : SignCertificate.Tree 30 := .leaf [(210,box17),(150,box16),(210,box867),(60,box868),(30,box869),(30,box870),(60,box871),(60,box872),(30,box873),(30,box874),(30,box875)] [] 210
+private theorem checked121 : leaf121.checkCount tally 6 475020 mask118 pos118 neg120 := by decide +kernel
+private theorem ok121 : SignCertificate.Excludes 29 6 pos118 neg120 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf121 thresholdOK eq118 checked121
+private noncomputable def box876 : List (Fin 30) := [1,2,6,11,20,27,29]
+private noncomputable def pos122 := box876 :: pos120
+private noncomputable def neg122 := box876 :: seedNeg
+private noncomputable def mask122 := fullMask 1 box876 ||| mask120
+private theorem eq122 : fullUnion 1 pos122 = mask122 := congrArg (fun a => fullMask 1 box876 ||| a) eq120
+private noncomputable def box877 : List (Fin 30) := [3,7,9,15,22,23,26]
+private noncomputable def box878 : List (Fin 30) := [3,8,10,15,21,23,25]
+private noncomputable def box879 : List (Fin 30) := [3,8,9,17,19,23,26]
+private noncomputable def box880 : List (Fin 30) := [4,8,13,14,17,21,25]
+private noncomputable def box881 : List (Fin 30) := [4,7,10,17,18,22,25]
+private noncomputable def box882 : List (Fin 30) := [3,8,14,16,18,23,24]
+private noncomputable def box883 : List (Fin 30) := [5,9,10,15,17,21,25]
+private noncomputable def box884 : List (Fin 30) := [5,8,12,14,17,22,24]
+private noncomputable def box885 : List (Fin 30) := [4,9,13,15,17,21,24]
+private noncomputable def box886 : List (Fin 30) := [5,7,10,15,19,23,24]
+private noncomputable def box887 : List (Fin 30) := [3,8,12,15,18,23,25]
+private noncomputable def box888 : List (Fin 30) := [6,8,10,13,17,21,26]
+private noncomputable def box889 : List (Fin 30) := [4,7,10,13,18,23,26]
+private noncomputable def box890 : List (Fin 30) := [7,8,9,14,16,24,26]
+private noncomputable def box891 : List (Fin 30) := [6,7,10,13,17,22,26]
+private noncomputable def box892 : List (Fin 30) := [3,7,13,17,19,23,24]
+private noncomputable def box893 : List (Fin 30) := [4,9,10,14,18,22,25]
+private noncomputable def leaf123 : SignCertificate.Tree 30 := .leaf [(930,box16),(2010,box17),(2940,box876),(480,box877),(780,box878),(180,box879),(330,box880),(150,box881),(330,box882),(660,box883),(210,box884),(480,box885),(60,box886),(480,box887),(30,box888),(510,box889),(600,box890),(210,box891),(690,box892),(540,box893)] [] 2940
+private theorem checked123 : leaf123.checkCount tally 6 475020 mask120 pos120 neg122 := by decide +kernel
+private theorem ok123 : SignCertificate.Excludes 29 6 pos120 neg122 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf123 thresholdOK eq120 checked123
+private noncomputable def box894 : List (Fin 30) := [2,3,7,9,20,24,29]
+private noncomputable def pos124 := box894 :: pos122
+private noncomputable def neg124 := box894 :: seedNeg
+private noncomputable def mask124 := fullMask 1 box894 ||| mask122
+private theorem eq124 : fullUnion 1 pos124 = mask124 := congrArg (fun a => fullMask 1 box894 ||| a) eq122
+private noncomputable def box895 : List (Fin 30) := [5,6,13,15,17,22,25]
+private noncomputable def box896 : List (Fin 30) := [4,8,10,13,17,23,26]
+private noncomputable def box897 : List (Fin 30) := [4,6,12,15,17,22,26]
+private noncomputable def box898 : List (Fin 30) := [4,8,11,14,15,22,27]
+private noncomputable def box899 : List (Fin 30) := [1,8,12,16,21,23,27]
+private noncomputable def box900 : List (Fin 30) := [1,10,12,15,19,25,27]
+private noncomputable def box901 : List (Fin 30) := [6,9,13,14,16,19,25]
+private noncomputable def box902 : List (Fin 30) := [5,10,11,15,17,19,25]
+private noncomputable def box903 : List (Fin 30) := [6,8,10,15,16,22,25]
+private noncomputable def box904 : List (Fin 30) := [1,6,13,18,21,23,27]
+private noncomputable def box905 : List (Fin 30) := [5,8,10,14,17,22,25]
+private noncomputable def leaf125 : SignCertificate.Tree 30 := .leaf [(210,box894),(120,box16),(90,box17),(30,box895),(30,box896),(30,box897),(30,box898),(60,box899),(30,box900),(30,box901),(60,box902),(30,box353),(30,box903),(90,box904),(30,box905)] [] 210
+private theorem checked125 : leaf125.checkCount tally 6 475020 mask122 pos122 neg124 := by decide +kernel
+private theorem ok125 : SignCertificate.Excludes 29 6 pos122 neg124 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf125 thresholdOK eq122 checked125
+private noncomputable def box906 : List (Fin 30) := [1,8,12,15,17,22,23]
+private noncomputable def pos126 := box906 :: pos124
+private noncomputable def neg126 := box906 :: seedNeg
+private noncomputable def mask126 := fullMask 1 box906 ||| mask124
+private theorem eq126 : fullUnion 1 pos126 = mask126 := congrArg (fun a => fullMask 1 box906 ||| a) eq124
+private noncomputable def box907 : List (Fin 30) := [5,7,10,13,20,21,25]
+private noncomputable def box908 : List (Fin 30) := [3,7,10,13,19,24,26]
+private noncomputable def box909 : List (Fin 30) := [2,6,9,16,21,24,27]
+private noncomputable def box910 : List (Fin 30) := [2,4,7,16,21,27,29]
+private noncomputable def box911 : List (Fin 30) := [2,6,10,14,21,24,27]
+private noncomputable def box912 : List (Fin 30) := [2,7,10,14,19,25,27]
+private noncomputable def box913 : List (Fin 30) := [2,6,9,15,20,25,27]
+private noncomputable def box914 : List (Fin 30) := [3,5,9,13,18,24,29]
+private noncomputable def box915 : List (Fin 30) := [2,6,10,12,18,25,29]
+private noncomputable def box916 : List (Fin 30) := [3,5,9,11,20,25,29]
+private noncomputable def box917 : List (Fin 30) := [3,6,10,14,19,22,27]
+private noncomputable def box918 : List (Fin 30) := [3,7,9,14,20,22,27]
+private noncomputable def box919 : List (Fin 30) := [4,7,9,10,19,24,29]
+private noncomputable def box920 : List (Fin 30) := [3,7,9,13,20,23,27]
+private noncomputable def box921 : List (Fin 30) := [2,5,7,17,21,24,29]
+private noncomputable def box922 : List (Fin 30) := [3,6,7,18,21,24,27]
+private noncomputable def leaf127 : SignCertificate.Tree 30 := .leaf [(330,box16),(60,box907),(420,box906),(90,box908),(30,box909),(30,box910),(60,box911),(30,box912),(180,box913),(60,box914),(60,box915),(90,box916),(180,box17),(60,box917),(30,box918),(60,box919),(60,box920),(30,box921),(30,box922)] [(90,box519)] 420
+private theorem checked127 : leaf127.checkCount tally 6 475020 mask124 pos124 neg126 := by decide +kernel
+private theorem ok127 : SignCertificate.Excludes 29 6 pos124 neg126 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf127 thresholdOK eq124 checked127
+private noncomputable def box923 : List (Fin 30) := [5,8,10,12,15,17,22]
+private noncomputable def pos128 := box923 :: pos126
+private noncomputable def neg128 := box923 :: seedNeg
+private noncomputable def mask128 := fullMask 1 box923 ||| mask126
+private theorem eq128 : fullUnion 1 pos128 = mask128 := congrArg (fun a => fullMask 1 box923 ||| a) eq126
+private noncomputable def box924 : List (Fin 30) := [1,7,8,14,22,25,29]
+private noncomputable def box925 : List (Fin 30) := [1,3,13,18,21,24,29]
+private noncomputable def box926 : List (Fin 30) := [1,3,9,16,23,27,29]
+private noncomputable def box927 : List (Fin 30) := [1,6,9,15,21,24,29]
+private noncomputable def box928 : List (Fin 30) := [1,3,13,21,24,25,27]
+private noncomputable def box929 : List (Fin 30) := [1,6,13,16,21,23,27]
+private noncomputable def box930 : List (Fin 30) := [2,6,9,14,20,22,29]
+private noncomputable def box931 : List (Fin 30) := [2,4,7,18,20,25,29]
+private noncomputable def box932 : List (Fin 30) := [2,7,9,16,20,25,26]
+private noncomputable def box933 : List (Fin 30) := [3,6,9,18,21,23,25]
+private noncomputable def box934 : List (Fin 30) := [2,4,9,19,22,24,27]
+private noncomputable def box935 : List (Fin 30) := [2,6,7,20,23,24,27]
+private noncomputable def box936 : List (Fin 30) := [2,6,12,13,22,23,27]
+private noncomputable def box937 : List (Fin 30) := [3,7,9,13,19,23,27]
+private noncomputable def box938 : List (Fin 30) := [1,5,9,16,20,25,29]
+private noncomputable def box939 : List (Fin 30) := [2,7,9,14,21,24,27]
+private noncomputable def box940 : List (Fin 30) := [2,6,13,17,19,24,25]
+private noncomputable def box941 : List (Fin 30) := [1,3,11,19,22,24,29]
+private noncomputable def box942 : List (Fin 30) := [1,7,11,16,20,25,27]
+private noncomputable def box943 : List (Fin 30) := [3,7,10,14,20,24,25]
+private noncomputable def box944 : List (Fin 30) := [2,6,11,14,19,24,27]
+private noncomputable def leaf129 : SignCertificate.Tree 30 := .leaf [(7230,box923),(330,box924),(5340,box16),(1890,box925),(1290,box926),(330,box927),(840,box928),(1050,box929),(240,box930),(2220,box17),(1830,box931),(2220,box932),(900,box933),(390,box934),(1080,box935),(150,box936),(1260,box937),(600,box938),(330,box939),(330,box940),(1050,box941),(180,box942),(330,box943),(990,box944)] [] 7560
+private theorem checked129 : leaf129.checkCount tally 6 475020 mask126 pos126 neg128 := by decide +kernel
+private theorem ok129 : SignCertificate.Excludes 29 6 pos126 neg128 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf129 thresholdOK eq126 checked129
+private noncomputable def box945 : List (Fin 30) := [3,6,9,13,14,22,29]
+private noncomputable def pos130 := box945 :: pos128
+private noncomputable def neg130 := box945 :: seedNeg
+private noncomputable def mask130 := fullMask 1 box945 ||| mask128
+private theorem eq130 : fullUnion 1 pos130 = mask130 := congrArg (fun a => fullMask 1 box945 ||| a) eq128
+private noncomputable def box946 : List (Fin 30) := [2,7,10,16,19,22,26]
+private noncomputable def box947 : List (Fin 30) := [1,6,9,15,18,25,29]
+private noncomputable def box948 : List (Fin 30) := [1,5,12,15,22,24,27]
+private noncomputable def box949 : List (Fin 30) := [2,5,8,15,22,24,27]
+private noncomputable def box950 : List (Fin 30) := [1,4,10,15,21,24,29]
+private noncomputable def box951 : List (Fin 30) := [3,7,9,12,17,25,27]
+private noncomputable def box952 : List (Fin 30) := [3,8,10,12,17,23,27]
+private noncomputable def box953 : List (Fin 30) := [3,8,11,13,17,20,27]
+private noncomputable def box954 : List (Fin 30) := [1,5,9,18,22,24,27]
+private noncomputable def box955 : List (Fin 30) := [2,7,10,14,19,24,26]
+private noncomputable def box956 : List (Fin 30) := [2,6,9,13,21,24,27]
+private noncomputable def box957 : List (Fin 30) := [2,6,11,14,20,23,26]
+private noncomputable def box958 : List (Fin 30) := [2,8,10,16,20,23,25]
+private noncomputable def box959 : List (Fin 30) := [3,8,11,15,18,22,24]
+private noncomputable def box960 : List (Fin 30) := [1,8,9,13,20,24,29]
+private noncomputable def box961 : List (Fin 30) := [2,5,10,12,17,25,29]
+private noncomputable def box962 : List (Fin 30) := [3,6,10,16,18,23,25]
+private noncomputable def box963 : List (Fin 30) := [1,4,8,15,23,25,29]
+private noncomputable def box964 : List (Fin 30) := [1,6,10,17,21,23,27]
+private noncomputable def box965 : List (Fin 30) := [2,7,10,13,19,23,27]
+private noncomputable def box966 : List (Fin 30) := [3,7,9,13,18,22,27]
+private noncomputable def box967 : List (Fin 30) := [2,5,10,17,20,23,26]
+private noncomputable def box968 : List (Fin 30) := [1,3,12,17,20,24,29]
+private noncomputable def box969 : List (Fin 30) := [2,7,12,15,18,22,26]
+private noncomputable def leaf131 : SignCertificate.Tree 30 := .leaf [(2940,box946),(17010,box17),(9870,box16),(30,box947),(9150,box945),(180,box948),(3570,box949),(30,box950),(9030,box699),(1980,box951),(900,box952),(4470,box953),(3450,box954),(5940,box955),(3360,box956),(1920,box957),(990,box958),(1590,box959),(7410,box960),(960,box961),(5940,box962),(7950,box963),(6480,box964),(990,box965),(1500,box966),(1710,box967),(1350,box968),(4500,box969)] [] 26880
+private theorem checked131 : leaf131.checkCount tally 6 475020 mask128 pos128 neg130 := by decide +kernel
+private theorem ok131 : SignCertificate.Excludes 29 6 pos128 neg130 := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf131 thresholdOK eq128 checked131
+private noncomputable def box970 : List (Fin 30) := [1,6,10,18,21,23,24]
+private noncomputable def box971 : List (Fin 30) := [1,6,10,15,19,22,27]
+private noncomputable def box972 : List (Fin 30) := [2,6,8,14,20,24,25]
+private noncomputable def box973 : List (Fin 30) := [1,4,5,18,21,25,28]
+private noncomputable def box974 : List (Fin 30) := [1,4,5,16,23,24,29]
+private noncomputable def box975 : List (Fin 30) := [2,4,5,10,23,28,29]
+private noncomputable def box976 : List (Fin 30) := [2,3,5,17,20,25,29]
+private noncomputable def box977 : List (Fin 30) := [0,4,5,18,23,27,29]
+private noncomputable def box978 : List (Fin 30) := [4,8,12,14,18,20,21]
+private noncomputable def box979 : List (Fin 30) := [7,9,11,13,16,19,21]
+private noncomputable def box980 : List (Fin 30) := [3,4,12,13,17,24,26]
+private noncomputable def box981 : List (Fin 30) := [0,3,12,15,23,25,28]
+private noncomputable def leaf132 : SignCertificate.Tree 30 := .leaf [(30,box970),(810,box971),(420,box972),(30,box973),(180,box974),(210,box975),(420,box976),(240,box977),(150,box978),(780,box979),(420,box980),(600,box16),(210,box981)] [] 1050
+private theorem checked132 : leaf132.checkCount tally 6 475020 mask130 pos130 seedNeg := by decide +kernel
+private theorem ok132 : SignCertificate.Excludes 29 6 pos130 seedNeg := SignCertificate.excludesBlocks (pairs:=1017900) (steps:=5) leaf132 thresholdOK eq130 checked132
+private theorem ok130 : SignCertificate.Excludes 29 6 pos128 seedNeg := SignCertificate.splitExcludes box945 (by decide) ok132 ok131
+private theorem ok128 : SignCertificate.Excludes 29 6 pos126 seedNeg := SignCertificate.splitExcludes box923 (by decide) ok130 ok129
+private theorem ok126 : SignCertificate.Excludes 29 6 pos124 seedNeg := SignCertificate.splitExcludes box906 (by decide) ok128 ok127
+private theorem ok124 : SignCertificate.Excludes 29 6 pos122 seedNeg := SignCertificate.splitExcludes box894 (by decide) ok126 ok125
+private theorem ok122 : SignCertificate.Excludes 29 6 pos120 seedNeg := SignCertificate.splitExcludes box876 (by decide) ok124 ok123
+private theorem ok120 : SignCertificate.Excludes 29 6 pos118 seedNeg := SignCertificate.splitExcludes box867 (by decide) ok122 ok121
+private theorem ok118 : SignCertificate.Excludes 29 6 pos116 seedNeg := SignCertificate.splitExcludes box857 (by decide) ok120 ok119
+private theorem ok116 : SignCertificate.Excludes 29 6 pos114 seedNeg := SignCertificate.splitExcludes box839 (by decide) ok118 ok117
+private theorem ok114 : SignCertificate.Excludes 29 6 pos112 seedNeg := SignCertificate.splitExcludes box823 (by decide) ok116 ok115
+private theorem ok112 : SignCertificate.Excludes 29 6 pos76 seedNeg := SignCertificate.splitExcludes box808 (by decide) ok114 ok113
+private theorem ok76 : SignCertificate.Excludes 29 6 pos74 seedNeg := SignCertificate.splitExcludes box519 (by decide) ok112 ok77
+private theorem ok74 : SignCertificate.Excludes 29 6 pos72 seedNeg := SignCertificate.splitExcludes box504 (by decide) ok76 ok75
+private theorem ok72 : SignCertificate.Excludes 29 6 pos70 seedNeg := SignCertificate.splitExcludes box496 (by decide) ok74 ok73
+private theorem ok70 : SignCertificate.Excludes 29 6 pos68 seedNeg := SignCertificate.splitExcludes box486 (by decide) ok72 ok71
+private theorem ok68 : SignCertificate.Excludes 29 6 pos66 seedNeg := SignCertificate.splitExcludes box473 (by decide) ok70 ok69
+private theorem ok66 : SignCertificate.Excludes 29 6 pos64 seedNeg := SignCertificate.splitExcludes box455 (by decide) ok68 ok67
+private theorem ok64 : SignCertificate.Excludes 29 6 pos62 seedNeg := SignCertificate.splitExcludes box443 (by decide) ok66 ok65
+private theorem ok62 : SignCertificate.Excludes 29 6 pos60 seedNeg := SignCertificate.splitExcludes box436 (by decide) ok64 ok63
+private theorem ok60 : SignCertificate.Excludes 29 6 pos58 seedNeg := SignCertificate.splitExcludes box425 (by decide) ok62 ok61
+private theorem ok58 : SignCertificate.Excludes 29 6 pos0 seedNeg := SignCertificate.splitExcludes box416 (by decide) ok60 ok59
+private theorem ok0 : SignCertificate.Excludes 29 6 seedPos seedNeg := SignCertificate.splitExcludes box18 (by decide) ok58 ok1
+
+theorem region9 : SignCertificate.Excludes 29 6 [[1,5,7,9,12,17,29],[0,2,7,14,22,26,29],[3,6,7,10,14,22,25],[1,3,7,13,20,22,26],[2,6,9,13,16,20,23],[3,6,9,10,13,17,24],[1,6,8,10,16,22,27],[0,8,10,16,17,24,27],[0,3,6,13,19,23,29],[1,6,8,11,17,23,25],[2,4,8,11,15,23,25],[0,4,11,16,20,24,26],[0,6,9,12,17,20,24],[1,4,7,10,14,17,20],[0,3,8,13,19,22,25],[0,4,7,12,16,21,27]] [[0,4,11,14,18,26,28],[0,5,12,16,19,21,28]] := ok0
+
+end MMSConjecture.N30K7

@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{A Machine-Verified Proof of Ryser's Conjecture for Intersecting\\
+$6$-Partite Hypergraphs and Gy\'arf\'as's $6$-Coloring Conjecture}
+\author{[Author Name]}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ryser's conjecture (1971) asserts that every $r$-partite, $r$-uniform hypergraph $\mathcal{H}$ satisfies $\tau(\mathcal{H}) \le (r-1)\nu(\mathcal{H})$. In the intersecting case ($\nu(\mathcal{H}) = 1$), this predicts $\tau(\mathcal{H}) \le r-1$, which by a classical duality due to Gy\'arf\'as (1977) is equivalent to the assertion that every $r$-edge-coloring of a finite complete graph $K_n$ can be covered by at most $r-1$ monochromatic connected components. Previously, the intersecting conjecture was established for $r \le 4$ by Gy\'arf\'as (1977) and for $r = 5$ by Tuza (1983), leaving the unrestricted $r = 6$ case open for forty-three years (with only the linear subcase settled by Franceti\'c, Herke, McKay, and Wanless in 2017).
+
+We settle the unrestricted $r = 6$ intersecting case in the affirmative, completely verified end-to-end in Lean~4.34.0 (225 build jobs, 170 audited theorems, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, independent \texttt{leanchecker} replay, and zero \texttt{sorry} or \texttt{native\_decide}):
+\begin{enumerate}
+  \item \textbf{Ryser's conjecture at $r = 6, \nu = 1$ (\texttt{Solution.ryser\_r6\_nu1}):} Every finite intersecting $6$-partite, $6$-uniform hypergraph admits a transversal of size at most~$5$.
+  \item \textbf{Gy\'arf\'as's conjecture at $r = 6$ (\texttt{Solution.gyarfas\_r6}):} In every $6$-edge-coloring of a finite complete graph $K_n$, at most~$5$ monochromatic connected components cover all vertices.
+  \item \textbf{Exact six-row orbit classification (\texttt{six\_projected\_matching\_classification}):} Every admissible six-row projected matching on arbitrary vertex labels is isomorphic to a unique representative among exactly $5{,}919$ canonical starting patterns.
+\end{enumerate}
+Our proof combines an all-ranks two-part projected matching reduction, an exhaustive $825$-state / $46{,}502$-transition orbit-classification DAG, and a quotiented forcing-tree certificate closing all $5{,}919$ canonical starting patterns via $381{,}255$ kernel-checked domain-splitting forcing nodes and $8{,}747$ verified structural references, backed by an independent C++ certificate replay over all $2{,}022{,}120$ covering quadruples of $6$-row partitions.
+\end{abstract}
+
+\section{Introduction}
+Let $\mathcal{H}$ be a finite $r$-partite, $r$-uniform hypergraph, where each edge selects one vertex from each of $r$ pairwise disjoint vertex classes $V_1, \dots, V_r$. Let $\nu(\mathcal{H})$ denote the matching number (maximum number of pairwise disjoint edges) and $\tau(\mathcal{H})$ denote the transversal or vertex cover number (minimum number of vertices meeting every edge). In his 1971 thesis, Henderson~\cite{Hen71} attributed to H.~J.~Ryser the conjecture that
+\[
+  \tau(\mathcal{H}) \le (r-1)\nu(\mathcal{H}).
+\]
+For $r = 2$, this is K\H{o}nig's theorem; for $r = 3$, it was proved by Aharoni~\cite{Aha01} using topological methods. For general $r \ge 4$, only isolated parameter pairs were known: $(r,\nu) = (4,1)$ by Gy\'arf\'as~\cite{Gya77}, $(5,1)$ by Tuza~\cite{Tuz83}, and $(4,2)$ in a recent proof of Tuza's 1979 claim by White~\cite{Whi26}. For sufficiently large prime orders $q$, recent formal counterexamples have shown that the classical bound can fail at large rank $r = q + 1$; however, the smallest open intersecting rank $r = 6, \nu = 1$ resisted resolution for more than four decades.
+
+Through the well-known hypergraph--coloring duality of Gy\'arf\'as~\cite{Gya77}, the intersecting case $\nu(\mathcal{H}) = 1$ at uniformity $r$ is equivalent to the following edge-coloring statement: in every $r$-coloring of the edges of any finite complete graph $K_n$, the vertex set $V(K_n)$ can be covered by at most $r-1$ monochromatic connected components. For $r = 6$, prior work settled only the restricted linear case in which distinct hyperedges share at most one vertex (Franceti\'c, Herke, McKay, and Wanless~\cite{FHMW17}), while DeBiasio, Kamel, McCourt, and Sheats~\cite{DKMS20} analyzed projected-matching signature classes.
+
+\begin{theorem}[Main Theorem, Formalized in Lean~4]
+\label{thm:main}
+\begin{enumerate}
+  \item \emph{(Ryser's Conjecture, $r = 6, \nu = 1$):} Every finite intersecting $6$-partite, $6$-uniform hypergraph $\mathcal{H}$ admits a transversal of size at most~$5$ (\texttt{RyserConjecture.Solution.ryser\_r6\_nu1}).
+  \item \emph{(Gy\'arf\'as's Conjecture, $r = 6$):} In every $6$-edge-coloring of any finite complete graph $K_n$, there exist at most~$5$ monochromatic connected components whose union is $V(K_n)$ (\texttt{RyserConjecture.Solution.gyarfas\_r6}).
+\end{enumerate}
+\end{theorem}
+
+We also verify the general equivalence \texttt{ryser\_iff\_gyarfas} for every $r \ge 1$, the lower-rank theorems $r = 2, 3, 4, 5$ (\texttt{ryser\_r2\_nu1} through \texttt{ryser\_r5\_nu1}), the full linear $r = 6$ theorem (\texttt{six\_linear\_cover}), the overlap-at-most-two theorem (\texttt{six\_overlap\_two\_cover}), the formal finite-witness bound reducing unrestricted $r = 6$ to at most $9{,}331$ edges (\texttt{bounded\_six\_iff}), and the exact $m \le 17$ exclusion for $(r,\nu) = (4,3)$ (\texttt{four\_three\_small}).
+
+\section{Structural Reductions and Projected Matching Classification}
+
+\subsection{General Equivalence and Elementary Forcing Lemmas}
+In our formalization, a finite $r$-partite, $r$-uniform hypergraph with $m$ edges is represented by a map $e : \mathrm{Fin}\,m \to \mathrm{Fin}\,r \to \mathbb{N}$, allowing arbitrary natural-number vertex labels in each part and permitting duplicate edge indices.
+
+\begin{lemma}[Equivalence, Private Witnesses, and Second Difference]
+\label{lem:basic}
+\begin{enumerate}
+  \item (\texttt{ryser\_iff\_gyarfas}) For every $r \ge 1$, the intersecting $r$-partite Ryser property holds if and only if every $r$-edge-colored finite complete graph can be covered by at most $r-1$ monochromatic connected components.
+  \item (\texttt{privateWitness}, \texttt{secondDifference}) In any intersecting $r$-partite hypergraph with $\tau(\mathcal{H}) \ge r$, every vertex of an edge $e$ admits a private witness edge meeting $e$ solely at that vertex. Consequently, no two unequal edges can agree in $r-1$ parts (so at $r = 6$, any two unequal edges share at least $1$ and at most $4$ vertices).
+  \item (\texttt{disjointProjection}) Removing all edges hit by $s$ vertices from a rank-$6$ hypergraph with $\tau \ge 6$ leaves a subfamily whose projection onto any $6-s$ parts must contain two disjoint edges (verified for $s = 1, 2, 3, 4$).
+\end{enumerate}
+\end{lemma}
+
+\subsection{Two-Part Projected Matching Reduction}
+The key bridge from an arbitrary-size counterexample to a finite family of starting boards is an all-ranks rerouting lemma.
+
+\begin{lemma}[Projected Matching Reduction, \texttt{projectedMatching\_of\_noCover}]
+\label{lem:proj}
+Let $\mathcal{H}$ be an $r$-partite, $r$-uniform hypergraph with $\tau(\mathcal{H}) > t$. Then for any two distinct parts $p, q \in \mathrm{Fin}\,r$, there exist $t+1$ edges $e_0, \dots, e_t$ of $\mathcal{H}$ whose entries in part $p$ are pairwise distinct and whose entries in part $q$ are pairwise distinct.
+\end{lemma}
+
+Applying Lemma~\ref{lem:proj} with $r = 6$ and $t = 5$ to parts $4$ and $5$ produces six edges forming a $6 \times 6$ board whose last two columns each consist of six distinct vertices. Since $\mathcal{H}$ is intersecting, every pair of these six rows must agree in at least one of the first four columns. Up to row permutations, permutations of the first four columns, and arbitrary bijective renaming of vertex labels within each part, only the set partitions of the six rows induced by the first four columns matter.
+
+\begin{theorem}[Exact Classification of Six-Row Seeds, \texttt{six\_projected\_matching\_classification}]
+\label{thm:classification}
+There are exactly $5{,}919$ equivalence classes of admissible six-row projected matchings under row permutations, permutations of the first four parts, and per-part label renamings. Every intersecting $6$-partite hypergraph containing six rows that are injective on parts $4$ and $5$ (with arbitrary natural-number labels) contains a relabeled copy of a unique representative among these $5{,}919$ catalog boards.
+\end{theorem}
+
+Lean verifies Theorem~\ref{thm:classification} completely without trust in external enumeration:
+\begin{itemize}
+  \item \textbf{Coverage (\texttt{projectedSeedClassification}, \texttt{allSeedCoverage}):} A kernel-checked directed acyclic graph of $825$ partial states and $46{,}502$ explicit transitions reveals one row of the projected matching at a time, supplying explicit row and part permutations at each step to reach one of the $5{,}919$ representatives.
+  \item \textbf{Admissibility and Distinctness (\texttt{catalogMember}, \texttt{representatives\_distinct}):} Every representative is checked admissible, and a canonical refinement invariant (augmented by single-row marking sums for ties) maps each of the $5{,}919$ representatives to a distinct verified key.
+\end{itemize}
+
+\section{Forcing Certificates, Quotienting, and Domain-Splitting Soundness}
+
+Starting from any partial board $B$ of edges present in a hypothetical intersecting counterexample $\mathcal{H}$ with $\tau(\mathcal{H}) \ge 6$:
+\begin{enumerate}
+  \item \textbf{Query selection:} Select a set $Q$ of at most $5$ vertices meeting every row currently in $B$. Since $\tau(\mathcal{H}) \ge 6$, $\mathcal{H}$ must contain a new edge $e^*$ avoiding $Q$.
+  \item \textbf{Finite fresh-label reduction (\texttt{Replay.step}):} In each part $p \in \mathrm{Fin}\,6$, the entry $e^*(p)$ either coincides with a label already observed in part $p$ of $B$, or is a fresh label. An injective label swap normalizes any fresh value to a single canonical fresh symbol per part while preserving all existing rows, pairwise intersections, and the absence of a $5$-cover.
+  \item \textbf{Domain-splitting completeness (\texttt{Domains.domainCheck\_sound}):} Every legal response $e^*$ must avoid $Q$, intersect every row of $B$ in at least one part, and differ from every row of $B$ in at least two parts (by \texttt{secondDifference}). To certify that the listed children exhaust all legal responses without enumerating the full product domain, each part is tracked as a $16$-bit mask of old labels plus one fresh bit (packed into a single integer), and a local branching program splits on clauses until every branch is empty.
+  \item \textbf{Subtree sharing (\texttt{embedding\_sound}):} Equivalent intermediate boards are shared via explicit verified witnesses (row map, part permutation, and bidirectional label map) referring strictly to previously closed boards.
+\end{enumerate}
+
+Table~\ref{tab:frontier} summarizes the reduction across overlap caps, and Table~\ref{tab:cert} reports the final verified certificate statistics.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Max overlap cap & Seed orbits & 4-col test & 6-col test & 2-step forcing & Closed in final proof \\
+\midrule
+1 (linear) & 3 & 2 & 1 & 0 & 3 / 3 \\
+2 & 418 & 98 & 98 & 91 & 418 / 418 \\
+3 & 3,699 & 629 & 629 & 563 & 3,699 / 3,699 \\
+4 (unrestricted) & 5,919 & 983 & 983 & 891 & 5,919 / 5,919 \\
+\bottomrule
+\end{tabular}
+\caption{Orbit counts across maximum pairwise overlap caps. By \texttt{secondDifference}, cap~$4$ covers every possible counterexample to intersecting Ryser at $r = 6$.}
+\label{tab:frontier}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Metric & Verified Value \\
+\midrule
+Canonical $6$-row seed orbits classified and closed & $5{,}919$ \\
+Covering quadruples of $6$-row partitions checked (C++ replay) & $2{,}022{,}120$ \\
+Orbit-classification DAG states / transitions (Lean) & $825$ / $46{,}502$ \\
+Roots closed on first forcing query / maximum depth & $4{,}936$ / $11$ \\
+Largest single unshared tree (catalog entry $5{,}464$) & $50{,}431$ queries (depth $9$) \\
+Total unshared forcing queries / domain instructions & $1{,}570{,}062$ / $59{,}202{,}098$ \\
+Quotiented forcing nodes / structural references (Lean) & $381{,}255$ / $8{,}747$ \\
+Forcing modules / parallel dependency chains & $87$ / $8$ \\
+Total Lean build jobs / audited exported theorems & $225$ / $170$ \\
+\bottomrule
+\end{tabular}
+\caption{Scale of the formally verified $r = 6, \nu = 1$ Ryser proof.}
+\label{tab:cert}
+\end{table}
+
+\section{Formal Verification and Independent Replay}
+All formal proofs compile under Lean~4.34.0 using only the core Lean standard library (no external dependencies). The frozen specification files \texttt{Defs.lean} and \texttt{Targets.lean} remain byte-for-byte identical to the baseline commit (\texttt{4ec15a1}). Independent auditing confirms:
+\begin{itemize}
+  \item \texttt{lake build} completes cleanly across all $225$ jobs (initial unrestricted replay of the $87$ forcing modules took $113$ minutes across $8$ chains; incremental build completes in under $2$ minutes).
+  \item \texttt{lake env lean RyserConjecture/Verify.lean} audits all $170$ exported declarations; both \texttt{Solution.ryser\_r6\_nu1} and \texttt{Solution.gyarfas\_r6} depend strictly on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or \texttt{unsafe} declarations.
+  \item Independent kernel replay via \texttt{lake env leanchecker RyserConjecture.Solution} exits with status~$0$.
+  \item An independent C++ verifier replays the shipped compressed certificate (\texttt{search/six\_cover\_certificate.gz}, decompressed SHA-256 \texttt{c2b3dc89...279063b}) directly against all $2{,}022{,}120$ covering quadruples of six-row partitions.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Aha01} R.~Aharoni, \emph{Ryser's conjecture for tripartite $3$-graphs}, Combinatorica \textbf{21} (2001), 1--4.
+\bibitem{DKMS20} L.~DeBiasio, Y.~Kamel, G.~McCourt, and H.~Sheats, \emph{Generalizations and strengthenings of Ryser's conjecture}, Electron.\ J.\ Combin.\ \textbf{28} (2021), \#P4.37.
+\bibitem{FHMW17} N.~Franceti\'c, S.~Herke, B.~D.~McKay, and I.~M.~Wanless, \emph{On Ryser's conjecture for linear intersecting multipartite hypergraphs}, European J.\ Combin.\ \textbf{61} (2017), 91--105.
+\bibitem{Gya77} A.~Gy\'arf\'as, \emph{Partition coverings and blocking sets in hypergraphs}, Comm.\ Comput.\ Autom.\ Inst.\ Hungar.\ Acad.\ Sci.\ \textbf{71} (1977), 1--62.
+\bibitem{HS12} P.~Haxell and A.~Scott, \emph{On Ryser's conjecture}, Electron.\ J.\ Combin.\ \textbf{19} (2012), \#P23.
+\bibitem{Hen71} J.~R.~Henderson, \emph{Permutation Decompositions of $(0,1)$-Matrices and Decomposition Transversals}, Ph.D.\ thesis, California Institute of Technology, 1971.
+\bibitem{Tuz83} Z.~Tuza, \emph{Ryser's conjecture on transversals of $r$-partite hypergraphs}, Ars Combin.\ \textbf{16} (1983), 201--209.
+\bibitem{Whi26} P.~White, \emph{Tuza's Ryser-conjecture claim for four-partite hypergraphs with matching number two}, arXiv:2609.14281 (2026).
+\end{thebibliography}
+
+\end{document}

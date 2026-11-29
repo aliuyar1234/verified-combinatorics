@@ -1,0 +1,21 @@
+import MMSConjecture.SignBlock35P14Part0007
+import MMSConjecture.SignBlock35P14Part0013
+namespace MMSConjecture.SignBlockN35P14
+open MMSConjecture.PoolSignGeometry
+open MMSConjecture.PoolSignGeometry.Wide
+open MMSConjecture.PoolCone
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+private def tree : Tree Box := (.split e92 (.split e527 (.split e302 (.split e95 (.leaf [⟨1,e102⟩,⟨2,e140⟩,⟨1,e367⟩,⟨1,e417⟩,⟨1,e470⟩,⟨1,e591⟩,⟨1,e645⟩,⟨1,e649⟩,⟨1,e656⟩] []) (.split e574 (.split e607 (.split e609 (.split e583 (.split e6 (.split e647 (.leaf [⟨1,e18⟩,⟨1,e533⟩,⟨3,e588⟩,⟨1,e725⟩] []) (.leaf [⟨1,e94⟩,⟨1,e143⟩,⟨1,e626⟩,⟨1,e647⟩,⟨1,e661⟩] [])) (.split e625 (.split e128 (.split e545 (.split e645 (.leaf [⟨1,e305⟩,⟨2,e450⟩,⟨1,e579⟩,⟨1,e614⟩,⟨1,e646⟩] []) (.leaf [⟨2,e96⟩,⟨2,e137⟩,⟨1,e186⟩,⟨2,e616⟩,⟨2,e645⟩] [])) (.leaf [⟨1,e102⟩,⟨1,e147⟩,⟨1,e545⟩,⟨1,e650⟩,⟨1,e658⟩] [])) (.leaf [⟨1,e97⟩,⟨1,e128⟩,⟨1,e628⟩,⟨1,e647⟩,⟨1,e650⟩] [])) (.split e633 (.split e286 (.split e657 (.split e638 (.leaf [⟨2,e545⟩,⟨2,e610⟩,⟨2,e624⟩,⟨2,e625⟩,⟨4,e650⟩,⟨2,e709⟩,⟨1,e723⟩] []) (.leaf [⟨2,e6⟩,⟨1,e94⟩,⟨1,e137⟩,⟨1,e338⟩,⟨1,e581⟩,⟨2,e625⟩,⟨1,e638⟩] [])) (.leaf [⟨1,e95⟩,⟨1,e144⟩,⟨1,e625⟩,⟨1,e650⟩,⟨1,e657⟩] [])) (.leaf [⟨1,e6⟩,⟨1,e286⟩,⟨1,e374⟩,⟨2,e625⟩] [])) (.leaf [⟨1,e95⟩,⟨1,e148⟩,⟨1,e625⟩,⟨1,e633⟩] [])))) (.leaf [⟨1,e95⟩,⟨1,e172⟩,⟨2,e583⟩,⟨1,e628⟩] [])) (.leaf [⟨1,e95⟩,⟨1,e148⟩,⟨1,e609⟩,⟨1,e650⟩] [])) (.leaf [⟨1,e95⟩,⟨1,e151⟩,⟨2,e607⟩] [])) (.leaf [⟨1,e95⟩,⟨1,e158⟩,⟨1,e574⟩,⟨1,e650⟩] []))) (.split e609 (.split e566 (.split e575 (.split e585 (.split e654 (.split e655 (.split e243 (.split e539 (.split e577 (.split e96 (.split e267 (.leaf [⟨1,e102⟩,⟨1,e130⟩,⟨1,e302⟩,⟨1,e352⟩,⟨1,e369⟩,⟨1,e626⟩,⟨1,e647⟩,⟨1,e650⟩,⟨1,e658⟩,⟨2,e661⟩] []) (.leaf [⟨1,e17⟩,⟨1,e267⟩,⟨1,e355⟩,⟨1,e627⟩] [])) (.split e246 (.split e610 (.split e621 (.split e531 (.split e612 (.split e589 (.split e657 (.split e233 (.split e659 (.leaf [⟨1,e6⟩,⟨1,e302⟩,⟨1,e415⟩,⟨1,e568⟩,⟨1,e650⟩] []) (.leaf [⟨1,e96⟩,⟨1,e133⟩,⟨1,e627⟩,⟨1,e650⟩,⟨1,e659⟩] [])) (.leaf [⟨1,e19⟩,⟨1,e233⟩,⟨1,e408⟩,⟨1,e650⟩] [])) (.leaf [⟨1,e96⟩,⟨1,e134⟩,⟨1,e628⟩,⟨1,e650⟩,⟨1,e657⟩] [])) (.leaf [⟨1,e12⟩,⟨1,e302⟩,⟨1,e442⟩,⟨2,e589⟩] [])) (.leaf [⟨1,e28⟩,⟨1,e302⟩,⟨1,e375⟩,⟨2,e612⟩] [])) (.leaf [⟨1,e22⟩,⟨2,e24⟩,⟨2,e96⟩,⟨1,e172⟩,⟨1,e394⟩,⟨2,e422⟩,⟨5,e531⟩,⟨1,e650⟩] [⟨1,e92⟩])) (.leaf [⟨1,e302⟩,⟨1,e358⟩,⟨1,e621⟩,⟨1,e650⟩] [])) (.leaf [⟨1,e96⟩,⟨1,e139⟩,⟨1,e610⟩,⟨1,e650⟩] [])) (.leaf [⟨1,e29⟩,⟨1,e96⟩,⟨2,e246⟩,⟨1,e650⟩] [⟨1,e92⟩]))) (.leaf [⟨1,e13⟩,⟨1,e302⟩,⟨2,e577⟩,⟨1,e650⟩] [])) (.leaf [⟨2,e98⟩,⟨2,e103⟩,⟨3,e108⟩,⟨6,e148⟩,⟨5,e158⟩,⟨1,e409⟩,⟨1,e443⟩,⟨1,e444⟩,⟨8,e539⟩,⟨6,e650⟩,⟨2,e663⟩] [])) (.leaf [⟨1,e14⟩,⟨2,e243⟩,⟨1,e650⟩] [])) (.leaf [⟨1,e302⟩,⟨1,e375⟩,⟨1,e424⟩,⟨1,e650⟩,⟨1,e655⟩] [])) (.leaf [⟨1,e162⟩,⟨1,e302⟩,⟨1,e376⟩,⟨1,e650⟩,⟨1,e654⟩] [])) (.leaf [⟨1,e302⟩,⟨1,e412⟩,⟨1,e585⟩,⟨1,e650⟩] [])) (.leaf [⟨1,e162⟩,⟨1,e302⟩,⟨1,e575⟩,⟨1,e650⟩] [])) (.leaf [⟨1,e25⟩,⟨1,e302⟩,⟨2,e566⟩] [])) (.leaf [⟨1,e149⟩,⟨1,e302⟩,⟨1,e609⟩,⟨1,e650⟩] []))) (.leaf [⟨1,e99⟩,⟨1,e159⟩,⟨1,e527⟩,⟨1,e650⟩] [])) (.split e574 (.split e517 (.split e9 (.split e575 .stored (.leaf [⟨1,e92⟩,⟨1,e163⟩,⟨1,e575⟩,⟨1,e650⟩] [])) (.split e244 .stored (.leaf [⟨1,e9⟩,⟨2,e244⟩,⟨1,e650⟩] []))) (.leaf [⟨1,e44⟩,⟨3,e517⟩] [])) (.leaf [⟨1,e92⟩,⟨2,e574⟩,⟨1,e650⟩] [])))
+private def table : List (Entry scheme) := [m6,m9,m12,m13,m14,m17,m18,m19,m22,m24,m25,m28,m29,m44,m92,m94,m95,m96,m97,m98,m99,m102,m103,m108,m128,m130,m133,m134,m137,m139,m140,m143,m144,m147,m148,m149,m151,m158,m159,m162,m163,m172,m186,m233,m243,m244,m246,m267,m286,m302,m305,m338,m352,m355,m358,m367,m369,m374,m375,m376,m394,m408,m409,m412,m415,m417,m422,m424,m442,m443,m444,m450,m470,m517,m525,m527,m531,m533,m539,m545,m566,m568,m574,m575,m577,m579,m581,m583,m585,m588,m589,m591,m607,m609,m610,m612,m614,m616,m621,m624,m625,m626,m627,m628,m633,m638,m645,m646,m647,m649,m650,m654,m655,m656,m657,m658,m659,m661,m663,m709,m723,m725]
+theorem region14 : Excludes (model scheme) [e525] [e650] := by
+  refine verify_initial scheme table [⟨[e244,e517,e574,e525],[e9,e92,e650]⟩,⟨[e575,e9,e517,e574,e525],[e92,e650]⟩] ?_ [e525] [e650] tree ?_
+  · intro z hz
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hz
+    rcases hz with rfl | rfl
+    · exact region7
+    · exact region13
+  · decide +kernel
+
+end MMSConjecture.SignBlockN35P14

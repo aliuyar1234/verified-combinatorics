@@ -1,0 +1,6 @@
+name = "AntimagicTrees"
+version = "0.1.0"
+defaultTargets = ["AntimagicTrees"]
+
+[[lean_lib]]
+name = "AntimagicTrees"

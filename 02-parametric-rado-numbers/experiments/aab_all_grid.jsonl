@@ -1,0 +1,4 @@
+{"kind": "aab", "regime": "all", "k": 1, "vertices": 108, "triples": 356, "sat": true}
+{"kind": "aab", "regime": "all", "k": 2, "vertices": 750, "triples": 10323, "sat": true}
+{"kind": "aab", "regime": "all", "k": 3, "vertices": 2744, "triples": 94757, "sat": true}
+{"kind": "aab", "regime": "all", "k": 4, "vertices": 7290, "triples": 501686, "sat": true}

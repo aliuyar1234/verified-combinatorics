@@ -1,0 +1,7 @@
+name = "AharoniBerger"
+version = "0.1.0"
+defaultTargets = ["AharoniBerger"]
+
+[[lean_lib]]
+name = "AharoniBerger"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

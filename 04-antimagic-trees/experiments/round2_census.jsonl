@@ -1,0 +1,17 @@
+{"order": 1, "verified": 0, "methods": {}, "lean_family": 0, "induced_edges": {}, "first_cycle_miss": null}
+{"order": 2, "verified": 0, "methods": {}, "lean_family": 0, "induced_edges": {}, "first_cycle_miss": null}
+{"order": 3, "verified": 0, "methods": {}, "lean_family": 0, "induced_edges": {}, "first_cycle_miss": null}
+{"order": 4, "verified": 0, "methods": {}, "lean_family": 0, "induced_edges": {}, "first_cycle_miss": null}
+{"order": 5, "verified": 0, "methods": {}, "lean_family": 0, "induced_edges": {}, "first_cycle_miss": null}
+{"order": 6, "verified": 1, "methods": {"witness": 1}, "lean_family": 0, "induced_edges": {"3": 1}, "first_cycle_miss": [[1, 2], [0, 3], [0, 4], [1, 5], [2], [3]]}
+{"order": 7, "verified": 0, "methods": {}, "lean_family": 0, "induced_edges": {}, "first_cycle_miss": null}
+{"order": 8, "verified": 4, "methods": {"cycle": 3, "witness": 1}, "lean_family": 3, "induced_edges": {"1": 1, "2": 2, "3": 1}, "first_cycle_miss": [[1, 2, 3], [0, 4], [0], [0], [1, 5], [4, 6], [5, 7], [6]]}
+{"order": 9, "verified": 5, "methods": {"witness": 2, "cycle": 3}, "lean_family": 2, "induced_edges": {"0": 1, "1": 1, "2": 2, "3": 1}, "first_cycle_miss": [[1, 2, 3, 4], [0, 5], [0, 6], [0, 7], [0, 8], [1], [2], [3], [4]]}
+{"order": 10, "verified": 22, "methods": {"cycle": 19, "witness": 3}, "lean_family": 18, "induced_edges": {"0": 3, "1": 7, "2": 9, "3": 3}, "first_cycle_miss": [[1, 2, 3, 4, 5], [0, 6], [0], [0], [0], [0], [1, 7], [6, 8], [7, 9], [8]]}
+{"order": 11, "verified": 38, "methods": {"cycle": 31, "witness": 7}, "lean_family": 8, "induced_edges": {"0": 6, "1": 13, "2": 15, "3": 4}, "first_cycle_miss": [[1, 2, 3, 4, 5, 6], [0, 7], [0], [0], [0], [0], [0], [1, 8], [7, 9], [8, 10], [9]]}
+{"order": 12, "verified": 114, "methods": {"cycle": 105, "witness": 9}, "lean_family": 89, "induced_edges": {"0": 21, "1": 44, "2": 40, "3": 9}, "first_cycle_miss": [[1, 2, 3, 4, 5, 6, 7], [0, 8], [0], [0], [0], [0], [0], [0], [1, 9], [8, 10], [9, 11], [10]]}
+{"order": 13, "verified": 250, "methods": {"cycle": 221, "witness": 29}, "lean_family": 38, "induced_edges": {"0": 52, "1": 101, "2": 82, "3": 15}, "first_cycle_miss": [[1, 2, 3, 4, 5, 6, 7, 8], [0, 9], [0], [0], [0], [0], [0], [0], [0], [1, 10], [9, 11], [10, 12], [11]]}
+{"order": 14, "verified": 644, "methods": {"cycle": 613, "witness": 31}, "lean_family": 571, "induced_edges": {"0": 150, "1": 273, "2": 190, "3": 31}, "first_cycle_miss": [[1, 2, 3, 4, 5, 6, 7, 8, 9], [0, 10], [0], [0], [0], [0], [0], [0], [0], [0], [1, 11], [10, 12], [11, 13], [12]]}
+{"order": 15, "verified": 1495, "methods": {"cycle": 1377, "witness": 118}, "lean_family": 180, "induced_edges": {"0": 381, "1": 653, "2": 404, "3": 57}, "first_cycle_miss": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 11], [0], [0], [0], [0], [0], [0], [0], [0], [0], [1, 12], [11, 13], [12, 14], [13]]}
+{"order": 16, "verified": 3647, "methods": {"cycle": 3533, "witness": 114}, "lean_family": 3304, "induced_edges": {"0": 1015, "1": 1621, "2": 897, "3": 114}, "first_cycle_miss": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [0, 12], [0], [0], [0], [0], [0], [0], [0], [0], [0], [0], [1, 13], [12, 14], [13, 15], [14]]}
+{"order": 17, "verified": 8597, "methods": {"cycle": 8113, "witness": 484}, "lean_family": 854, "induced_edges": {"0": 2576, "1": 3867, "2": 1935, "3": 219}, "first_cycle_miss": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [0, 13], [0], [0], [0], [0], [0], [0], [0], [0], [0], [0], [0], [1, 14], [13, 15], [14, 16], [15]]}

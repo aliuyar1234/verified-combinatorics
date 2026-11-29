@@ -1,0 +1,7 @@
+name = "VertexFolkman"
+version = "0.1.0"
+defaultTargets = ["VertexFolkman"]
+
+[[lean_lib]]
+name = "VertexFolkman"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

@@ -1,0 +1,18 @@
+import MMSConjecture.SignBlock37P20Part0001
+namespace MMSConjecture.SignBlockN37P20
+open MMSConjecture.PoolSignGeometry
+open MMSConjecture.PoolSignGeometry.Wide
+open MMSConjecture.PoolCone
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+private def tree : Tree Box := (.split e228 (.split e266 (.split e170 (.split e15 (.split e297 (.split e200 (.split e151 (.split e280 (.split e300 (.split e152 (.split e181 (.split e35 (.leaf [⟨1,e18⟩,⟨1,e45⟩,⟨1,e155⟩,⟨1,e184⟩,⟨1,e232⟩] []) (.split e129 (.split e141 (.split e191 (.split e222 (.split e142 (.split e174 (.leaf [⟨1,e16⟩,⟨1,e149⟩,⟨1,e203⟩,⟨1,e224⟩,⟨1,e271⟩] []) (.leaf [⟨1,e26⟩,⟨1,e174⟩,⟨1,e233⟩,⟨1,e291⟩] [])) (.leaf [⟨1,e26⟩,⟨1,e45⟩,⟨1,e142⟩,⟨1,e204⟩,⟨1,e263⟩] [])) (.split e22 (.split e261 (.split e155 (.leaf [⟨1,e24⟩,⟨1,e162⟩,⟨1,e201⟩,⟨1,e281⟩] []) (.leaf [⟨1,e18⟩,⟨1,e45⟩,⟨1,e155⟩,⟨1,e184⟩,⟨1,e262⟩] [])) (.leaf [⟨1,e28⟩,⟨1,e204⟩,⟨1,e222⟩,⟨1,e261⟩] [])) (.leaf [⟨1,e22⟩,⟨1,e205⟩,⟨2,e222⟩] []))) (.leaf [⟨1,e28⟩,⟨2,e191⟩,⟨1,e254⟩] [])) (.leaf [⟨1,e28⟩,⟨1,e35⟩,⟨1,e141⟩,⟨1,e234⟩,⟨1,e272⟩] [])) (.leaf [⟨1,e29⟩,⟨1,e35⟩,⟨1,e129⟩,⟨1,e263⟩,⟨1,e272⟩] []))) (.leaf [⟨1,e29⟩,⟨2,e181⟩,⟨1,e263⟩] [])) (.leaf [⟨1,e36⟩,⟨1,e60⟩,⟨1,e152⟩,⟨2,e234⟩,⟨1,e292⟩] [])) (.leaf [⟨1,e37⟩,⟨1,e55⟩,⟨1,e61⟩,⟨1,e284⟩,⟨1,e300⟩] [])) (.leaf [⟨1,e42⟩,⟨1,e51⟩,⟨1,e274⟩,⟨1,e280⟩] [])) (.leaf [⟨1,e151⟩,⟨1,e294⟩] [⟨1,e15⟩])) (.leaf [⟨1,e56⟩,⟨1,e62⟩,⟨1,e95⟩,⟨1,e200⟩,⟨1,e294⟩] [])) (.leaf [⟨1,e43⟩,⟨1,e52⟩,⟨1,e110⟩,⟨1,e275⟩,⟨1,e294⟩,⟨2,e297⟩] [⟨1,e15⟩])) (.split e46 (.split e199 (.split e287 (.split e200 (.split e269 (.split e299 (.split e300 (.leaf [⟨1,e60⟩,⟨1,e146⟩,⟨1,e148⟩,⟨1,e194⟩,⟨1,e215⟩,⟨2,e292⟩] []) (.leaf [⟨1,e33⟩,⟨2,e41⟩,⟨1,e47⟩,⟨3,e65⟩,⟨1,e76⟩,⟨1,e155⟩,⟨2,e244⟩,⟨2,e273⟩,⟨3,e300⟩] [])) (.leaf [⟨1,e34⟩,⟨1,e56⟩,⟨1,e65⟩,⟨1,e293⟩,⟨1,e299⟩] [])) (.leaf [⟨1,e42⟩,⟨1,e80⟩,⟨1,e91⟩,⟨1,e245⟩,⟨1,e269⟩] [])) (.leaf [⟨1,e56⟩,⟨1,e62⟩,⟨1,e95⟩,⟨1,e200⟩,⟨1,e274⟩] [])) (.leaf [⟨1,e43⟩,⟨1,e52⟩,⟨1,e265⟩,⟨1,e287⟩] [])) (.leaf [⟨1,e67⟩,⟨1,e85⟩,⟨1,e91⟩,⟨2,e199⟩] [])) (.split e199 (.split e258 (.split e36 (.split e268 (.split e200 (.split e270 (.split e299 (.split e152 (.split e185 (.leaf [⟨1,e125⟩,⟨2,e129⟩,⟨4,e211⟩,⟨1,e280⟩] []) (.leaf [⟨1,e22⟩,⟨1,e185⟩,⟨1,e233⟩,⟨1,e262⟩] [])) (.leaf [⟨1,e33⟩,⟨1,e60⟩,⟨1,e152⟩,⟨1,e225⟩,⟨2,e292⟩] [])) (.leaf [⟨1,e39⟩,⟨1,e46⟩,⟨1,e70⟩,⟨1,e293⟩,⟨1,e299⟩] [])) (.leaf [⟨1,e43⟩,⟨1,e46⟩,⟨1,e80⟩,⟨1,e270⟩,⟨1,e303⟩] [])) (.leaf [⟨2,e46⟩,⟨1,e95⟩,⟨1,e200⟩,⟨1,e294⟩] [])) (.leaf [⟨1,e44⟩,⟨1,e46⟩,⟨1,e95⟩,⟨2,e268⟩] [])) (.split e299 (.split e290 .stored (.leaf [⟨1,e36⟩,⟨1,e46⟩,⟨1,e70⟩,⟨1,e290⟩,⟨1,e304⟩] [])) (.leaf [⟨1,e36⟩,⟨1,e46⟩,⟨1,e85⟩,⟨1,e275⟩,⟨1,e299⟩] []))) (.leaf [⟨1,e44⟩,⟨1,e46⟩,⟨2,e258⟩] [])) (.leaf [⟨1,e46⟩,⟨1,e67⟩,⟨1,e77⟩,⟨1,e81⟩,⟨2,e100⟩,⟨4,e199⟩] [])))) (.leaf [⟨1,e57⟩,⟨1,e81⟩,⟨1,e170⟩,⟨1,e304⟩] [])) (.leaf [⟨1,e44⟩,⟨1,e53⟩,⟨3,e266⟩] [])) (.leaf [⟨1,e44⟩,⟨1,e81⟩,⟨2,e228⟩] []))
+private def table : List (Entry scheme) := [m15,m16,m18,m22,m24,m26,m28,m29,m33,m34,m35,m36,m37,m39,m41,m42,m43,m44,m45,m46,m47,m51,m52,m53,m55,m56,m57,m60,m61,m62,m65,m67,m70,m76,m77,m80,m81,m85,m91,m95,m100,m110,m125,m129,m141,m142,m146,m148,m149,m151,m152,m155,m162,m170,m174,m181,m184,m185,m191,m194,m199,m200,m201,m203,m204,m205,m211,m215,m222,m224,m225,m228,m232,m233,m234,m244,m245,m254,m258,m261,m262,m263,m265,m266,m268,m269,m270,m271,m272,m273,m274,m275,m280,m281,m284,m287,m290,m291,m292,m293,m294,m297,m299,m300,m303,m304]
+theorem region2 : Excludes (model scheme) [] [] := by
+  refine verify_initial scheme table [⟨[e290,e299,e258,e199,e170,e266,e228],[e36,e46,e15]⟩] ?_ [] [] tree ?_
+  · intro z hz
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hz
+    subst z; exact region1
+  · decide +kernel
+
+end MMSConjecture.SignBlockN37P20

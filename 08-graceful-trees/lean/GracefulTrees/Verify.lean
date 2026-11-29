@@ -1,0 +1,354 @@
+import GracefulTrees
+import Lean.Elab.Command
+import Lean.Util.CollectAxioms
+
+open GracefulTrees
+#print axioms hello
+#print axioms edgeList
+#print axioms FinTree
+#print axioms FinTree.mk
+#print axioms FinTree.adj
+#print axioms FinTree.symm
+#print axioms FinTree.loopless
+#print axioms FinTree.connected
+#print axioms FinTree.edgeCount_eq
+#print axioms FinTree.edges
+#print axioms FinTree.deg
+#print axioms FinTree.leafCount
+#print axioms FinTree.MaxDegLe
+#print axioms FinTree.IsSpider
+#print axioms FinTree.IsLobster
+#print axioms FinTree.DiameterLe
+#print axioms absDiff
+#print axioms edgeWeight
+#print axioms IsGracefulLabeling
+#print axioms IsGraceful
+
+-- These are proposition definitions. Printing them does not assert them.
+#print axioms Target_FiveLegSpiders
+#print axioms Target_FiveLeafTrees
+#print axioms Target_MaxDegFourLobsters
+#print axioms Target_AllLobsters
+#print axioms Target_DiameterSixTrees
+#print axioms Target_GracefulTreeConjecture
+
+#print axioms RootedPattern.mk
+#print axioms RootedLabeling.mk
+#print axioms FourLeafCore.mk
+#print axioms RootedPattern
+#print axioms RootedPattern.size
+#print axioms RootedPattern.edge
+#print axioms RootedPattern.root
+#print axioms RootedLabeling
+#print axioms RootedLabeling.label
+#print axioms RootedLabeling.inj
+#print axioms RootedLabeling.zero
+#print axioms RootedLabeling.positive
+#print axioms RootedLabeling.distinct
+#print axioms RootedPattern.addLeaf
+#print axioms RootedLabeling.addLeaf
+#print axioms RootedPattern.addPath
+#print axioms RootedLabeling.addPath
+#print axioms RealizesPattern
+#print axioms graceful_of_realizesPattern
+#print axioms graceful_pendant_extension
+#print axioms fourLeafWitnessRows
+#print axioms FourLeafCore
+#print axioms FourLeafCore.bridge
+#print axioms FourLeafCore.a
+#print axioms FourLeafCore.b
+#print axioms FourLeafCore.c
+#print axioms FourLeafCore.d
+#print axioms FourLeafCore.size
+#print axioms FourLeafCore.pattern
+#print axioms FourLeafCore.internal
+#print axioms graceful_four_leaf_core_extension
+#print axioms fourEqualArms
+#print axioms RootedLabeling.atMaximum
+#print axioms graceful_four_equal_arms_and_path
+#print axioms graceful_equal_arms_neighbor_extension
+#print axioms RootedPattern.joinAt
+#print axioms CrossesCut
+#print axioms RootedLabeling.joinAt
+#print axioms graceful_threshold_join
+#print axioms graceful_zero_alpha_join
+#print axioms two_vertex_subdivision_flips_parity
+#print axioms no_fixed_weight_two_vertex_subdivision
+
+#print axioms spider113Internal
+#print axioms no_zero_spider113_internal
+#print axioms FinTree.sum_degrees
+#print axioms FinTree.branchDegrees
+#print axioms FinTree.leaves_eq_excess
+#print axioms FinTree.five_leaf_branch_degrees
+#print axioms RootedPattern.bridge
+#print axioms RootedLabeling.bridge
+#print axioms TipOne
+#print axioms TipOne.extendThree
+#print axioms threeTwoArms
+#print axioms three_two_arms_tip_one
+#print axioms twoTwoArms
+#print axioms two_edge_double_hub
+#print axioms graceful_two_edge_double_hub
+#print axioms threeEqualArms
+#print axioms three_equal_arm_hub_zero
+#print axioms nearEndPath
+#print axioms nearEndAlpha
+#print axioms near_end_crosses
+#print axioms graceful_near_end_join
+#print axioms pathWitnessRow
+#print axioms spiderWitnessRow
+#print axioms junctionPath
+#print axioms threeArmSpider
+#print axioms bounded_junction_alpha
+#print axioms bounded_three_arm_hub_zero
+#print axioms graceful_bounded_five_arm_join
+#print axioms RootedPattern.zeroFirst
+#print axioms RootedLabeling.zeroFirst
+#print axioms graceful_bridge_path_join
+#print axioms graceful_bounded_double_hub
+#print axioms graceful_unit_ends_middle_arm
+
+#print axioms PathArithmetic.Seq
+#print axioms PathArithmetic.weight
+#print axioms PathArithmetic.Good
+#print axioms PathArithmetic.Good.mk
+#print axioms PathArithmetic.Good.bound
+#print axioms PathArithmetic.Good.inj
+#print axioms PathArithmetic.Good.distinct
+#print axioms PathArithmetic.Cross
+#print axioms PathArithmetic.Alpha
+#print axioms PathArithmetic.zig
+#print axioms PathArithmetic.zigGood
+#print axioms PathArithmetic.zigAlpha
+#print axioms PathArithmetic.rev
+#print axioms PathArithmetic.revGood
+#print axioms PathArithmetic.revAlpha
+#print axioms PathArithmetic.comp
+#print axioms PathArithmetic.compGood
+#print axioms PathArithmetic.compAlpha
+#print axioms PathArithmetic.inv
+#print axioms PathArithmetic.invAlpha
+#print axioms PathArithmetic.invGood
+#print axioms PathArithmetic.lift
+#print axioms PathArithmetic.graft
+#print axioms PathArithmetic.Link
+#print axioms PathArithmetic.graftGood
+#print axioms PathArithmetic.graftAlpha
+#print axioms PathArithmetic.oddBlock
+#print axioms PathArithmetic.oddGood
+#print axioms PathArithmetic.oddAlpha
+#print axioms PathArithmetic.alphaStart
+#print axioms PathArithmetic.ordinaryStart
+#print axioms PathArithmetic.Junction
+#print axioms PathArithmetic.junction
+#print axioms alpha_path_prescribed_zero
+#print axioms three_spider_hub_zero
+#print axioms three_arm_hub_zero_with_empty
+#print axioms graceful_double_hub_join
+#print axioms graceful_five_arm_join
+#print axioms FinTree.Chain
+#print axioms FinTree.Chain.mk
+#print axioms FinTree.Chain.vertex
+#print axioms FinTree.Chain.inj
+#print axioms FinTree.Chain.step
+#print axioms FinTree.spanning_chain
+#print axioms FinTree.realizes_of_parent_numbering
+#print axioms FinTree.realizes_path
+#print axioms graceful_max_degree_two
+#print axioms FinTree.StarEmbedding
+#print axioms FinTree.StarEmbedding.mk
+#print axioms FinTree.StarEmbedding.length
+#print axioms FinTree.StarEmbedding.vertex
+#print axioms FinTree.StarEmbedding.atHub
+#print axioms FinTree.StarEmbedding.inj
+#print axioms FinTree.StarEmbedding.step
+#print axioms FinTree.StarEmbedding.Covers
+#print axioms FinTree.spanning_arms
+#print axioms FinTree.extract_spider_arms
+#print axioms FinTree.realizes_spider_join
+#print axioms five_leg_spiders
+#print axioms Solution.five_leg_spiders
+
+#print axioms leftVertex
+#print axioms rightVertex
+#print axioms swapRoot
+#print axioms swapTwice
+#print axioms zero_alpha_join_labeling
+#print axioms PathArithmetic.lastLabel
+#print axioms PathArithmetic.alphaStartEnds
+#print axioms FinTree.frontier
+#print axioms FinTree.three_neighbors
+#print axioms FinTree.StarEmbedding.extend
+#print axioms FinTree.StarEmbedding.sorted
+#print axioms FinTree.chain_between
+#print axioms FinTree.SpineArms
+#print axioms FinTree.SpineArms.mk
+#print axioms FinTree.SpineArms.arms
+#print axioms FinTree.SpineArms.disjoint
+#print axioms FinTree.spanning_spine_arms
+#print axioms FinTree.sorted_spine_arms
+#print axioms FinTree.SpineArms.arm_bound
+#print axioms FinTree.double_hub_spine
+#print axioms FinTree.three_on_chain
+#print axioms FinTree.extract_five_leaf_spine
+#print axioms spinePattern
+#print axioms FinTree.SpineArms.realizes
+#print axioms FinTree.realizes_five_leaf_skeleton
+#print axioms PatternMap
+#print axioms PatternMap.mk
+#print axioms PatternMap.vertex
+#print axioms PatternMap.inj
+#print axioms PatternMap.step
+#print axioms PatternMap.Covers
+#print axioms PatternMap.realizes
+#print axioms PatternMap.addLeaf
+#print axioms PatternMap.along
+#print axioms PatternMap.zeroFirst
+#print axioms PatternMap.join
+#print axioms PatternMap.bridge
+#print axioms TwoShortInternal.parent
+#print axioms TwoShortInternal.wt
+#print axioms TwoShortInternal.cutAt
+#print axioms TwoShortInternal.Valid
+#print axioms TwoShortInternal.Valid.mk
+#print axioms TwoShortInternal.Valid.bound
+#print axioms TwoShortInternal.Valid.inj
+#print axioms TwoShortInternal.Valid.pos
+#print axioms TwoShortInternal.Valid.distinct
+#print axioms TwoShortInternal.Internal
+#print axioms TwoShortInternal.internal
+#print axioms TwoShortInternal.internal_or_tip
+#print axioms two_short_spider
+#print axioms two_short_spider_internal_zero
+#print axioms graceful_mixed_double_hub
+#print axioms graceful_two_degree_three_hubs
+#print axioms four_leaf_trees
+#print axioms graceful_degree_four_three_hubs
+#print axioms double_hub_five_leaf_trees
+#print axioms Solution.four_leaf_trees
+#print axioms Solution.double_hub_five_leaf_trees
+
+#print axioms TwoShortInternal.wtBound
+#print axioms TwoShortInternal.concat
+#print axioms TwoShortInternal.initialBlock
+#print axioms TwoShortInternal.prefixValid
+#print axioms TwoShortInternal.prefixAlpha
+#print axioms TwoShortInternal.extendTip
+#print axioms TwoShortInternal.extendValid
+#print axioms TwoShortInternal.complementValid
+#print axioms TwoShortInternal.Checked
+#print axioms TwoShortInternal.validOf
+#print axioms TwoShortInternal.AlphaChecked
+#print axioms TwoShortInternal.cutOf
+#print axioms TwoShortInternal.One
+#print axioms TwoShortInternal.one
+#print axioms TwoShortInternal.Prescribed
+#print axioms TwoShortInternal.smallTip
+#print axioms TwoShortInternal.prescribedTip
+#print axioms two_ends_bridge
+#print axioms two_ends_middle_zero
+#print axioms graceful_two_ends_middle_arm
+#print axioms graceful_one_two_end_triple
+#print axioms unit_middle_core
+#print axioms unit_middle_core_zero
+#print axioms graceful_unit_middle_triple
+#print axioms PathArithmetic.endpoint_cut_order
+#print axioms PathArithmetic.endpoint_cut_feasible_iff
+#print axioms five_leaf_iff_three_hubs
+#print axioms alpha_attach_long_arm
+#print axioms graceful_long_exterior_triple
+
+#print axioms RootedLabeling.joinAt_crossesCut
+#print axioms unit_middle_core_alpha
+#print axioms long_middle_spider_internal_zero
+#print axioms half_path_exterior_spider_zero
+#print axioms inner_block_spider_internal_zero
+#print axioms prescribed_tip_prefix
+#print axioms short_middle_of_prescribed
+#print axioms alpha_attach_long_arm_labels
+#print axioms direct_spine_of_prescribed
+#print axioms cut_start_spider_tip
+#print axioms exterior_graft_prescribed_tip
+#print axioms residual_internal_zero
+#print axioms prescribed_junction_small
+#print axioms prescribed_junction_reflected
+#print axioms short_middle_spider_zero
+#print axioms short_middle_from_zero_tip
+
+#print axioms EndpointBlock.extend
+#print axioms endpointBlock_of_fits
+#print axioms internal_zero_of_exterior_path
+#print axioms internalThreeSpider_swap
+#print axioms internal_zero_shifted
+#print axioms internal_zero_exterior_prefix
+#print axioms internal_zero_even_family
+#print axioms endpointBlock_short
+#print axioms endpointBlock_one
+#print axioms endpointBlock_zero
+#print axioms shifted_inner_block_spider
+#print axioms exterior_prefix_spider
+#print axioms endpoint_block_join
+#print axioms round_five_residual_internal_zero
+#print axioms prescribed_junction_5_5
+#print axioms prescribed_junction_9_9
+
+#print axioms internal_zero_unit
+#print axioms internal_zero_two_short
+#print axioms internal_zero_long_middle
+#print axioms internal_zero_half_exterior
+#print axioms internal_zero_split
+#print axioms three_spider_internal_zero
+#print axioms FinTree.realizes_triple_hub
+#print axioms TripleHubSpine.realizes_swapped
+#print axioms TripleHubSpine.realizes_reversed
+#print axioms TripleLayout.joinedLayout
+#print axioms TripleLayout.twoEndLayout
+#print axioms three_hubs_of_internal_zero
+#print axioms three_hub_five_leaf_trees
+#print axioms GracefulTrees.Solution.five_leaf_trees
+
+#print axioms Lobster.Step.apply
+#print axioms Lobster.Run.sound
+#print axioms Lobster.fourRows_valid
+#print axioms Lobster.graceful_four_blocks
+#print axioms Lobster.graceful_paired_lobsters
+#print axioms Lobster.graceful_spaced_pairs
+#print axioms Lobster.graceful_compatible_pairs
+#print axioms Lobster.graceful_free_alphabet
+
+#print axioms FinTree.diameter_centers
+#print axioms FinTree.diameter_four_numbering
+#print axioms Transfer.Pool.odd_even_schedule
+#print axioms FinTree.diameter_four_center
+#print axioms FinTree.diameter_five_lobster
+#print axioms Transfer.interval_weights_iff
+#print axioms Transfer.labeling
+#print axioms Solution.graceful_center_split
+#print axioms alpha_branch_leaf_weights_iff
+#print axioms Solution.diameter_three_trees
+#print axioms Solution.diameter_four_trees
+#print axioms double_cherry_center_obstruction
+#print axioms Solution.graceful_height_two_branch_join
+#print axioms Solution.graceful_odd_child_blocks
+#print axioms Solution.graceful_branch_and_ordered_parents
+#print axioms Solution.graceful_odd_three_edge_arms
+#print axioms Solution.graceful_even_three_edge_arms
+#print axioms Solution.graceful_subdivided_double_stars
+
+-- Include private proof terms and generated declarations in the axiom audit.
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut counts : Std.HashMap Name Nat := {}
+  for (name, _) in env.constants.toList do
+    if let some idx := env.getModuleIdxFor? name then
+      let mod := env.header.moduleNames[idx.toNat]!
+      if mod.getRoot == `GracefulTrees then
+        let deps ← Lean.collectAxioms name
+        for dep in deps do
+          unless [`propext, `Classical.choice, `Quot.sound].contains dep do
+            throwError m!"Unexpected axiom {dep} in {name} from {mod}"
+        counts := counts.insert mod (counts.getD mod 0 + 1)
+  for (mod, count) in counts.toList.mergeSort (fun a b => a.1.toString ≤ b.1.toString) do
+    logInfo m!"Audited {count} declarations in {mod}"

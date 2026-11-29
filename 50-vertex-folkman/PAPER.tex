@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanid}[1]{\texttt{#1}}
+\emergencystretch=1.5em
+
+\title{Kernel-Verified Vertex Folkman Bounds in Lean~4\\
+and the Exact Circulant Minimum for $F_v(3,3,3;4)$}
+\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For integers $a_1,\dots,a_r \ge 2$ and $q > \max_i a_i$, the \emph{vertex Folkman number} $F_v(a_1,\dots,a_r; q)$ is the smallest order of a $K_q$-free simple graph $G$ such that every $r$-coloring of $V(G)$ contains a monochromatic $K_{a_i}$ in some color~$i$. Using a pure-standard-library Lean~4.34.0 branching-refutation checker with symmetry-invariant staged lemmas (zero Mathlib, zero \leanid{sorry}, zero \leanid{native\_\allowbreak decide}, independently replayed by \leanid{leanchecker} across $202$ declarations), we formally verify four explicit witness graphs establishing
+\[
+  F_v(3,3;4) \le 14, \qquad
+  F_v(3,3,3;4) \le 51, \qquad
+  F_v(4,4;5) \le 23,
+\]
+together with an independently enumerated $61$-vertex $K_4$-free circulant witnessing $F_v^{\mathrm{circ}}(3,3,3;4) \le 61$. We emphasize priority and scope transparency: the $51$-vertex three-color witness (House of Graphs~54024, improving Deng--Liang--Shao--Xu's 2013 bound of~$66$) was reported by Hassan, Radziszowski, and Van Overberghe in May~2026, while the $14$- and $23$-vertex graphs reproduce the classical constructions of Xu--Liang--Radziszowski and Xu--Luo--Shao (2010). Our contributions are end-to-end kernel-verified Lean~4 proofs for all four graphs, an exact circulant characterization showing that $61$ is the smallest order of a $K_4$-free circulant arrowing $(3,3,3)^v$ (upper bound kernel-verified in Lean~4; exclusion of orders $4 \le n \le 60$ established computationally across $313{,}444$ maximal distance masks with an independent CaDiCaL SAT coverage certificate), and extensive structured negative searches at orders $n = 50$ and $n = 22$ yielding a $22$-vertex $K_5$-free near-witness with only $141$ avoiding $2$-colorings up to color swap.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Write $G \to (a_1,\dots,a_r)^v$ when every vertex coloring $c : V(G) \to \{1,\dots,r\}$ produces a clique of order $a_i$ whose vertices all receive color~$i$, for some $i \in \{1,\dots,r\}$. Folkman~\cite{Folkman1970} proved that for all $a_1,\dots,a_r \ge 2$ and $q > \max_i a_i$, there exists a $K_q$-free graph $G$ satisfying $G \to (a_1,\dots,a_r)^v$; the smallest order of such a graph is the vertex Folkman number $F_v(a_1,\dots,a_r; q)$.
+
+Three flagship instances occupy the literature on small vertex Folkman numbers:
+\begin{itemize}[nosep]
+  \item \textbf{Two-color triangles ($F_v(3,3;4) = 14$):} Piwakowski, Radziszowski, and Urba\'nski~\cite{PRU1999} established the exact value $14$; an explicit $14$-vertex witness ($G_a$, $48$ edges, $41$ triangles) appears in Xu, Liang, and Radziszowski~\cite{XLR2018}.
+  \item \textbf{Three-color triangles ($F_v(3,3,3;4) \le 51$):} Deng, Liang, Shao, and Xu~\cite{DLSX2013} obtained $F_v(3,3,3;4) \le 66$ in 2013 via an induced subgraph of a $91$-vertex circulant. On 15~May~2026, Hassan, Radziszowski, and Van Overberghe~\cite{HRV2026} lowered this upper bound to $51$ via a $K_4$-free graph on three cyclic blocks of $17$ vertices (House of Graphs~54024, Table~4 of~\cite{HRV2026}).
+  \item \textbf{Two-color four-cliques ($19 \le F_v(4,4;5) \le 23$):} Xu, Luo, and Shao~\cite{XLS2010} proved $F_v(4,4;5) \le 23$ via a $23$-vertex $K_5$-free graph (improving Nenov's earlier bound of~$35$), while Bikov and Nenov~\cite{BN2017} established the lower bound $F_v(4,4;5) \ge 19$ via $F_v(2,2,2,4;5)$.
+\end{itemize}
+
+\paragraph{Honest scope and provenance.}
+No new general numerical upper bound improves upon $51$ for $F_v(3,3,3;4)$ or $23$ for $F_v(4,4;5)$ in this work. The frozen repository milestones \leanid{Target\_\allowbreak Fv3334\_\allowbreak Beat66}, \leanid{Le60}, and \leanid{Le55} are discharged by formally verifying the May~2026 graph HoG~54024 inside Lean~4, while \leanid{Target\_\allowbreak Fv3334\_\allowbreak Le50} and all targets below $23$ for $F_v(4,4;5)$ remain open. Alongside formalizing all three published bounds ($14$, $51$, $23$) inside the Lean~4 kernel, our independent cyclic enumeration constructs and kernel-verifies a $61$-vertex circulant witness for $(3,3,3)^v$ and computationally excludes all circulants of order $n \le 60$.
+
+\section{Four Kernel-Verified Witness Graphs}
+\label{sec:witnesses}
+
+Table~\ref{tab:witnesses} collects the four explicit finite graphs formally verified in \leanid{VertexFolkman.\allowbreak Solution}. Each graph is stored as decimal adjacency bitmasks in \leanid{data/\allowbreak graphN.txt} (where bit~$0$ encodes vertex~$0$) and compiled into balanced lookup trees in Lean~4.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Four vertex Folkman witness graphs kernel-verified in pure-stdlib Lean~4.34.0.}
+\label{tab:witnesses}
+\begin{tabular}{@{}rrrrlll@{}}
+\toprule
+Order & Edges & Target Cliques & Forbidden & Forced & Lean Theorem & Provenance \\
+\midrule
+$14$ & $48$  & $41$ $K_3$'s  & $K_4$ & $(3,3)^v$   & \leanid{fv334Upper14}  & Graph $G_a$~\cite{XLR2018} \\
+$51$ & $493$ & $918$ $K_3$'s & $K_4$ & $(3,3,3)^v$ & \leanid{fv3334Upper51} & HoG 54024~\cite{HRV2026} (May~2026) \\
+$61$ & $671$ & $1{,}342$ $K_3$'s & $K_4$ & $(3,3,3)^v$ & \leanid{fv3334Upper61} & Independent circulant (Sec.~\ref{sec:circulant}) \\
+$23$ & $161$ & $253$ $K_4$'s & $K_5$ & $(4,4)^v$   & \leanid{fv445Upper23}  & Circulant $\cong$ Fig.~3~\cite{XLS2010} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Formal Witness Bounds, \leanid{VertexFolkman.\allowbreak Solution}]
+\label{thm:four-witnesses}
+All four explicit graphs in Table~\ref{tab:witnesses} are loopless, symmetric, satisfy their stated clique-exclusion predicates (\leanid{IsK4Free} or \leanid{IsK5Free}), and satisfy their stated vertex-arrowing predicates (\leanid{VertexArrows2Triangles}, \leanid{VertexArrows3Triangles}, or \leanid{VertexArrows2K4}). In particular, the Lean~4 kernel proves unconditionally:
+\[
+  F_v(3,3;4) \le 14, \qquad
+  F_v(3,3,3;4) \le 51, \qquad
+  F_v^{\mathrm{circ}}(3,3,3;4) \le 61, \qquad
+  F_v(4,4;5) \le 23.
+\]
+\end{theorem}
+
+\paragraph{Explicit isomorphisms and representations.}
+For the $23$-vertex witness, our Lean proof represents the graph as the circulant on $\mathbb{Z}_{23}$ with circular distance set $\{1,3,4,5,6,7,9\}$; mapping the consecutive rows of Figure~3 in~\cite{XLS2010} to zero-based indices via
+\[
+  (0, 20, 3, 4, 19, 1, 22, 6, 17, 5, 18, 14, 9, 16, 7, 2, 21, 13, 10, 15, 8, 11, 12)
+\]
+gives an explicit graph isomorphism. For HoG~54024 on $51$ vertices, relabeling the House of Graphs adjacency list into three cyclic blocks of $17$ vertices (recorded explicitly in \leanid{RESULTS.md}) exhibits a simultaneous period-$17$ rotational automorphism that drives the staged Lean refutation proof below.
+
+\section{Verified Bitmask Refutation and Symmetry-Staged Lemmas}
+\label{sec:refutation}
+
+Directly enumerating $3^{51}$ or $3^{61}$ vertex colorings inside a proof assistant is impossible, whereas trusting an external SAT solver without proof checking would introduce an unverified oracle. We bridge this gap with a small, self-contained verified refutation kernel in \leanid{VertexFolkman/\allowbreak Refutation.lean}, \leanid{ColorModel.lean}, and \leanid{RowGraph.lean}.
+
+\subsection{Bit-Row Graphs and Clique-Freeness}
+
+Each finite simple graph on $\mathrm{Fin}\,n$ is represented by a table \leanid{row : Nat -> Nat} whose $v$-th natural number stores the adjacency bitmask of vertex~$v$, wrapped via \leanid{ofRows} with kernel-checked looplessness and symmetry proofs. For $K_4$-freeness, lemma \leanid{RowGraph.noFour} proves that if every adjacent triple $(a,b,c)$ satisfies \leanid{row a \&\&\& row b \&\&\& row c = 0} (empty common neighborhood), then \leanid{IsK4Free} holds; \leanid{Proof23.lean} proves \leanid{IsK5Free} identically by checking empty common neighborhood on every $K_4$. All four clique-freeness obligations are discharged cleanly by \leanid{decide +kernel}.
+
+\subsection{Preorder Refutation Checker and Soundness}
+
+Encode the literal ``vertex $v$ has color $c \in \{0,1,2\}$'' as bit $3v + c$ of a natural-number bitmask~$s$. Given an interpretation $p : \mathbb{N} \to \mathrm{Prop}$, define $\mathrm{Holds}(p, s) \iff \forall i,\ s.\mathrm{testBit}(i) = \mathrm{true} \to p(i)$, and call $p$ a \leanid{Model} for forbidden bitmask table \leanid{bad} when every vertex takes an admissible color ($c \in \{0,1\}$ for $2$-colorings, $c \in \{0,1,2\}$ for $3$-colorings) and $\neg \mathrm{Holds}(p, \mathrm{bad}(j))$ for every index~$j$.
+
+A compact preorder proof trace is packed as a single natural number \leanid{code} of $12$-bit opcodes (with $1$ marking end-of-trace and $0$ signaling failure). At each step with remaining fuel $d + 1$ and active assignment mask~$s$, \leanid{Refutation.check} extracts $\mathrm{op} = \mathrm{code} \bmod 4096$ and $\mathrm{tail} = \mathrm{code} \gg 12$:
+\begin{itemize}[nosep]
+  \item \textbf{Branch node ($\mathrm{op} < n$):} Set bit $3\cdot \mathrm{op} + c$ via \leanid{put} and recursively verify one subtrace per available color $c \in \{0,1\}$ (or $\{0,1,2\}$), threading the remaining opcode stream from each branch to the next.
+  \item \textbf{Conflict leaf ($\mathrm{op} \ge n$):} Look up forbidden mask $m = \mathrm{bad}(\mathrm{op} - n)$ and check bitwise inclusion $m \mathbin{\&} s = m$; if every literal of $m$ is active in~$s$, return \leanid{tail}, else fail ($0$).
+\end{itemize}
+
+\begin{lemma}[Soundness of the Refutation Checker, \leanid{Refutation.check\_sound}]
+\label{lem:sound}
+If $p$ satisfies \leanid{Model n three bad p} and $\mathrm{Holds}(p, s)$, then \leanid{check n three bad d s code = 0} for every fuel $d$ and trace \leanid{code}. Consequently (\leanid{Refutation.byTrace}), whenever kernel reduction verifies \leanid{check n three bad d s code = 1}, no avoiding model extends~$s$ (\leanid{Rejected n three bad s}).
+\end{lemma}
+
+The proof is a $25$-line structural induction on~$d$ using \leanid{holds\_\allowbreak put} and \leanid{holds\_\allowbreak subset}. Large traces are split at top-level branches into separate leaf theorems verified by \leanid{decide +kernel} and reassembled using the $3$-way branch combinator \leanid{Refutation.fork3}.
+
+\subsection{Symmetry-Staged Rotational Lemma Deduction}
+
+For $n = 14$ ($41$ triangles) and $n = 23$ ($253$ four-cliques), a single refutation trace citing only graph cliques suffices directly. For $n = 51$ and $n = 61$, naive tree refutations would be impractically large. In \leanid{ColorModel.lean}, we exploit two symmetries of any avoiding $3$-coloring $f : \mathbb{N} \to \{0,1,2\}$:
+\begin{enumerate}[nosep]
+  \item \textbf{Block-cyclic rotation:} Define $\mathrm{rotate}(P, r, v) = \lfloor v/P \rfloor P + (v \bmod P + r) \bmod P$ (with period $P = 17$ for HoG~54024 and $P = 61$ for the circulant). Every graph triangle remains a graph triangle under all $P$ rotations.
+  \item \textbf{Color swapping:} Swapping color $0$ with $c \in \{0,1,2\}$ maps any avoiding coloring to an avoiding coloring, allowing a single refutation trace starting from monochromatic color-$0$ assumption \leanid{start t} on a triple $t = (a,b,c)$ (or pair when $b = c$) to refute \emph{all three} monochromatic colors simultaneously via \leanid{start\_\allowbreak holds} and \leanid{model\_\allowbreak of}.
+\end{enumerate}
+Invoking \leanid{add\_\allowbreak family}, once a short trace proves that a new pair or triple $t$ cannot be monochromatic under the current forbidden table \leanid{tab} (capacity $\mathrm{cap}$), all $P$ cyclic rotations of $t$ are appended to the forbidden table ($\mathrm{cap} \mapsto \mathrm{cap} + P$) for use in subsequent stages:
+\begin{itemize}[nosep]
+  \item \textbf{Order $51$ (\leanid{Proof51.lean}):} Begins with $918$ triangles ($P = 17$), proves $13$ intermediate rotational lemmas (expanding the forbidden table to $918 + 13 \cdot 17 = 1{,}139$ triples), and concludes with a root trace split via \leanid{fork3}, totaling $515{,}183$ instructions across all traces.
+  \item \textbf{Order $61$ (\leanid{Proof61.lean}):} Begins with $1{,}342$ triangles ($P = 61$), proves $14$ intermediate rotational lemmas (expanding the forbidden table to $1{,}342 + 14 \cdot 61 = 2{,}196$ triples, indexed via \leanid{unmap}/\leanid{decode14}), and concludes via \leanid{fork3}, totaling $207{,}915$ instructions.
+\end{itemize}
+Every external search tool, SAT solver, and C++ certificate generator sits strictly outside the trusted kernel base: Lean verifies only the final graph adjacency rows, clique tables, and refutation opcodes.
+
+\section{Exact Minimum Order of a Three-Color Circulant}
+\label{sec:circulant}
+
+For $D \subseteq \{1,\dots,\lfloor n/2 \rfloor\}$, let $C(n, D)$ be the circulant graph on $\mathbb{Z}_n$ joining $i \ne j$ whenever $\min(|i-j|, n - |i-j|) \in D$ (allowing the antipodal distance $n/2$ at even~$n$). Let $F_v^{\mathrm{circ}}(3,3,3;4)$ denote the least order $n$ for which some $K_4$-free circulant $C(n, D)$ satisfies $C(n, D) \to (3,3,3)^v$.
+
+\begin{proposition}[Exact Circulant Minimum; Hybrid Verification]
+\label{prop:circulant}
+The smallest order of a $K_4$-free circulant graph arrowing $(3,3,3)^v$ is
+\[
+  F_v^{\mathrm{circ}}(3,3,3;4) = 61.
+\]
+The upper bound $F_v^{\mathrm{circ}}(3,3,3;4) \le 61$ is formally verified inside the Lean~4 kernel (\leanid{fv3334Upper61} and \leanid{Witness61.byDistance}); the matching lower bound $n \ge 61$ is a computational result established by exhaustive mask enumeration and an independent SAT coverage test.
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound ($n = 61$, Lean~4 kernel):} Take the $11$-distance connection set
+\[
+  D_{61} = \{1, 2, 5, 6, 12, 14, 20, 22, 23, 25, 29\} \subset \{1,\dots,30\},
+\]
+whose full symmetric bitmask on $\mathbb{Z}_{61}$ is $1{,}838{,}175{,}432{,}664{,}436{,}838$. Theorem \leanid{Witness61.\allowbreak byDistance} proves inside Lean~4 that \leanid{Witness61.graph} agrees identically with $C(61, D_{61})$, while \leanid{Witness61.free} and \leanid{Witness61.arrows} prove $K_4$-freeness ($671$ edges, $1{,}342$ triangles) and $C(61, D_{61}) \to (3,3,3)^v$.
+
+\emph{Lower bound ($n \le 60$, computational):} Orders $n \le 3$ are trivially $3$-colorable without monochromatic triangles by giving all vertices distinct colors. By monotonicity, any triangle-avoiding $3$-coloring of $C(n, D')$ remains valid on every subgraph $C(n, D)$ with $D \subseteq D'$, so it suffices to cover all $K_4$-free distance sets by colorable maximal ones.
+
+Across all $57$ orders $4 \le n \le 60$, our C++20 enumerator (\leanid{scripts/\allowbreak cayley333.cpp}) enumerated all $313{,}444$ maximal $K_4$-free distance masks $D'$ and recorded an explicit triangle-avoiding $3$-coloring for every single one. An independent validator (\leanid{scripts/\allowbreak validate\_\allowbreak colors.cpp}) verified every color class directly against $C(n, D')$. Finally, an independent SAT coverage checker (\leanid{scripts/\allowbreak cover\_\allowbreak cyclic.py}) introduced Boolean variables $x_d$ ($1 \le d \le \lfloor n/2 \rfloor$), imposed $\bigvee_{d \in S} \neg x_d$ for the distance multiset $S$ of every $4$-tuple containing vertex~$0$ (sufficient by cyclic translation to forbid all $K_4$'s), and imposed $\bigvee_{d \notin D'} x_d$ for each validated mask~$D'$. CaDiCaL returned \texttt{UNSAT} at every single order $4 \le n \le 60$, proving that no $K_4$-free circulant of order $\le 60$ misses the validated $3$-colorable masks.
+\end{proof}
+
+\paragraph{Structure at order $61$ and beyond.}
+The cyclic enumeration continued through order~$65$. At order $61$, exactly $63$ maximal $K_4$-free distance masks arrow $(3,3,3)^v$, collapsing into three orbits under multiplication by units in $\mathbb{Z}_{61}^\times$. Two of these three orbit representatives become $3$-colorable after deleting any single vertex, whereas greedy vertex deletion on the third representative reaches a $59$-vertex $K_4$-free arrowing subgraph (exploratory, not separately formalized in Lean~4). We make no claim of publication priority for the circulant minimum $61$, and formalizing the lower bound $n \ge 61$ in Lean~4 remains open.
+
+\section{Structured and Randomized Searches Below $51$ and $23$}
+\label{sec:searches}
+
+To test whether smaller general witnesses exist near HoG~54024 ($n = 51$) or $G_{23}$ ($n = 23$), we conducted systematic exact-neighborhood SAT searches and large-scale C++20 mutation trials (all computational; none yield global lower bounds).
+
+\paragraph{Three-color triangles ($n \le 50$).}
+\begin{itemize}[nosep]
+  \item \textbf{Exhaustive $2$-delete / $1$-add neighborhood around HoG~54024:} Every single-vertex deletion from HoG~54024 admits an avoiding $3$-coloring. More strongly, deleting \emph{any} pair of vertices from HoG~54024 ($1{,}275$ pairs collapsing into $75$ rotational orbits), adding \emph{any} $K_4$-free subset of edges among the $49$ surviving vertices ($99$ distinct labeled core cases), and adjoining one new vertex with \emph{any} triangle-free neighborhood yielded zero $50$-vertex witnesses. For each $49$-vertex core, an iterative CEGAR SAT loop (\leanid{scripts/\allowbreak neighborhood333.py}) demanded that the new vertex's neighborhood contain a monochromatic edge of every color for each discovered avoiding $3$-coloring until exhausting all admissible neighborhoods.
+  \item \textbf{Further trials:} $2{,}100$ puncture, edge-removal, and greedy re-saturation trials yielded avoiding colorings; $70{,}000$ sampled maximal dihedral Cayley graphs across even orders $50$--$62$ were all $3$-colorable; and a $2$-new-vertex SAT search on $60$ selected $48$-vertex cores hit its conflict budget in all $60$ cases (leaving those $60$ cores unresolved).
+\end{itemize}
+
+\paragraph{Two-color four-cliques ($n \le 22$).}
+\begin{itemize}[nosep]
+  \item \textbf{Exhaustive $3 \times 7$ block-circulant extensions at order $22$:} Our enumerator (\leanid{scripts/\allowbreak blocks7.cpp}, \leanid{scripts/\allowbreak extension445.cpp}) tested \emph{all} $22$-vertex graphs containing an induced $21$-vertex core on three cyclic blocks of $7$ vertices under a common rotation, with an \emph{arbitrary} neighborhood for the $22$-nd vertex. Across $6{,}144{,}000$ symmetry-reduced core templates, $2{,}575{,}034$ were $K_5$-free, and $13{,}109$ forced a red $K_3$ or blue $K_4$ in every $2$-coloring (every other core extends immediately by a red $22$-nd vertex). Exhaustive triangle-branching neighborhood search ruled out all $13{,}109$ eligible cores; as a positive control, the exact same algorithm reconstructs $G_{23}$ from $22$ of its vertices.
+  \item \textbf{Two-block cyclic and $G_{23}$ edit neighborhoods:} Exhaustive enumeration over equal two-block cyclic templates ruled out all $99{,}264$ templates ($47{,}633$ $K_5$-free) at order~$22$ and all $57{,}024$ templates ($25{,}665$ $K_5$-free) at order~$20$. On $G_{23}$, removing any $3$ vertices and adding $2$ with arbitrary incident edges was exhausted across all $77$ deletion orbits with zero $22$-vertex witnesses (removing $4$ and adding $3$ hit the conflict budget across all $385$ orbits).
+  \item \textbf{Near-witness on $22$ vertices:} Across $125{,}000$ local-search mutations at order~$22$ ($60{,}000$ at $21$, $40{,}000$ at $20$) plus $63{,}400$ single-vertex neighborhood trials, the tightest $K_5$-free $22$-vertex graph found (\leanid{data/\allowbreak near22.txt}) admits exactly $141$ avoiding $2$-colorings up to color swap (confirmed by direct subset enumeration, with one avoiding red class $\{0,1,3,5,6,8,9,10,12,13\}$), and all $231$ ways to delete two vertices and add two with arbitrary incident edges were also exhausted without producing a witness.
+\end{itemize}
+
+\section{Lean~4 Formalization Audit and Reproducibility}
+\label{sec:audit}
+
+The entire formal development compiles under pinned Lean~4.34.0 using solely the core Lean standard library (zero Mathlib) and is verified end-to-end by \leanid{scripts/\allowbreak verify.sh}:
+\begin{itemize}[nosep]
+  \item \textbf{Frozen specifications:} \leanid{Defs.lean} and \leanid{Targets.lean} under \leanid{lean/\allowbreak VertexFolkman/} are verified byte-identical to baseline commit \texttt{9efb28a}.
+  \item \textbf{Zero forbidden tokens:} Scanning all $15$ \texttt{.lean} files confirms zero occurrences of \leanid{sorry}, \leanid{admit}, \leanid{axiom}, \leanid{native\_\allowbreak decide}, \leanid{implemented\_\allowbreak by}, \leanid{extern}, \leanid{unsafe}, \leanid{partial}, \leanid{Lean.\allowbreak ofReduceBool}, or \leanid{Lean.\allowbreak trustCompiler}.
+  \item \textbf{Build, axiom audit, and \leanid{leanchecker}:} \texttt{lake build} succeeds cleanly; \texttt{lake env lean Verify.lean} audits all $202$ declarations under \leanid{VertexFolkman} strictly against \leanid{propext}, \leanid{Classical.\allowbreak choice}, and \leanid{Quot.\allowbreak sound}; and both \texttt{lake env leanchecker VertexFolkman.\allowbreak Solution} and \texttt{lake env leanchecker -v VertexFolkman} exit~$0$.
+  \item \textbf{Exported verified theorems:} \leanid{fv334Upper14}, \leanid{calibration}, \leanid{fv3334Upper51}, \leanid{fv3334Upper61} (together with \leanid{Witness61.\allowbreak byDistance}), \leanid{beat66}, \leanid{le60}, \leanid{le55}, and \leanid{fv445Upper23}.
+  \item \textbf{Deterministic certificate regeneration:} Running \leanid{scripts/\allowbreak regenerate.\allowbreak sh} rebuilds all seven generated Lean data and proof modules from the four adjacency row files in \leanid{data/} byte-for-byte identically; \leanid{scripts/\allowbreak searches.\allowbreak sh} replays all computational exclusions and searches.
+\end{itemize}
+
+\begin{thebibliography}{9}\small
+
+\bibitem{BN2017}
+A.~Bikov and N.~Nenov,
+\emph{On the vertex Folkman number $F_v(2,2,2,4;5)$},
+Ann.\ Sofia Univ.\ Fac.\ Math.\ Inform.\ \textbf{104} (2017), 39--53.
+
+\bibitem{DLSX2013}
+Z.~Deng, M.~Liang, Z.~Shao, and X.~Xu,
+\emph{Upper bounds for some vertex Folkman numbers},
+Ars Combin.\ \textbf{112} (2013), 365--376 (Section~3.1).
+
+\bibitem{Folkman1970}
+J.~Folkman,
+\emph{Graphs with monochromatic complete subgraphs in every edge coloring},
+SIAM J.\ Appl.\ Math.\ \textbf{18} (1970), 19--24.
+
+\bibitem{HRV2026}
+Z.~R.~Hassan, S.~Radziszowski, and S.~Van Overberghe,
+\emph{On small Folkman graphs arrowing $K_2$ or $K_3$},
+arXiv:2605.16542 (15~May~2026), Table~4 and House of Graphs~54024.
+
+\bibitem{PRU1999}
+K.~Piwakowski, S.~Radziszowski, and S.~Urba\'nski,
+\emph{Computation of the Folkman number $F_e(3,3;5)$},
+J.\ Graph Theory \textbf{32} (1999), 41--49.
+
+\bibitem{XLR2018}
+X.~Xu, M.~Liang, and S.~Radziszowski,
+\emph{A note on upper bounds for some generalized Folkman numbers},
+Discuss.\ Math.\ Graph Theory (Figure~A, graph~$G_a$).
+
+\bibitem{XLS2010}
+X.~Xu, H.~Luo, and Z.~Shao,
+\emph{Upper and lower bounds for $F_v(4,4;5)$},
+Electron.\ J.\ Combin.\ \textbf{17} (2010), Note~N34, Figure~3.
+
+\end{thebibliography}
+
+\end{document}
