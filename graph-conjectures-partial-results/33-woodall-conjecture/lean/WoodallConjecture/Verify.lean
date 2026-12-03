@@ -1,0 +1,13 @@
+import WoodallConjecture.Solution
+
+#print axioms WoodallConjecture.ArcList.index_of_mem
+#print axioms WoodallConjecture.ArcList.listed_size
+#print axioms WoodallConjecture.sourceSink_reduction
+#print axioms WoodallConjecture.simple_equivalence
+#print axioms WoodallConjecture.general_simple_equivalence
+#print axioms WoodallConjecture.woodall_two
+#print axioms WoodallConjecture.three_of_deletable_dijoin
+#print axioms WoodallConjecture.sixFlow_split_at_thirteen
+#print axioms WoodallConjecture.three_at_thirteen_of_flow_and_oneSide
+#print axioms WoodallConjecture.minDicut_contractPair
+#print axioms WoodallConjecture.packing_contract_parallel

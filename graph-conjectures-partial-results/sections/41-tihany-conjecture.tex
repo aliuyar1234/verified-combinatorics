@@ -1,0 +1,28 @@
+\section{The Erd\H{o}s--Lov\'asz Tihany Conjecture}\label{sec:41-tihany-conjecture}
+
+\paragraph{Problem.}
+The Erd\H{o}s--Lov\'asz Tihany conjecture (1968; Erd\H{o}s Problem~\#628, \url{https://www.erdosproblems.com/628}) states that for all $s, t \ge 2$, every graph $G$ with $\chi(G) \ge s+t-1$ and $\omega(G) \le s+t-2$ has two vertex-disjoint induced subgraphs with chromatic numbers at least $s$ and $t$. Brown and Jung proved $(3,3)$ \cite{41-tihany-conjecture-BJ1969}, and Stiebitz proved $(3,5)$ in 1988. Balogh, Kostochka, Prince and Stiebitz settled quasi-line graphs and graphs of independence number two \cite{41-tihany-conjecture-BKPS2009}. Kawarabayashi, Pedersen and Toft proved the triangle-free splitting and studied double-critical graphs \cite{41-tihany-conjecture-KPT2010,41-tihany-conjecture-KPT2011}. Longbrake and Tariq treat further claw-free cases \cite{41-tihany-conjecture-LT2024}, and Song covers all even-hole-free graphs \cite{41-tihany-conjecture-Song2026}. The smallest open cases are $(2,5)$ and, with $s,t \ge 3$, $(4,4)$ and $(3,6)$.
+
+The frozen \code{Targets.lean} defines \code{Target_Tihany s t} with headline targets \code{Target_Tihany_44}, \code{Target_Tihany_36}, their negations and \code{Target_Tihany_All}, the calibrations \code{Target_Tihany_33} and \code{Target_Tihany_35}, and the milestones \code{Target_Tihany_44_WithK4} and \code{Target_Tihany_44_WithK5}.
+
+\paragraph{Lean results.}
+Status: \emph{checked by a local Lean build}. All names are in \code{Tihany.Solution}.
+\begin{itemize}
+  \item \textbf{Known cases.} \code{tihany_33} and \code{tihany_35} formalize the Brown--Jung and Stiebitz cases; the proof of $(3,5)$ follows the four-clique chain argument of Longbrake and Tariq \cite[Theorem~3.1]{41-tihany-conjecture-LT2024}. \code{tihany_44_withK4}, \code{tihany_44_withK5} and \code{tihany_36_withK6} prove the high-clique milestones through Stiebitz's clique-exchange lemma (\code{split_of_two_cliques}).
+  \item \textbf{General odd-wheel splitting.} \code{generalized_odd_wheel_split}: if $s \ge 3$, $t \ge 2$, $G$ is $K_s$-free with $\chi(G) \ge s+t-1$, and the common neighbourhood of some $(s-3)$-clique is not bipartite, then $G$ splits. The case $s = 3$ is the triangle-free theorem of Kawarabayashi, Pedersen and Toft.
+  \item \textbf{Antihole splitting.} \code{split_of_seven_antihole} and \code{clique_antihole_split} split off an induced $\overline{C_7}$, alone or joined to a clique, in every locally bipartite graph at the corresponding threshold; the kernel checks eight rainbow-transversal certificates.
+  \item \textbf{The $(4,4)$ case.} \code{tihany_44_reduction} proves that \code{Target_Tihany_44} is equivalent to its restriction to exactly $7$-chromatic $K_4$-free graphs, and \code{tihany_44_local_reduction} sharpens this to exactly $7$-chromatic locally bipartite graphs with no induced $\overline{C_7}$. In any counterexample every vertex $v$ has $N(v)$ $2$-colorable and $N[v]$ $3$-colorable (\code{locally_bipartite_of_tihany_44_counterexample}, \code{closed_neighborhood_44}), and $G - N[v]$ needs at least five colors (\code{antineighborhood_44}).
+  \item \textbf{The $(3,6)$ case.} \code{tihany_36_reduction} reduces it to exactly $8$-chromatic graphs with $\omega \in \{4,5\}$. \code{order_at_least_twenty_five_36} proves that a counterexample with $\omega = 4$ has at least $25$ vertices (improving the bound $24$ of \code{order_at_least_twenty_four_36}), and \code{triangle_link_bipartite_36} shows that every triangle of a counterexample has a bipartite common neighbourhood.
+  \item \textbf{The $(2,5)$ case.} \code{tihany_25_reduction} reduces it to exactly $6$-chromatic graphs with $\omega \in \{3,4\}$; \code{double_critical_six_iff}, \code{edge_deletion_lower_six} and \code{edge_link_bipartite_25} establish the double-critical structure and bipartite edge links of a counterexample.
+  \item \textbf{Tools.} \code{kempe_common_neighbors} (Kempe exchange at a clique), \code{split_of_independence_bound} (a split whenever $n \ge (s+t-2)\alpha + 2$), and the critical-subgraph lemmas \code{exists_critical_on} and \code{critical_min_degree}.
+\end{itemize}
+Within the sources we checked, including Illingworth's classification of four-neighbour attachments to $\overline{C_7}$ in locally bipartite graphs \cite[\S3.1]{41-tihany-conjecture-Illingworth}, we found no prior statement of the general odd-wheel splitting theorem, the antihole splitting theorem or the $25$-vertex bound.
+
+\paragraph{Argued on paper, not machine-checked.}
+A $(4,4)$ counterexample has at least $21$ vertices. The argument combines \code{tihany_44_local_reduction} with Lathrop and Radziszowski's classification of the two smallest $K_4$-free $6$-chromatic graphs (\url{https://cs.rit.edu/~spr/PUBL/paper63.pdf}) and Brooks' theorem \cite{Brooks1941}.
+
+\paragraph{Computation outside Lean.}
+SAT computations exclude the $(3,6)$ branch with $\omega = 5$ through order $20$ (all $94$ feasible anchored inventories) and every $(2,5)$ counterexample through order $16$. Exhaustive \code{geng} censuses find no counterexample on up to $13$ vertices for $(4,4)$ and up to $12$ for $(3,6)$. SAT-verified $(4,4)$ splits exist in all $2{,}590$ third Mycielski lifts of the locally bipartite $4$-critical cores through order $10$, a $(3,6)$ split exists in the $32$-vertex join of two Clebsch graphs, and searches over about $18{,}500$ structured graphs per target (circulant, Mycielski, Haj\'os, Kneser and mutated families) find no counterexample.
+
+\paragraph{Open.}
+\code{Target_Tihany_44}, \code{Target_Tihany_36}, their negations, \code{Target_Tihany_All} and the $(2,5)$ case remain open.

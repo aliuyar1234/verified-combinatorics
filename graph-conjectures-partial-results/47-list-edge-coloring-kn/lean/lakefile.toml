@@ -1,0 +1,7 @@
+name = "ListEdgeKn"
+version = "0.1.0"
+defaultTargets = ["ListEdgeKn"]
+
+[[lean_lib]]
+name = "ListEdgeKn"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

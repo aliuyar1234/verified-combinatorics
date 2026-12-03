@@ -1,23 +1,19 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{hyperref}
-\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue,
-  citecolor=blue,
-  urlcolor=blue
-}
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -27,66 +23,77 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\leanid}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{Improving the Edge Folkman Number $F_e(3,3;4)$ to at Most $652$\\
-via Exact Integer Spectral Rigidity and Formal Lean~4 Reduction}
-\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
-\date{November 2026}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{$F_e(3,3;4) \le 652$: A Computer-Assisted Proof by Exact Integer Spectral Rigidity with a Lean~4 Reduction}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-The edge Folkman number $F_e(3,3;4)$ is the smallest order of a $K_4$-free simple graph $G$ such that every $2$-coloring of $E(G)$ contains a monochromatic triangle. Since 2012, the best published upper bound has stood at $F_e(3,3;4) \le 786$ (Lange, Radziszowski, and Xu, using an apex extension of Lu's $785$-vertex circulant; still cited as the record in June~2026). We construct a sequence of punctured $K_4$-free subgraphs of the $786$-vertex graph culminating in an explicit $652$-vertex graph ($42{,}103$ edges and $244{,}429$ triangles) that improves the upper bound by $134$ vertices to
+The edge Folkman number $F_e(3,3;4)$ is the smallest order of a $K_4$-free simple graph $G$ such that every $2$-coloring of $E(G)$ contains a monochromatic triangle. The best published upper bound is $F_e(3,3;4) \le 786$, due to Lange, Radziszowski and Xu (2012 preprint, 2014 journal version), who added an apex vertex to a $785$-vertex circulant from Lu's family; recent preprints still give $786$ as the best known upper bound. We lower it to
 \[
   F_e(3,3;4) \le 652.
 \]
-Our proof replaces floating-point MaxCut relaxation by an \emph{exact integer-arithmetic spectral rigidity certificate}: a triangle-weighted edge quadratic form $H = 3B^\top \mathrm{diag}(w)B - \mathrm{diag}(d)$ vanishes identically on every triangle-avoiding $\pm 1$ edge coloring, and its cyclic Fourier blocks satisfy strict integer-certified lower bounds via exact Gaussian-integer triangular factorizations and pure-integer phase-orthogonality error bounds (requiring no floating-point acceptance tests and no trigonometric identities). This forces every avoiding base coloring to be constant on each pair of residue classes modulo~$5$, after which $1{,}024$ mask checks at the apex force a monochromatic triangle.
+We construct an explicit $K_4$-free graph $G_{652}$ on $652$ vertices ($42{,}103$ edges, $244{,}429$ triangles) by deleting structured orbits from that $786$-vertex graph, and prove with computer assistance that $G_{652} \to (3,3)^e$. The proof replaces the floating-point MAX-CUT relaxation by an exact integer spectral rigidity certificate. A triangle-weighted edge quadratic form $H = 3B^\top \mathrm{diag}(w)B - \mathrm{diag}(d)$ vanishes on every triangle-avoiding $\pm 1$ edge coloring; lower bounds on its order-$13$ cyclic Fourier blocks, certified by Gaussian-integer triangular factorizations and integer phase-error bounds, force every avoiding base coloring to be constant on each pair of residue classes modulo~$5$, after which $1{,}024$ mask checks at the apex force a monochromatic triangle.
 
-In pure standard-library Lean~4.34.0 (zero Mathlib, zero \leanid{native\_\allowbreak decide}, independently verified by \leanid{leanchecker} across $545$ declarations), we formally verify $K_4$-freeness of both the $656$- and $652$-vertex graphs, exact orbit enumeration of all $42{,}055$ base edges and $244{,}257$ base triangles, all $18{,}789$ stored integer triangle weights, the pure-integer $13$-phase Fourier error bounds, the signed-digit Gram-row and dispersion lemmas, the $1{,}024$-mask apex contradiction, and the complete deduction of $F_e(3,3;4) \le 652$ (together with all three milestones $< 786$, $< 785$, and $\le 700$) from the single concrete integer matrix inequality \leanid{RoundTwo.\allowbreak MatrixBound}. Both independent exact-integer checkers verify the seven $3{,}235 \times 3{,}235$ matrix blocks establishing \leanid{RoundTwo.\allowbreak MatrixBound}; internalizing those seven large block factorizations into the Lean kernel remains open.
+A Lean~4.34.0 development using only the core library ($26$ files, $2{,}525$ lines; build, axiom audit of $545$ declarations and \code{leanchecker} all succeeded locally) proves $K_4$-freeness, the orbit enumeration of the $42{,}055$ base edges and $244{,}257$ base triangles, the integer phase-error bounds, the $1{,}024$-mask apex contradiction, and the implication from one concrete integer inequality, \code{RoundTwo.MatrixBound}, to $F_e(3,3;4) \le 652$. That premise, positivity of seven $3{,}235 \times 3{,}235$ Fourier blocks, is certified outside Lean in exact integer arithmetic by the centered mode of the author's Python checker \code{certify_puncture.py}.
 \end{abstract}
 
 \section{Introduction}
 
-For integers $s,t,k \ge 3$, the \emph{edge Folkman number} $F_e(s,t;k)$ denotes the smallest number of vertices of a $K_k$-free simple graph $G$ satisfying $G \to (s,t)^e$, i.e., every red/blue coloring of $E(G)$ contains either a red $K_s$ or a blue $K_t$. Following Erd\H{o}s and Hajnal's 1967 question, Folkman~\cite{Folkman1970} proved that $F_e(3,3;4)$ exists. Over nearly six decades, the upper bound has fallen dramatically---from Spencer's tower bound to $3 \times 10^9$ (Spencer~1988), $941$ (Dudek and R\"odl~\cite{DudekRodl2008}, using fifth powers modulo~$941$), $860$ (Lange, Radziszowski, and Xu), and finally $786$ (Lange, Radziszowski, and Xu~\cite{LangeRadziszowskiXu2012}), while the lower bound stands at $F_e(3,3;4) \ge 21$~\cite{BikovNenov2020}. Recent surveys and 2026 preprints~\cite{HassanRadziszowskiVanOverberghe2026,SomeRemarks2026} still report $21 \le F_e(3,3;4) \le 786$ as the current interval, with Exoo's $127$-vertex cubic-residue graph $G_{127}$ remaining an open candidate.
+For integers $s,t,k \ge 3$, the \emph{edge Folkman number} $F_e(s,t;k)$ is the smallest number of vertices of a $K_k$-free simple graph $G$ satisfying $G \to (s,t)^e$, i.e., every red/blue coloring of $E(G)$ contains either a red $K_s$ or a blue $K_t$. Answering a 1967 question of Erd\H{o}s and Hajnal, Folkman~\cite{Folkman1970} proved that $F_e(3,3;4)$ exists. Following the timeline in~\cite[Table~1]{LangeRadziszowskiXu2012}, the upper bound then fell to $7.02 \times 10^{11}$ (Frankl and R\"odl~\cite{FranklRodl1986}), to $3 \times 10^9$ (Spencer~\cite{Spencer1988}, after an erratum by Hovey), to $9697$ (Lu~\cite{Lu2008}), to $941$ (Dudek and R\"odl~\cite{DudekRodl2008}, using the graph $G(941,5)$ of fifth powers modulo~$941$), and to $860$ and then $786$ (Lange, Radziszowski and Xu~\cite{LangeRadziszowskiXu2012}). The best lower bound is $F_e(3,3;4) \ge 21$ (Bikov and Nenov~\cite{BikovNenov2020}). Two recent preprints~\cite{HassanRadziszowskiVanOverberghe2026,MulreninVanOverberghe2026} still give $21 \le F_e(3,3;4) \le 786$ as the best known bounds; the June~2026 revision of~\cite{MulreninVanOverberghe2026} calls $786$ the current record. Exoo conjectured that the $127$-vertex cubic-residue graph $G_{127}$ arrows $(3,3)$; this remains open~\cite{LangeRadziszowskiXu2012}.
 
-\paragraph{Structure of the $786$-vertex benchmark and why $785$ fails.}
-The $786$-vertex graph of~\cite{LangeRadziszowskiXu2012} starts from Lu's circulant $G_{785}$ on $\mathbb{Z}_{785}$ whose connection set $S = \langle 53 \rangle \le \mathbb{Z}_{785}^\times$ has order $156$, and adjoins an apex vertex connected to a $60$-vertex triangle-free subset $N_{\mathrm{apex}} \subset \mathbb{Z}_{785}$. Every step $s \in S$ satisfies $s \not\equiv 0 \pmod 5$; consequently, partitioning $\mathbb{Z}_{785}$ into the five residue classes modulo~$5$ and coloring edges along a $5$-cycle of classes red and along its complementary $5$-cycle blue yields an explicit triangle-free $2$-edge-coloring of $G_{785}$ (and therefore of every induced subgraph of $G_{785}$). Thus the apex vertex is essential: any subgraph of $G_{785}$ alone cannot arrow $K_3$.
+\paragraph{Structure of the $786$-vertex graph and why $785$ base vertices do not suffice.}
+The $786$-vertex graph $G_{786}$ of~\cite{LangeRadziszowskiXu2012} starts from the circulant $L(785,53)$ from Lu's family~\cite{Lu2008} on $\Z_{785}$, whose connection set $S = \langle 53 \rangle \le \Z_{785}^\times$ has order $156$, and adjoins an apex vertex adjacent to a $60$-vertex subset $N_{\mathrm{apex}} \subset \Z_{785}$. Every step $s \in S$ satisfies $s \not\equiv 0 \pmod 5$; consequently, partitioning $\Z_{785}$ into the five residue classes modulo~$5$ and coloring edges along a $5$-cycle of classes red and along the complementary $5$-cycle blue gives an explicit triangle-free $2$-edge-coloring of $L(785,53)$, and therefore of every induced subgraph of it. Thus the apex vertex is essential: no subgraph of the base circulant alone arrows $(3,3)$.
 
 \paragraph{Main result.}
-Rather than attempting a global MaxCut upper bound on the full $652$-vertex graph, we exploit the exact structure of triangle-avoiding colorings on punctured subgraphs of $G_{785}$. Using a triangle-weighted edge quadratic form whose exact kernel on sign colorings captures the $12$ pentagon templates modulo~$5$, we certify rigidity of punctured subgraphs at orders $781, 716, 690, 664, 656, 653$, and $652$, establishing:
+Rather than bounding MAX-CUT on the full $652$-vertex graph, we use the structure of triangle-avoiding colorings on punctured subgraphs of $L(785,53)$. A triangle-weighted edge quadratic form, whose kernel on sign colorings captures the $12$ pentagon templates modulo~$5$, yields base-rigidity certificates for punctured subgraphs of orders $781, 716, 690, 664, 656, 653$ and $652$. These certificates are checked by the author's exact-arithmetic Python scripts, not in Lean. The results for $G_{652}$ are as follows.
 
-\begin{theorem}[Main Upper Bound]\label{thm:main652}
-There exists an explicit $K_4$-free simple graph $G_{652}$ on $652$ vertices with $42{,}103$ edges and $244{,}429$ triangles satisfying $G_{652} \to (3,3)^e$. Consequently,
-\[
-  F_e(3,3;4) \le 652,
-\]
-improving the 2012 upper bound of $786$ by $134$ vertices.
+\begin{theorem}[Lean-checked reduction]\label{thm:reduction}
+The explicit $652$-vertex graph $G_{652}$ of Section~\ref{sec:constructions} is $K_4$-free, and its base has $42{,}055$ edges and $244{,}257$ triangles. If the integer inequality \code{RoundTwo.MatrixBound} of Section~\ref{sec:rigidity} holds, then $G_{652} \to (3,3)^e$, and hence $F_e(3,3;4) \le 652$.
 \end{theorem}
 
-\noindent\textbf{Verification transparency.} Every combinatorial, group-theoretic, algebraic, and apex-forcing step of Theorem~\ref{thm:main652} is formally verified in pure stdlib Lean~4.34.0 (\leanid{Folkman.\allowbreak Solution.\allowbreak fe334\_\allowbreak record\_\allowbreak of\_\allowbreak matrixBound} and \leanid{fe334\_\allowbreak milestones\_\allowbreak of\_\allowbreak matrixBound}), leaving one concrete integer matrix inequality \leanid{RoundTwo.\allowbreak MatrixBound}. Two independent standalone checkers verify \leanid{RoundTwo.\allowbreak MatrixBound} across all seven $3{,}235 \times 3{,}235$ Fourier blocks using exact integer and rational arithmetic only.
+\begin{proposition}[Computer-assisted, outside Lean]\label{prop:matrix}
+The centered mode of the exact-arithmetic checker \code{scripts/certify_puncture.py} certifies a lower bound greater than $4.14 \times 10^{-4}$ on each of the seven Fourier blocks of the matrix $DQD/10^{10}$ of Section~\ref{sec:rigidity}, which by the argument there gives \code{RoundTwo.MatrixBound}.
+\end{proposition}
+
+Together, Theorem~\ref{thm:reduction} and Proposition~\ref{prop:matrix} give $F_e(3,3;4) \le 652$, improving the 2012 upper bound of $786$ by $134$ vertices.
+
+\paragraph{Status of the argument.}
+Theorem~\ref{thm:reduction} is checked by a local Lean build only. Its public endpoints are the conditional theorems \code{Folkman.Solution.fe334_record_of_matrixBound} and \code{Folkman.Solution.fe334_milestones_of_matrixBound}; the development does not export an unconditional bound. Proposition~\ref{prop:matrix} rests on one Python/NumPy checker written in the same project (\code{certify_puncture.py}, $266$ lines, which imports its orbit and coefficient routines from \code{fiber.py}). SciPy only proposes the triangular factors; every acceptance test uses integer or exact rational arithmetic. Neither the seven concrete factors nor the correspondence between the matrix the script checks and the Lean statement \code{MatrixBound} is verified in Lean. The default mode of the same script certifies a related template-projection bound (Section~\ref{sec:rigidity}). Both modes share the orbit, coefficient, phase and Gram code, so they are not independent checks of each other. Nobody other than the author has reviewed the argument, and it has not been peer-reviewed or submitted to Left to Solve.
 
 \section{Punctured Constructions}
 \label{sec:constructions}
 
-Let $S = \{53^k \bmod 785 : 0 \le k < 156\} \subset \mathbb{Z}_{785}$ be Lu's connection set, and let $N_{\mathrm{apex}} \subset \mathbb{Z}_{785}$ be the $60$-vertex apex neighborhood of~\cite[Section~3.3]{LangeRadziszowskiXu2012}. Every punctured candidate keeps the apex vertex (with all surviving neighbors in $N_{\mathrm{apex}}$) and deletes structured orbits from the base $\mathbb{Z}_{785}$. Because $G_{786}$ is $K_4$-free, every induced subgraph is automatically $K_4$-free (and Lean independently re-verifies $K_4$-freeness directly from the adjacency predicate).
+Let $S = \{53^k \bmod 785 : 0 \le k < 156\} \subset \Z_{785}$ be the connection set of $L(785,53)$, and let $N_{\mathrm{apex}} \subset \Z_{785}$ be the $60$-vertex apex neighborhood listed in~\cite[Section~3.3]{LangeRadziszowskiXu2012}. Every punctured candidate keeps the apex vertex (with its surviving neighbors in $N_{\mathrm{apex}}$) and deletes structured orbits from the base $\Z_{785}$. Since $G_{786}$ is $K_4$-free~\cite{LangeRadziszowskiXu2012}, so is every induced subgraph; Lean also re-checks $K_4$-freeness of $G_{656}$ and $G_{652}$ directly from the adjacency predicate.
 
-\paragraph{The $652$-vertex champion $G_{652}$.}
-From $\mathbb{Z}_{785}$, delete:
-\begin{enumerate}[nosep]
+\paragraph{The $652$-vertex graph $G_{652}$.}
+From $\Z_{785}$, delete:
+\begin{enumerate}
   \item the two $65$-element sets $\{53^{12i+e} + 157j \bmod 785 : 0 \le i < 13,\ 0 \le j < 5\}$ for $e \in \{0, 4\}$ ($130$ vertices); and
   \item four of the five multiples of $157$, namely $\{0, 157, 314, 471\}$, keeping $628$ ($4$ vertices).
 \end{enumerate}
-The resulting $651$-vertex base has $42{,}055$ edges and $244{,}257$ triangles; the apex retains $48$ surviving neighbors and contributes $172$ additional triangles, giving $652$ vertices, $42{,}103$ edges, and $244{,}429$ triangles in total.
+The resulting $651$-vertex base has $42{,}055$ edges and $244{,}257$ triangles; the apex keeps $48$ neighbors and adds $172$ triangles, giving $652$ vertices, $42{,}103$ edges, and $244{,}429$ triangles in total.
 
-Multiplication by $a = 53^{12} \bmod 785$ has order $13$, preserves the deleted set, and fixes every residue class modulo~$5$. Under this cyclic action of order $13$, the base partitions cleanly into $3{,}235$ full edge orbits and $18{,}789$ full triangle orbits, each of length $13$.
+Multiplication by $a = 53^{12} \bmod 785$ has order $13$, preserves the deleted set, and fixes every residue class modulo~$5$. Under this cyclic action, the base edges form $3{,}235$ orbits and the base triangles form $18{,}789$ orbits, each of length $13$.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Hierarchy of exact-integer-certified punctured Folkman graphs $G_n \subset G_{786}$.}
+\caption{Punctured subgraphs $G_n \subset G_{786}$ with base-rigidity certificates from the author's exact-arithmetic Python checkers (outside Lean). Only $n = 656$ and $n = 652$ have Lean developments, both conditional on a matrix premise checked outside Lean.}
 \label{tab:hierarchy}
 \begin{tabular}{@{}rrrrrrl@{}}
 \toprule
@@ -96,9 +103,9 @@ $781$ & $60{,}450$ & $59$ & $420{,}420$ & $263$ & $195$ & $c = 1/2$ (delete $D=\
 $716$ & $50{,}765$ & $53$ & $323{,}440$ & $210$ & $65$  & $c = 1/100$ \\
 $690$ & $47{,}086$ & $52$ & $288{,}405$ & $202$ & $13$  & $c = 3/200$ \\
 $664$ & $43{,}498$ & $52$ & $255{,}021$ & $202$ & $13$  & $c = 11/1000$ \\
-$656$ & $42{,}575$ & $53$ & $247{,}910$ & $207$ & $65$  & $c = 11/1000$ ($e \in \{0,5\}, \{0,6\}$) \\
-$653$ & $42{,}216$ & $50$ & $245{,}190$ & $184$ & $13$  & Centered check ($e \in \{0,6\}$) \\
-\textbf{$652$} & \textbf{$42{,}055$} & \textbf{$48$} & \textbf{$244{,}257$} & \textbf{$172$} & \textbf{$13$} & \textbf{Two exact checks ($\lambda_{\min} > 4.14{\times}10^{-4}$)} \\
+$656$ & $42{,}575$ & $53$ & $247{,}910$ & $207$ & $65$  & $c = 11/1000$ ($e \in \{0,5\}$; also $\{0,6\}$) \\
+$653$ & $42{,}216$ & $50$ & $245{,}190$ & $184$ & $13$  & centered check ($e \in \{0,6\}$) \\
+$652$ & $42{,}055$ & $48$ & $244{,}257$ & $172$ & $13$ & centered: $> 4.14{\times}10^{-4}$; template: $> 4.15{\times}10^{-4}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -106,95 +113,119 @@ $653$ & $42{,}216$ & $50$ & $245{,}190$ & $184$ & $13$  & Centered check ($e \in
 \section{Exact Integer Spectral Rigidity}
 \label{sec:rigidity}
 
-Index coordinates by the $N = 42{,}055$ undirected base edges of $G_{652}$, and represent any $2$-edge-coloring as a sign vector $x \in \{-1, +1\}^N$. For any triangle $t = \{e_1, e_2, e_3\}$ with integer weight $w_t \in \mathbb{Z}$, define its local energy
+Index coordinates by the $N = 42{,}055$ undirected base edges of $G_{652}$, and represent any $2$-edge-coloring as a sign vector $x \in \{-1, +1\}^N$. For any triangle $t = \{e_1, e_2, e_3\}$ with integer weight $w_t \in \Z$, define its local energy
 \[
   E_t(x) := w_t \bigl(3(x_{e_1} + x_{e_2} + x_{e_3})^2 - (x_{e_1}^2 + x_{e_2}^2 + x_{e_3}^2)\bigr).
 \]
-If $t$ is \emph{not} monochromatic, then $x_{e_1} + x_{e_2} + x_{e_3} \in \{-1, +1\}$, so $3(\pm 1)^2 - 3 = 0$ and $E_t(x) = 0$ identically---even when $w_t < 0$. Summing over all $244{,}257$ base triangles (using $18{,}789$ orbit-invariant integer weights scaled by $10^{10}$, of which seven numerators are negative) defines a symmetric integer matrix $H$ satisfying
+If $t$ is \emph{not} monochromatic, then $x_{e_1} + x_{e_2} + x_{e_3} \in \{-1, +1\}$, so $3(\pm 1)^2 - 3 = 0$ and $E_t(x) = 0$, even when $w_t < 0$. Summing over all $244{,}257$ base triangles (using $18{,}789$ orbit-invariant integer weights scaled by $10^{10}$, of which seven numerators are negative) defines a symmetric integer matrix $H$ satisfying
 \[
   x^\top H x = \sum_{t} E_t(x) = 0
 \]
 for every triangle-avoiding sign coloring $x$ of the base.
 
-\paragraph{Direct dispersion inequality.}
-Partition the $42{,}055$ base edges into ten classes $C_0, \dots, C_9$ according to their unordered pair of residue classes modulo~$5$; their sizes are $13$ times $320, 325, 320, 328, 328, 323, 320, 325, 325, 321$. Let $\Delta$ be the block-diagonal Laplacian whose quadratic form satisfies
+\paragraph{Dispersion inequality.}
+Partition the $42{,}055$ base edges into ten classes $C_0, \dots, C_9$ according to their unordered pair of residue classes modulo~$5$; their sizes are $13$ times $320$, $325$, $320$, $328$, $328$, $323$, $320$, $325$, $325$, $321$. Let $\Delta$ be the block-diagonal Laplacian whose quadratic form satisfies
 \[
   2 x^\top \Delta x = \sum_{k=0}^9 \sum_{e, f \in C_k} (x_e - x_f)^2.
 \]
-For any two edges $e, f \in C_k$, elementary Cauchy--Schwarz / averaging over $g \in C_k$ gives $\sum_{g,h \in C_k} (x_g - x_h)^2 \ge |C_k| (x_e - x_f)^2$ (proved over pure integers in Lean). We consider the centered integer matrix
+For any two edges $e, f \in C_k$, averaging over $g \in C_k$ gives $\sum_{g,h \in C_k} (x_g - x_h)^2 \ge |C_k| (x_e - x_f)^2$ (proved over the integers in Lean). Consider the integer matrix
 \[
   Q := H + 2 I - 49 \Delta.
 \]
-Because $49 |C_k| \ge 49 \cdot (320 \cdot 13) = 203{,}840 \ge 200{,}000$ for every class $k$, positive semidefiniteness of $Q$ (i.e.\ $x^\top Q x \ge 0$ for all $x \in \mathbb{Z}^N$, formalized as \leanid{RoundTwo.\allowbreak MatrixBound}) implies
+Because $49 |C_k| \ge 49 \cdot (320 \cdot 13) = 203{,}840 \ge 200{,}000$ for every class $k$, the inequality $x^\top Q x \ge 0$ for all $x \in \Z^N$ (stated in Lean as \code{RoundTwo.MatrixBound}, with the actual stored weights on the actual triangles) implies
 \[
   200{,}000 (x_e - x_f)^2 \le 2 x^\top H x + 4 \|x\|_2^2.
 \]
-For any triangle-avoiding sign coloring $x \in \{\pm 1\}^N$, we have $x^\top H x = 0$ and $4 \|x\|_2^2 = 4 \cdot 42{,}055 = 168{,}220 < 800{,}000 = 200{,}000 \cdot 2^2$. Therefore $x_e = x_f$ for every pair of edges in the same residue-class pair!
+For a triangle-avoiding sign coloring $x \in \{\pm 1\}^N$ we have $x^\top H x = 0$ and $4 \|x\|_2^2 = 4 \cdot 42{,}055 = 168{,}220 < 800{,}000 = 200{,}000 \cdot 2^2$. Therefore $x_e = x_f$ for every pair of edges in the same residue-class pair. Lean checks this deduction from \code{MatrixBound}.
 
-\paragraph{Pure-integer Fourier block verification without trigonometry.}
-Under the order-$13$ cyclic symmetry, $Q$ is a block-circulant matrix with $13$ shift slices of size $3{,}235 \times 3{,}235$. Let $S$ denote the $N \times 12$ matrix of the twelve Hamilton-cycle $\pm 1$ templates on $K_5$. Applying the invertible congruence $D = I + \frac{1}{13} S S^\top$ acts solely in the zero-frequency mode (lifting the $12$-dimensional template near-kernel while leaving the six conjugate-paired nonzero frequency modes untouched; Lean verifies an explicit integer right inverse of $13 D$ up to a positive scalar).
+\paragraph{Fourier block verification without trigonometry (outside Lean).}
+Under the order-$13$ cyclic symmetry, $Q$ is a block-circulant matrix with $13$ shift slices of size $3{,}235 \times 3{,}235$. Let $S$ denote the $N \times 12$ matrix of the twelve Hamilton-cycle $\pm 1$ templates on $K_5$. The invertible congruence $D = I + \frac{1}{13} S S^\top$ acts only in the zero-frequency mode, lifting the $12$-dimensional template near-kernel and leaving the six conjugate-paired nonzero frequency modes unchanged. Lean checks an explicit integer right inverse of $13 D$ up to a positive scalar (\code{Basis.right_inverse}).
 
-Crucially, to avoid all transcendental functions and real-number axioms, we fix $13$ explicit Gaussian-integer phase pairs $(\mathrm{re}_j, \mathrm{im}_j) \in \mathbb{Z}^2$ at scale $P = 2^{29}$ and check directly over $\mathbb{Z}$ that:
-\begin{itemize}[nosep]
+To avoid transcendental functions, we fix $13$ explicit Gaussian-integer phase pairs $(\mathrm{re}_j, \mathrm{im}_j) \in \Z^2$ at scale $P = 2^{29}$ and check directly over $\Z$ that
+\begin{itemize}
   \item the triple phase sum $\sum_{k=0}^{12} \mathrm{Re}\bigl(\omega(kr)\overline{\omega(ks)}\omega(kd)\bigr)$ agrees with $13 P^3 \mathbf{1}_{s \equiv r+d \pmod{13}}$ within error $E \le 52 P^2$; and
   \item the frame inner-product sum agrees with $13 P^2 \mathbf{1}_{r=s}$ within error $F \le 26 P$.
 \end{itemize}
-Both phase inequalities are verified directly inside Lean~4 (\leanid{Phase.\allowbreak shift\_\allowbreak table}, \leanid{Phase.\allowbreak shift\_\allowbreak bilinear\_\allowbreak error}). For each of the seven frequency blocks ($k = 0,\dots,6$), the standalone integer checker constructs a Gaussian-integer lower-triangular factor $L_k$ at scale $2^{27}$ and verifies entrywise exact Gram residuals against both halves of the block, establishing a rigorous spectral lower bound $> 0.000414$ for $D Q D / 10^{10}$ across every block (and an independent template-projection checker confirms $> 0.000415$).
+Both phase inequalities are checked in Lean (\code{Phase.shift_table}, \code{Phase.shift_bilinear_error}). For each of the seven frequency blocks ($k = 0,\dots,6$), the centered mode of \code{scripts/certify_puncture.py} builds a Gaussian-integer lower-triangular factor $L_k$ at scale $2^{27}$ (proposed by SciPy) and checks the entrywise Gram residuals against both halves of the block in exact integer arithmetic. Combined with the phase and frame errors, this gives a lower bound $> 4.14 \times 10^{-4}$ for $D Q D / 10^{10}$ on every block, i.e.\ \code{MatrixBound}. This step is not checked in Lean.
+
+The default mode of the same script tests a different matrix, the template-lifted form $H + SS^\top/N$, and certifies the lower bound
+\[
+  \frac{5017902642819307696844994283603}{12089258196146291747061760000000000} > 4.15 \times 10^{-4}.
+\] Through the projection argument recorded in the repository's \code{RESULTS.md} (outside Lean), this also yields base rigidity, but it does not certify \code{MatrixBound}. Because both modes share the orbit, coefficient, phase and Gram code, they are not independent confirmations.
 
 \paragraph{Apex contradiction on all $1{,}024$ class masks.}
-Once every triangle-avoiding base coloring is constant on each of the ten unordered pairs of residue classes modulo~$5$, it is encoded by a $10$-bit mask $m \in \{0,\dots,1023\}$. For each of the $1{,}024$ masks, Lean either exhibits an explicit base triangle already monochromatic under $m$, or verifies two alternating implication paths among apex neighbors starting from a pivot spoke $v \in N_{\mathrm{apex}}$ (one assuming the spoke is blue and forcing it red, the other assuming red and forcing blue), using actual base edges and apex triangles. This exhausts all $1{,}024$ masks and proves $G_{652} \to (3,3)^e$.
+Once every triangle-avoiding base coloring is constant on each of the ten unordered pairs of residue classes modulo~$5$, it is encoded by a $10$-bit mask $m \in \{0,\dots,1023\}$. For each of the $1{,}024$ masks, Lean either exhibits an explicit base triangle already monochromatic under $m$, or checks two alternating implication paths among apex neighbors starting from a pivot spoke $v \in N_{\mathrm{apex}}$ (one assuming the spoke is blue and forcing it red, the other assuming red and forcing blue), using actual base edges and apex triangles. This covers all $1{,}024$ masks and, given rigidity, proves $G_{652} \to (3,3)^e$.
 
-\section{Scouting of Alternative Families and Boundaries}
+\section{Scouting of Alternative Families}
 \label{sec:scouting}
 
-Alongside the winning $652$-vertex graph, we conducted systematic scouting across two broader classes:
-\begin{itemize}[nosep]
-  \item \textbf{Multiples of five ($5 \le n \le 780$):} Across all $156$ orders divisible by $5$, $104$ admit a $3$-coloring of the base via reduction modulo $2$ or $3$ (making base $+$ apex $4$-colorable and hence non-arrowing via $K_5$). Across the $52$ remaining orders, enumerating all multiplicative subgroups containing $-1$ yielded $979$ $K_4$-free connection sets; $882$ failed a third-class triangle coverage check, $90$ admitted SAT-verified non-rigid base colorings invariant under translation by $5$, and $1$ (order $365$) admitted a $73$-vertex quotient coloring, leaving six unresolved candidate orders ($265, 305, 635, 665, 685, 775$).
-  \item \textbf{Further punctures of $G_{786}$:} Deleting the symmetric pair $e \in \{0, 6\}$ gives a second certified $656$-vertex graph admitting an order-$130$ base automorphism group (including negation $x \mapsto -x$). Deleting three $65$-orbits ($e \in \{0,4,8\}$, order $591$, symmetry $195$) leaves three edge orbits missing a third residue class, breaking base rigidity. Further $651$-vertex punctures initialized from the $652$-vertex weights did not achieve positive block margins; their arrowing status remains open.
-  \item \textbf{Sparsification boundary:} On frequency $1$ of the centered $652$ certificate, $82.56\%$ of lower-triangular factor entries are nonzero after rounding, and thresholding entries below $10^{-5}$ raises the row residual from $7.16 \times 10^{-5}$ to $4.59 \times 10^{-3}$ (exceeding the shift $5.5 \times 10^{-4}$), showing why naive factor sparsification cannot compress the $3{,}235 \times 3{,}235$ blocks.
+Alongside the $652$-vertex graph, we ran exploratory searches (Python and SAT, outside Lean) in two broader classes:
+\begin{itemize}
+  \item \textbf{Multiples of five ($5 \le n \le 780$):} Across all $156$ orders divisible by $5$, $104$ admit a $3$-coloring of the base via reduction modulo $2$ or $3$ (so base plus apex is $4$-colorable and admits a triangle-avoiding edge coloring inherited from $K_5$). Across the $52$ remaining orders, enumerating all multiplicative subgroups containing $-1$ gave $979$ $K_4$-free connection sets; $882$ failed a third-class triangle coverage check, $90$ admitted a SAT-found and separately checked non-rigid base coloring invariant under translation by $5$, and $1$ (order $365$) admitted a $73$-vertex quotient coloring. Six candidate orders ($265, 305, 635, 665, 685, 775$) remain unresolved. A non-rigid base can still arrow by a different argument, so these outcomes do not settle arrowing.
+  \item \textbf{Further punctures of $G_{786}$:} Deleting the pair $e \in \{0, 6\}$ gives a second certified $656$-vertex graph whose base admits an order-$130$ automorphism group (including negation $x \mapsto -x$). Deleting three $65$-orbits ($e \in \{0,4,8\}$, order $591$, symmetry $195$) leaves three edge orbits missing a third residue class, so base rigidity fails for this construction. Further $651$-vertex punctures initialized from the $652$-vertex weights did not reach positive block margins; their arrowing status remains open.
+  \item \textbf{Sparsification:} On frequency $1$ of the centered $652$ certificate, $82.56\%$ of lower-triangular factor entries are nonzero after rounding, and dropping entries below $10^{-5}$ raises the residual from $7.16 \times 10^{-5}$ to $4.59 \times 10^{-3}$ (exceeding the shift $5.5 \times 10^{-4}$). For these factors and this ordering, naive sparsification does not compress the $3{,}235 \times 3{,}235$ blocks.
 \end{itemize}
 
-\section{Lean~4 Formalization Audit and Reproducibility}
+\section{Lean~4 Audit and Reproducibility}
 \label{sec:audit}
 
-The Lean~4.34.0 project resides in pure standard library (zero Mathlib) with frozen specification files \leanid{Folkman/\allowbreak Defs.\allowbreak lean} and \leanid{Folkman/\allowbreak Targets.\allowbreak lean} verified byte-identical to initial commit \texttt{4d08ab1}:
-\begin{itemize}[nosep]
-  \item \textbf{Zero forbidden tokens:} Scanning all \texttt{.lean} files confirms zero occurrences of \leanid{sorry}, \leanid{admit}, \leanid{axiom}, \leanid{native\_\allowbreak decide}, \leanid{implemented\_\allowbreak by}, \leanid{extern}, \leanid{unsafe}, \leanid{partial}, \leanid{Lean.\allowbreak ofReduceBool}, or \leanid{Lean.\allowbreak trustCompiler}.
-  \item \textbf{Build, axiom audit, and \leanid{leanchecker}:} \texttt{lake build} succeeds ($27$ jobs); \texttt{lake env lean Verify.lean} audits all $545$ declarations under \leanid{Folkman.\allowbreak Solution} against \leanid{propext}, \leanid{Classical.\allowbreak choice}, and \leanid{Quot.\allowbreak sound}; and \texttt{lake env leanchecker Folkman.Solution} exits~$0$.
-  \item \textbf{Key kernel-checked theorems:} \leanid{RoundTwo.\allowbreak candidate\_\allowbreak k4Free}, \leanid{total\_\allowbreak base\_\allowbreak edges} ($42{,}055$), \leanid{total\_\allowbreak base\_\allowbreak triangles} ($244{,}257$), \leanid{weights\_\allowbreak cover\_\allowbreak representatives} ($18{,}789$), \leanid{Basis.\allowbreak right\_\allowbreak inverse}, \leanid{Phase.\allowbreak shift\_\allowbreak bilinear\_\allowbreak error}, \leanid{Gram.\allowbreak lower\_\allowbreak of\_\allowbreak factor}, \leanid{Gram.\allowbreak gram\_\allowbreak row\_\allowbreak of\_\allowbreak packed}, \leanid{integerCertificate\_\allowbreak of\_\allowbreak matrixBound}, \leanid{fe334\_\allowbreak record\_\allowbreak of\_\allowbreak matrixBound}, and \leanid{fe334\_\allowbreak milestones\_\allowbreak of\_\allowbreak matrixBound}.
-  \item \textbf{Standalone exact-integer checks:} Both modes of \leanid{scripts/\allowbreak certify\_\allowbreak puncture.py} on \texttt{652 4} with \leanid{certificates/\allowbreak weights652.txt} pass (standard margin $5017902642819307696844994283603 / 12089258196146291747061760000000000 > 4.15{\times}10^{-4}$; centered margin $> 4.14{\times}10^{-4}$), and fault injection ($+1{,}000$ on the first weight) is rejected immediately.
+The Lean~4.34.0 project uses only the Lean core library (no Mathlib): $26$ files and $2{,}525$ lines, including the $598$-line packed weight file \code{RoundTwoWeights.lean}. The specification files \code{Folkman/Defs.lean} and \code{Folkman/Targets.lean} are byte-identical to the baseline commit \texttt{4d08ab1} of the author's local working repository (that commit is not part of the published repositories). The following was recorded in local build logs.
+\begin{itemize}
+  \item \textbf{Forbidden tokens:} no occurrence of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{implemented_by}, \code{extern}, \code{unsafe}, \code{partial}, \code{Lean.ofReduceBool}, or \code{Lean.trustCompiler} in any \code{.lean} file.
+  \item \textbf{Build, axiom audit, \code{leanchecker}:} \texttt{lake build} succeeds ($27$ jobs); \texttt{lake env lean Verify.lean} audits $545$ declarations under \code{Folkman.Solution} and finds only \code{propext}, \code{Classical.choice} and \code{Quot.sound}; \texttt{lake env leanchecker Folkman.Solution} exits~$0$. The axiom audit concerns the conditional theorems and does not establish their premise.
+  \item \textbf{Main checked declarations:} \code{RoundTwo.candidate_k4Free}, \code{total_base_edges} ($42{,}055$), \code{total_base_triangles} ($244{,}257$), \code{weights_cover_representatives} (the $18{,}789$ stored integer weights cover the triangle-orbit representatives; Lean does not check that these weights make $Q$ positive), \code{Basis.right_inverse}, \code{Phase.shift_bilinear_error}, \code{Gram.lower_of_factor}, \code{Gram.gram_row_of_packed} (general Gram-row lemmas, not applied to the seven concrete factors), \code{integerCertificate_of_matrixBound}, \code{fe334_record_of_matrixBound} and \code{fe334_milestones_of_matrixBound} (the frozen targets $F_e(3,3;4) < 786$, $< 785$ and $\le 700$, each conditional on \code{MatrixBound}).
+  \item \textbf{Python exact-arithmetic checks (outside Lean):} the script \code{scripts/certify_puncture.py}, run with arguments \code{652 4 certificates/weights652.txt 55}, passes in its default (template) mode with margin $> 4.15{\times}10^{-4}$ and with \code{--centered} (the mode that concerns \code{MatrixBound}) with margin $> 4.14{\times}10^{-4}$. In a fault-injection run, adding $1{,}000$ to the first weight was rejected by the signed-incidence check.
 \end{itemize}
+Code, certificates, reproduction commands and \code{RESULTS.md} are available at \url{https://github.com/aliuyar1234/edge-folkman-652} and in \code{46-folkman-fe334} of \url{https://github.com/aliuyar1234/verified-combinatorics}. The current status is tracked at \url{https://aliuyar.dev/math/edge-folkman-652/}.
 
-\begin{thebibliography}{6}
+\paragraph{Provenance.} The Lean proofs, the certificate searches, and the Python checkers were produced with AI coding agents operated by the author; the repository does not record which agent or model was used. No Lean code was adapted from other projects: the development depends only on the Lean core library, and no file header records adapted code. The base circulant belongs to Lu's family~\cite{Lu2008}; the $786$-vertex graph, including its apex neighborhood, is due to Lange, Radziszowski and Xu~\cite{LangeRadziszowskiXu2012}; and the edge-graph MAX-CUT criterion that this work replaces by an exact rigidity certificate is due to Dudek and R\"odl~\cite{DudekRodl2008}.
+
+\begin{thebibliography}{9}
 
 \bibitem{BikovNenov2020}
 A.~Bikov and N.~Nenov,
-\emph{On the edge Folkman number $F_e(3,3;4)$},
-Australas.\ J.\ Combin.\ \textbf{77} (2020), 35--50.
+\emph{On the independence number of $(3,3)$-Ramsey graphs and the Folkman number $F_e(3,3;4)$},
+Australas.\ J.\ Combin.\ \textbf{77} (2020), 35--50; arXiv:1904.01937.
 
 \bibitem{DudekRodl2008}
 A.~Dudek and V.~R\"odl,
 \emph{On the Folkman number $f(2,3,4)$},
-Experiment.\ Math.\ \textbf{17} (2008), 63--67.
+Experiment.\ Math.\ \textbf{17} (2008), 63--67, doi:10.1080/10586458.2008.10129023.
 
 \bibitem{Folkman1970}
 J.~Folkman,
 \emph{Graphs with monochromatic complete subgraphs in every edge coloring},
-SIAM J.\ Appl.\ Math.\ \textbf{18} (1970), 19--24.
+SIAM J.\ Appl.\ Math.\ \textbf{18} (1970), 19--24, doi:10.1137/0118004.
+
+\bibitem{FranklRodl1986}
+P.~Frankl and V.~R\"odl,
+\emph{Large triangle-free subgraphs in graphs without $K_4$},
+Graphs Combin.\ \textbf{2} (1986), 135--144, doi:10.1007/BF01788087.
 
 \bibitem{HassanRadziszowskiVanOverberghe2026}
-Z.~Hassan, S.~Radziszowski, and S.~Van Overberghe,
-\emph{Computational progress on edge Folkman numbers},
+Z.~R.~Hassan, S.~Radziszowski, and S.~Van Overberghe,
+\emph{On small Folkman graphs arrowing $K_2$ or $K_3$},
 arXiv:2605.16542 (2026).
 
 \bibitem{LangeRadziszowskiXu2012}
 A.~Lange, S.~Radziszowski, and X.~Xu,
 \emph{Use of MAX-CUT for Ramsey arrowing of triangles},
-J.\ Combin.\ Math.\ Combin.\ Comput.\ \textbf{88} (2014), 61--71 (2012 preprint).
+J.\ Combin.\ Math.\ Combin.\ Comput.\ \textbf{88} (2014), 61--71; arXiv:1207.3750 (2012).
 
-\bibitem{SomeRemarks2026}
+\bibitem{Lu2008}
+L.~Lu,
+\emph{Explicit construction of small Folkman graphs},
+SIAM J.\ Discrete Math.\ \textbf{21} (2008), 1053--1060, doi:10.1137/070686743.
+
+\bibitem{MulreninVanOverberghe2026}
+E.~Mulrenin and S.~Van Overberghe,
 \emph{Some remarks on Folkman graphs for triangles},
-arXiv:2506.14942 (June 2026 revision).
+arXiv:2506.14942 (2025; revised June 2026).
+
+\bibitem{Spencer1988}
+J.~Spencer,
+\emph{Three hundred million points suffice},
+J.\ Combin.\ Theory Ser.\ A \textbf{49} (1988), 210--217, doi:10.1016/0097-3165(88)90052-0.
 
 \end{thebibliography}
 

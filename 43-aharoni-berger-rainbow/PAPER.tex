@@ -1,139 +1,171 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{array}
+\usepackage{booktabs,array}
+\usepackage{listings}
 \usepackage{microtype}
-\usepackage{hyperref}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\newtheorem{theorem}{Theorem}
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{Exact Small Orders, Obstruction Classifications, and Deterministic Global Bounds\\
-for the Aharoni--Berger Rainbow Matching Conjecture in Lean 4}
-\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
-\date{November 2026}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{The Aharoni--Berger Rainbow Matching Conjecture for $n \le 6$: Exact Thresholds, Obstruction Classifications, and a Deterministic Global Bound in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-The Aharoni--Berger conjecture (2009), generalizing the Ryser--Brualdi--Stein conjectures on Latin-square transversals, asserts that every bipartite multigraph formed as the union of $n$ matchings of size $n+1$ contains a rainbow matching of size $n$. While asymptotic bounds of the form $n + o(n)$ and $n + O(n^{3/4})$ are known for large $n$, the sharpest uniform finite-order bounds in the literature (Kotlar--Ziv and Aharoni--Kotlar--Ziv) require matching sizes $6, 8, 10$ at $n = 4, 5, 6$ respectively.
+The Aharoni--Berger conjecture (2009), which generalizes the Brualdi--Stein conjecture on partial transversals of Latin squares, asserts that every bipartite multigraph formed as the union of $n$ matchings of size $n+1$ contains a rainbow matching of size $n$. The conjecture is open in general. Asymptotic bounds of the form $n + o(n)$ and $n + O(n^{3/4})$ are known for large $n$; for $n = 4, 5, 6$ the uniform finite-order bounds we located (Kotlar--Ziv) give matching sizes $6, 8, 10$.
 
-We present an unconditional, kernel-verified formalization in pure standard-library Lean~4.34.0 (148 Lake build jobs, 135 audited declarations, strictly standard axioms, independently verified by \texttt{leanchecker}) establishing the exact Aharoni--Berger conjecture for \emph{every} $n \le 6$ across arbitrary bipartite multigraphs (allowing parallel edges of distinct colors and arbitrary vertex sets):
+We prove the conjecture for every $n \le 6$, with exact thresholds, in Lean~4.34.0 (standard library only, no Mathlib; no listed declaration depends on axioms other than \code{propext}, \code{Classical.choice} and \code{Quot.sound}). The development proves:
 \begin{enumerate}
-  \item $f(n) = n + 1$ for all $n \in \{2, 3, 4, 5, 6\}$ in unrestricted bipartite multigraphs (\texttt{ab\_\allowbreak n2}--\texttt{ab\_\allowbreak n6}), with matching simple-graph theorems (\texttt{ab\_\allowbreak simple\_\allowbreak n4}--\texttt{ab\_\allowbreak simple\_\allowbreak n6}) and kernel-checked tightness witnesses through $n = 6$;
-  \item exact structural classifications of all rainbow-free $(2,2)$, $(3,3,3)$, and $(4,4,4,5)$ families (\texttt{obstruction\_\allowbreak two}, \texttt{obstruction\_\allowbreak three}, \texttt{obstruction\_\allowbreak 4445}, \texttt{FiveClassify.no\_\allowbreak rainbow\_\allowbreak iff\_\allowbreak crossing}), together with kernel verification of all $43$ multigraph $(5,5,5,5,6)$ obstructions and the sharp non-triple obstruction \texttt{mixed\_\allowbreak five\_\allowbreak without\_\allowbreak triple};
-  \item a direct proof that any six perfect matchings on a common $7 \times 7$ board---even with parallel edges---admit a rainbow (\texttt{rainbow\_\allowbreak six\_\allowbreak on\_\allowbreak square}), extended to five common supports per shore (\texttt{rainbow\_\allowbreak six\_\allowbreak five\_\allowbreak common}), and closed across all remaining off-board and simple mixed configurations via a reflective bitmask cover-tree verifier ($24{,}080$ certified nodes across $11$ simple profiles; $238{,}710$ certified nodes across $35$ unrestricted off-board profiles);
-  \item full machine-checked proofs of Drisko's theorem with sharpness for all $n$ (\texttt{drisko\_\allowbreak bipartite}, \texttt{drisko\_\allowbreak sharp}), the Bar\'at--Gy\'arf\'as--S\'ark\"ozy rectangular bound (\texttt{bgs\_\allowbreak rectangular}), and a deterministic fourth-moment bisection proof establishing $f(n) \le n + \lfloor n/q \rfloor$ for every fixed integer $q \ge 1$ and all $n \ge N(q)$ (\texttt{ab\_\allowbreak all\_\allowbreak slopes}, \texttt{ab\_\allowbreak beat\_\allowbreak 3half}).
+  \item for $2 \le n \le 6$, any $n$ matchings of size $n+1$ in a bipartite multigraph (parallel edges of distinct colors allowed, arbitrary finite vertex sets) have a full rainbow matching, while size $n$ can fail; hence $f(n) = n+1$ for $2 \le n \le 6$ (\code{ab_n2}--\code{ab_n6}, \code{ab_size_sharp}). For simple graphs the thresholds are $f_{\mathrm{simp}}(n) = n+1$ for $n \in \{2,4,5,6\}$ and $f_{\mathrm{simp}}(3) = 3$, with lower-bound witnesses checked in Lean;
+  \item complete classifications of the rainbow-free $(2,2)$, $(3,3,3)$ and $(4,4,4,5)$ families, and a check that each of $43$ listed multigraph $(5,5,5,5,6)$ representatives is an obstruction (the completeness of that list rests on an unverified computer enumeration);
+  \item the $n = 6$ case via common $7 \times 7$ board decision trees and a reflective bitmask cover-tree verifier ($24{,}080$ certified nodes over $11$ simple profiles; $238{,}710$ over $35$ unrestricted off-board profiles);
+  \item machine-checked proofs of known results: Drisko's theorem with its sharpness example, the Bar\'at--Gy\'arf\'as--S\'ark\"ozy rectangular bound, and a deterministic (fourth-moment) re-derivation of $f(n) \le n + \lfloor n/q \rfloor$ for every fixed $q \ge 1$ and all $n \ge N(q)$, where $N(q)$ is an explicit but very large threshold. This bound is weaker than the published $(1+\varepsilon)n$ and $n + O(n^{3/4})$ results.
 \end{enumerate}
+We located no earlier proof of the exact values for $n = 4, 5, 6$; priority is not established. All results are checked by a local Lean build; the paper has not been peer-reviewed.
 \end{abstract}
 
 \section{Introduction}
 
 Let $F$ be a family of $n$ matchings $M_1, \dots, M_n$ of common size $m$ in a bipartite multigraph (so edges within each $M_c$ are vertex-disjoint, while distinct colors may share an endpoint pair). A \emph{full rainbow matching} chooses one edge $e_c \in M_c$ per color such that all chosen left endpoints are distinct and all chosen right endpoints are distinct. Let $f(n)$ denote the smallest $m$ guaranteeing a full rainbow matching in every such bipartite multigraph, and $f_{\mathrm{simp}}(n)$ the corresponding threshold when the matchings are edge-disjoint (simple bipartite graphs).
 
-Aharoni and Berger~\cite{AB2009} conjectured that $f(n) = n + 1$ for all $n \ge 2$, unifying and generalizing the Ryser--Brualdi--Stein conjectures on transversals of Latin squares. Classical greedy bounds give $f(n) \le 2n - 1$; successive finite-order improvements yielded $\lfloor 7n/4 \rfloor$ (Aharoni--Charbit--Howard~\cite{ACH2015}), $\lfloor 5n/3 \rfloor$ (Kotlar--Ziv~\cite{KZ2014}), and $\lceil 3n/2 \rceil + 1$ (Aharoni--Kotlar--Ziv~\cite{AKZ2017}). Asymptotically, Pokrovskiy~\cite{Pokrovskiy2018} established $f(n) \le (1 + o(1))n$ for multigraphs, and Munh\'a Correia--Pokrovskiy--Sudakov~\cite{MCPS2023} tightened the error term to $n + O(n^{3/4})$.
+Aharoni and Berger~\cite{AB2009} conjectured that $f(n) = n + 1$ for all $n \ge 2$; dropping one color from a Latin square of order $n+1$ shows that the conjecture contains the Brualdi--Stein conjecture on partial transversals. Greedy choice gives $f(n) \le 2n - 1$; successive finite-order improvements yielded $\lfloor 7n/4 \rfloor$ (Aharoni--Charbit--Howard~\cite{ACH2015}), $\lfloor 5n/3 \rfloor$ (Kotlar--Ziv~\cite{KZ2014}), and $\lceil 3n/2 \rceil + 1$ (Aharoni--Kotlar--Ziv~\cite{AKZ2017}). Asymptotically, Pokrovskiy~\cite{Pokrovskiy2018} proved $f(n) \le (1 + \varepsilon)n$ for every fixed $\varepsilon > 0$ and all sufficiently large $n$, with unrestricted edge multiplicities, and Munh\'a Correia, Pokrovskiy and Sudakov~\cite{MCPS2023} improved the error term to $n + O(n^{3/4})$.
 
-At small orders $n = 4, 5, 6$, however, the uniform finite bounds of~\cite{KZ2014,AKZ2017} yield only $f(4) \le 6$, $f(5) \le 8$, and $f(6) \le 10$, leaving the exact conjectured values $5, 6, 7$ unestablished by those theorems. In this paper we settle $n = 4, 5, 6$ completely---for both simple bipartite graphs and arbitrary bipartite multigraphs---with zero external solver trust, verified end-to-end inside the kernel of Lean~4.34.0.
+For $n = 4, 5, 6$ the uniform finite bound of~\cite{KZ2014} gives only $f(4) \le 6$, $f(5) \le 8$ and $f(6) \le 10$. The cases $n \le 3$ are not new: $n = 2$ follows by a greedy choice, and $f(3) = 4$ can be deduced from Aharoni--Haxell's Hall-type theorem~\cite{AH2000} together with Stein's sufficient condition for Latin transversals of $3 \times n$ arrays~\cite{Stein2001}. We prove $f(n) = n+1$ for $n = 4, 5, 6$, both for simple bipartite graphs and for arbitrary bipartite multigraphs, replacing the bounds $6, 8, 10$ by the exact values $5, 6, 7$. The conjecture remains open from $n = 7$ on.
 
 \section{Main Machine-Checked Results}
 
-All theorems below reside under \texttt{AharoniBerger.\allowbreak Solution} in the repository \texttt{43-aharoni-berger-rainbow} (frozen baseline \texttt{17dc4b8}, proof commit \texttt{3d2350b}, probe commit \texttt{09a1db7}), verified using pure standard-library Lean~4.34.0 and \texttt{lake env leanchecker AharoniBerger.\allowbreak Solution}.
+All theorems below reside under \code{AharoniBerger.Solution} in the folder \code{43-aharoni-berger-rainbow} of \url{https://github.com/aliuyar1234/verified-combinatorics}. The definitions (\code{Defs.lean}) and target statements (\code{Targets.lean}) were frozen before any proof was written; their Git blob IDs are
+\begin{center}\small
+\code{81b07b8ac4874a0b2d213b24115d5db0bfba1f2b} (\code{Defs.lean}),\quad \code{d4f0ba6c89f634cd9c1d752790d680fadee791bb} (\code{Targets.lean}).
+\end{center} In \code{Defs.lean}, a \code{MatchingFamily n m L R} assigns to each of $n$ colors $m$ edges in $\mathrm{Fin}\,L \times \mathrm{Fin}\,R$ with distinct left and distinct right endpoints, and \code{AharoniBergerAt n m} quantifies over all $L$, $R$ and all such families. Parallel edges of different colors are therefore allowed.
 
-\begin{theorem}[Exact Aharoni--Berger Conjecture through $n = 6$]\label{thm:exact6}
-For every $n \in \{0, 1, 2, 3, 4, 5, 6\}$, every bipartite multigraph that is the union of $n$ matchings of size $n + 1$ contains a rainbow matching of size $n$ (\texttt{ab\_\allowbreak n0}--\texttt{ab\_\allowbreak n6}). In particular,
+\begin{theorem}[Aharoni--Berger conjecture for $2 \le n \le 6$]\label{thm:exact6}
+For every $n \in \{0, 1, 2, 3, 4, 5, 6\}$, every bipartite multigraph that is the union of $n$ matchings of size $n + 1$ contains a rainbow matching of size $n$ (\code{ab_n0}--\code{ab_n6}; the cases $n \le 1$ are trivial). Together with the sharpness results below,
 \[
   f(n) = n + 1 \quad (2 \le n \le 6), \qquad
   f_{\mathrm{simp}}(n) = \begin{cases} 3 & n = 3, \\ n + 1 & n \in \{2, 4, 5, 6\}. \end{cases}
 \]
-Tightness is kernel-verified for all $n \ge 2$ in multigraphs (\texttt{ab\_\allowbreak size\_\allowbreak sharp}) and for $n \in \{2, 3, 4, 5, 6\}$ in simple graphs (\texttt{simple\_\allowbreak two\_\allowbreak lower}--\texttt{simple\_\allowbreak six\_\allowbreak lower}).
+Sharpness is kernel-verified for all $n \ge 2$ in multigraphs (\code{ab_size_sharp}: $n$ matchings of size $n$ can fail) and for $n \in \{2, 3, 4, 5, 6\}$ in simple graphs (\code{simple_two_lower}--\code{simple_six_lower}). The simple upper bounds are \code{ab_simple_three_by_three} and \code{ab_simple_n4}--\code{ab_simple_n6}; for $n = 2$ the simple case follows from \code{ab_n2}.
 \end{theorem}
 
 \begin{table}[ht]
 \centering
-\caption{Exact uniform matching-size thresholds verified in Lean~4 versus prior uniform finite bounds.}
+\caption{Uniform matching-size thresholds proved in Lean~4, compared with the Kotlar--Ziv bound $\lfloor 5n/3 \rfloor$.}
 \label{tab:thresholds}
 \begin{tabular}{@{}rrrrl@{}}
 \toprule
-Colors $n$ & Kotlar--Ziv~\cite{KZ2014} & Exact $f(n)$ & Exact $f_{\mathrm{simp}}(n)$ & Lean~4 Kernel Theorem \\
+Colors $n$ & $\lfloor 5n/3\rfloor$~\cite{KZ2014} & $f(n)$ & $f_{\mathrm{simp}}(n)$ & Lean theorems (upper bound) \\
 \midrule
-2 & 3 & 3 & 3 & \texttt{ab\_\allowbreak n2}, \texttt{simple\_\allowbreak two\_\allowbreak lower} \\
-3 & 5 & 4 & 3 & \texttt{ab\_\allowbreak n3}, \texttt{ab\_\allowbreak simple\_\allowbreak three\_\allowbreak by\_\allowbreak three} \\
-4 & 6 & 5 & 5 & \texttt{ab\_\allowbreak n4}, \texttt{ab\_\allowbreak simple\_\allowbreak n4} \\
-5 & 8 & 6 & 6 & \texttt{ab\_\allowbreak n5}, \texttt{ab\_\allowbreak simple\_\allowbreak n5} \\
-6 & 10 & 7 & 7 & \texttt{ab\_\allowbreak n6}, \texttt{ab\_\allowbreak simple\_\allowbreak n6} \\
+2 & 3 & 3 & 3 & \code{ab_n2} \\
+3 & 5 & 4 & 3 & \code{ab_n3}, \code{ab_simple_three_by_three} \\
+4 & 6 & 5 & 5 & \code{ab_n4}, \code{ab_simple_n4} \\
+5 & 8 & 6 & 6 & \code{ab_n5}, \code{ab_simple_n5} \\
+6 & 10 & 7 & 7 & \code{ab_n6}, \code{ab_simple_n6} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{theorem}[Exact Obstruction Classifications]\label{thm:obstructions}
+\begin{theorem}[Obstruction classifications]\label{thm:obstructions}
 Up to color permutation, vertex relabeling, and isolated vertices:
 \begin{enumerate}
-  \item The unique rainbow-free $(2,2)$ family is an alternating $4$-cycle (\texttt{obstruction\_\allowbreak two}).
-  \item The unique rainbow-free $(3,3,3)$ family consists of two copies of one perfect matching and one copy of the complementary perfect matching of a $6$-cycle (\texttt{obstruction\_\allowbreak three}); hence every simple $(3,3,3)$ family has a rainbow (\texttt{ab\_\allowbreak simple\_\allowbreak three\_\allowbreak by\_\allowbreak three}).
-  \item Every rainbow-free $(4,4,4,5)$ multigraph family has all three short colors sharing a single common edge and identical left supports (\texttt{obstruction\_\allowbreak 4445}); more precisely, removing the shared edge leaves a $3 \times 3$ matching copied by one short color and the opposite $6$-cycle matching copied by the other two (\texttt{FiveClassify.no\_\allowbreak rainbow\_\allowbreak iff\_\allowbreak crossing}). Consequently, every simple $(4,4,4,5)$ family (\texttt{ab\_\allowbreak simple\_\allowbreak four\_\allowbreak four\_\allowbreak four\_\allowbreak five}) and every multigraph $(4,4,5,5)$ family (\texttt{rainbow\_\allowbreak 4455}) has a rainbow.
-  \item Every simple $(5,5,5,5,6)$ family has a rainbow (\texttt{rainbow\_\allowbreak simple\_\allowbreak mixed\_\allowbreak five}). In contrast, for multigraphs there exist rainbow-free $(5,5,5,5,6)$ families in which no edge appears in three short colors (\texttt{mixed\_\allowbreak five\_\allowbreak without\_\allowbreak triple}), with all $43$ enumerated representatives verified in \texttt{MixedCatalog.mixedCore\_\allowbreak facts}.
+  \item The unique rainbow-free $(2,2)$ family is an alternating $4$-cycle (\code{obstruction_two}).
+  \item The unique rainbow-free $(3,3,3)$ family consists of two copies of one perfect matching and one copy of the complementary perfect matching of a $6$-cycle (\code{obstruction_three}); hence every simple $(3,3,3)$ family has a rainbow (\code{ab_simple_three_by_three}).
+  \item Every rainbow-free $(4,4,4,5)$ multigraph family has all three short colors sharing a single common edge and identical left supports (\code{obstruction_4445}); more precisely, removing the shared edge leaves a $3 \times 3$ matching copied by one short color and the opposite $6$-cycle matching copied by the other two (\code{FiveClassify.no_rainbow_iff_crossing}). Consequently, every simple $(4,4,4,5)$ family (\code{ab_simple_four_four_four_five}) and every multigraph $(4,4,5,5)$ family (\code{rainbow_4455}) has a rainbow.
+  \item Every simple $(5,5,5,5,6)$ family has a rainbow (\code{rainbow_simple_mixed_five}). In contrast, for multigraphs there exist rainbow-free $(5,5,5,5,6)$ families in which no edge appears in three short colors (\code{mixed_five_without_triple}). A computer enumeration (outside Lean) produced $43$ classes of rainbow-free multigraph $(5,5,5,5,6)$ families; Lean checks that each of the $43$ listed representatives is an obstruction (\code{MixedCatalog.mixedCore_facts}), but the completeness of the list and the class count depend on the enumeration.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Drisko, Rectangular Augmentation, and Deterministic All-Slopes Bound]\label{thm:global}
+\begin{theorem}[Formalized known results and a deterministic global bound]\label{thm:global}
 For arbitrary $n \ge 1$ and arbitrary bipartite multigraphs:
 \begin{enumerate}
-  \item \textbf{Drisko's Theorem with Sharpness:} Any $2n - 1$ matchings of size $n$ contain an $n$-rainbow (\texttt{drisko\_\allowbreak bipartite}), whereas $2n - 2$ matchings of size $n$ can fail for every $n \ge 2$ (\texttt{drisko\_\allowbreak sharp}).
-  \item \textbf{Rectangular Augmentation:} In $C$ matchings of size $m$, a $k$-rainbow ($k < m$) augments whenever $k < (m - k)(C - k)$ (\texttt{partial\_\allowbreak product}), yielding the Bar\'at--Gy\'arf\'as--S\'ark\"ozy bound (\texttt{bgs\_\allowbreak rectangular}) and deficiency at most $\lfloor(\sqrt{4n+1}-1)/2\rfloor$ for $n$ matchings of size $n$ (\texttt{square\_\allowbreak deficiency}).
-  \item \textbf{Deterministic All-Slopes Bound:} For every integer $q \ge 1$, letting $s$ be the least power of two exceeding $4(q+1)$, $K = 8s^2$, $D = qK$, $W = (q+1)K$, and $N(q) = D(D + 2 + 6(D+1)W^2)$, every $n \ge N(q)$ satisfies $f(n) \le n + \lfloor n/q \rfloor$ (\texttt{ab\_\allowbreak asymptotic}, \texttt{ab\_\allowbreak all\_\allowbreak slopes}). In particular, $f(n) \le \lfloor 7n/5 \rfloor + 45{,}000{,}000$ for all $n \ge 1$ (\texttt{ab\_\allowbreak seven\_\allowbreak fifths}, \texttt{ab\_\allowbreak beat\_\allowbreak 3half}).
+  \item \textbf{Drisko's theorem with sharpness} (Drisko~\cite{Drisko1998}; bipartite form by Aharoni--Berger~\cite[Theorem~4.1]{AB2009}): any $2n - 1$ matchings of size $n$ contain an $n$-rainbow (\code{drisko_bipartite}), whereas $2n - 2$ matchings of size $n$ can fail for every $n \ge 2$ (\code{drisko_sharp}).
+  \item \textbf{Rectangular augmentation:} in $C$ matchings of size $m$, a $k$-rainbow ($k < m$) augments whenever $k < (m - k)(C - k)$ (\code{partial_product}), yielding the Bar\'at--Gy\'arf\'as--S\'ark\"ozy bound~\cite{BGS2017} (\code{bgs_rectangular}) and deficiency at most $\lfloor(\sqrt{4n+1}-1)/2\rfloor$ for $n$ matchings of size $n$ (\code{square_deficiency}).
+  \item \textbf{Deterministic all-slopes bound:} for every integer $q \ge 1$, let $s$ be the least power of two exceeding $4(q+1)$, $K = 8s^2$, $D = qK$, $W = (q+1)K$, and $N(q) = D(D + 2 + 6(D+1)W^2)$. Then every $n \ge N(q)$ satisfies $f(n) \le n + \lfloor n/q \rfloor$ (\code{ab_asymptotic}), and every $n$ satisfies $f(n) \le n + \lfloor n/q \rfloor + N(q)$ (\code{ab_all_slopes}). Separately, $f(n) \le \lfloor 7n/5 \rfloor + 45{,}000{,}000$ for all $n \ge 1$ (\code{ab_seven_fifths}, \code{ab_beat_3half}).
 \end{enumerate}
 \end{theorem}
+
+\begin{remark}
+Items~1 and~2 of Theorem~\ref{thm:global} are published theorems, formalized here. Item~3 is a formal re-derivation of an asymptotic statement that already follows, with a better error term, from~\cite{Pokrovskiy2018,MCPS2023}; the threshold $N(q)$ is astronomically large, and the additive constant in \code{ab_seven_fifths} is so large that the bound $\lceil 3n/2 \rceil + 1$ of~\cite{AKZ2017} is better for all small $n$. What item~3 adds is a machine-checked proof that uses neither measure theory nor real analysis.
+\end{remark}
 
 \section{Proof Architecture}
 
-\subsection{Exact Proofs for $n = 4$ and $n = 5$}
+\subsection{Exact proofs for $n = 4$ and $n = 5$}
 
-At $n = 4$, if two colors share an edge $e$, reserving $e$ leaves sizes $(3,3,4)$, which always has a rainbow (\texttt{uncover\_\allowbreak three\_\allowbreak three\_\allowbreak four}). Otherwise the family is simple; reserving any edge leaves a simple $(3,3,3)$ family, which has a rainbow by \texttt{ab\_\allowbreak simple\_\allowbreak three\_\allowbreak by\_\allowbreak three}.
+At $n = 4$, if two colors share an edge $e$, reserving $e$ leaves sizes $(3,3,4)$, which always has a rainbow (\code{uncover_three_three_four}). Otherwise the family is simple; reserving any edge leaves a simple $(3,3,3)$ family, which has a rainbow by \code{ab_simple_three_by_three}.
 
-At $n = 5$, Theorem~\ref{thm:obstructions}(3) drives both cases. In a hypothetical simple counterexample, reserving any edge missing another color on either shore leaves a simple $(4,4,4,5)$ family, yielding a rainbow; hence all five matchings share a $6 \times 6$ board, where deleting one edge leaves four hole-shifted permutations on $4$ vertices checked exhaustively by bitmasks across all $24^4 = 331{,}776$ cases (\texttt{LatinSix.four\_\allowbreak holes}, \texttt{ab\_\allowbreak simple\_\allowbreak n5}). In a multigraph counterexample containing a parallel edge, reserving it leaves a $(4,4,4,5)$ family, forcing three short colors to share an edge $e'$; reserving $e'$ in the original family instead leaves sizes $(4,4,5,5)$, resolved by \texttt{rainbow\_\allowbreak 4455} (\texttt{ab\_\allowbreak n5}).
+At $n = 5$, Theorem~\ref{thm:obstructions}(3) drives both cases. In a hypothetical simple counterexample, reserving any edge missing another color on either shore leaves a simple $(4,4,4,5)$ family, yielding a rainbow; hence all five matchings share a $6 \times 6$ board, where deleting one edge leaves four hole-shifted permutations on $4$ vertices checked exhaustively by bitmasks across all $24^4 = 331{,}776$ cases (\code{LatinSix.four_holes}, \code{ab_simple_n5}). In a multigraph counterexample containing a parallel edge, reserving it leaves a $(4,4,4,5)$ family, forcing three short colors to share an edge $e'$; reserving $e'$ in the original family instead leaves sizes $(4,4,5,5)$, resolved by \code{rainbow_4455} (\code{ab_n5}).
 
-\subsection{Closing $n = 6$ via Common-Board Decision Trees and Reflective Cover Replay}
+Some finite case analyses in these modules use a custom tactic that calls the CaDiCaL SAT solver bundled with Lean to propose resolution steps; the tactic rebuilds each step as an ordinary Lean proof term, so the solver is not part of the trusted base.
 
-Our unconditional proof of \texttt{ab\_\allowbreak n6} and \texttt{ab\_\allowbreak simple\_\allowbreak n6} combines two kernel-verified engines:
+\subsection{Closing $n = 6$ via common-board decision trees and reflective cover replay}
+
+The proofs of \code{ab_n6} and \code{ab_simple_n6} combine three components:
 
 \begin{enumerate}
-  \item \textbf{Common $7 \times 7$ board (\texttt{SixBoard.lean}, \texttt{rainbow\_\allowbreak six\_\allowbreak on\_\allowbreak square}):} Given six perfect matchings on a common $7 \times 7$ board (parallel edges allowed), label color $0$ as the diagonal and pick a $5$-rainbow of the remaining colors via \texttt{ab\_\allowbreak n5}. If any diagonal edge is untouched, append it. Otherwise the five chosen edges hit all seven diagonal indices, collapsing modulo symmetry to $9$ canonical anchor orbits. Sharded permutation-query decision trees close all $9$ orbits directly in Lean.
-  \item \textbf{Anchored off-board reduction (\texttt{SixOffboard.lean}, \texttt{n6\_\allowbreak iff\_\allowbreak offboard}):} If not all edges lie on color $0$'s $7 \times 7$ shore, pick an off-board edge $e$ of color $d \neq 0$ and extend $e$ to a $5$-rainbow of colors $\{1,\dots,5\}$ via \texttt{SixOffboard.pinned} (applying \texttt{ab\_\allowbreak n4}). Thus \texttt{Target\_\allowbreak AB\_\allowbreak n6} is equivalent in Lean to \texttt{SixOffboard.Anchored}. Similarly, \texttt{simple\_\allowbreak n6\_\allowbreak of\_\allowbreak mixed} reduces \texttt{Target\_\allowbreak AB\_\allowbreak Simple\_\allowbreak n6} to simple $(5,5,5,5,6)$ families anchored on a $4$-rainbow via \texttt{ab\_\allowbreak n4}.
-  \item \textbf{Reflective cover-tree verification (\texttt{CoverCert.lean}, \texttt{CoverAnchors.lean}):} Contract the diagonal matching to named vertices and normalize first-occurrence indices (\texttt{CoverNormalize.normalize}); this leaves exactly $11$ canonical simple $(5,5,5,5,6)$ profiles and $35$ canonical unrestricted off-board $n = 6$ profiles. At each node of a cover-search certificate, a color $c$ and vertex-cover bitmasks $(\mathrm{coverL}, \mathrm{coverR})$ of total size $< m_c$ covering all known edges of color $c$ force at least one edge of color $c$ to lie in an uncovered, non-colliding cell $(x,y)$ (with a single canonical fresh label per shore). For each uncovered cell, the certificate supplies either an explicit indexed blocking rainbow of the remaining colors (checked in $O(1)$ bitmask operations) or a recursive child subtree. One-step lookahead cover selection compressed the search trees from $39{,}276$ to $24{,}080$ nodes (simple, max depth $12$) and from $1{,}103{,}634$ to $238{,}710$ nodes (unrestricted multigraph, max depth $17$). Proving \texttt{CoverCert.verifyCoverTree\_\allowbreak sound} once and discharging all $50$ reproducible certificate modules by kernel reduction yields \texttt{ab\_\allowbreak simple\_\allowbreak n6} and \texttt{ab\_\allowbreak n6}.
+  \item \textbf{Common $7 \times 7$ board (\code{SixBoard.lean}, \code{rainbow_six_on_square}):} Given six perfect matchings on a common $7 \times 7$ board (parallel edges allowed), label color $0$ as the diagonal and pick a $5$-rainbow of the remaining colors via \code{ab_n5}. If any diagonal edge is untouched, append it. Otherwise the five chosen edges hit all seven diagonal indices, collapsing modulo symmetry to $9$ canonical anchor orbits. Sharded permutation-query decision trees close all $9$ orbits in Lean.
+  \item \textbf{Anchored off-board reduction (\code{SixOffboard.lean}, \code{n6_iff_offboard}):} If not all edges lie on color $0$'s $7 \times 7$ support, pick an off-board edge $e$ of color $d \neq 0$ and extend $e$ to a $5$-rainbow of colors $\{1,\dots,5\}$ via \code{SixOffboard.pinned} (applying \code{ab_n4}). Thus \code{Target_AB_n6} is equivalent in Lean to \code{SixOffboard.Anchored}. Similarly, \code{simple_n6_of_mixed} reduces \code{Target_AB_Simple_n6} to simple $(5,5,5,5,6)$ families anchored on a $4$-rainbow via \code{ab_n4}.
+  \item \textbf{Reflective cover-tree verification (\code{CoverCert.lean}, \code{CoverAnchors.lean}):} Contract the diagonal matching to named vertices and normalize first-occurrence indices (\code{CoverNormalize.normalize}); this leaves $11$ canonical simple $(5,5,5,5,6)$ profiles and $35$ canonical unrestricted off-board $n = 6$ profiles. At each node of a cover-search certificate, a color $c$ and vertex-cover bitmasks $(\mathrm{coverL}, \mathrm{coverR})$ of total size $< m_c$ covering all known edges of color $c$ force at least one edge of color $c$ to lie in an uncovered, non-colliding cell $(x,y)$ (with a single canonical fresh label per shore). For each uncovered cell, the certificate supplies either an explicit indexed blocking rainbow of the remaining colors (checked by bitmask operations) or a recursive child subtree. One-step lookahead cover selection compressed the search trees from $39{,}276$ to $24{,}080$ nodes (simple, maximum depth $12$) and from $1{,}103{,}634$ to $238{,}710$ nodes (unrestricted multigraph, maximum depth $17$). Proving \code{CoverCert.verifyCoverTree_sound} once and checking the $50$ generated certificate modules ($46$ profile modules, two orbit tables, two dispatchers) by kernel reduction yields \code{ab_simple_n6} and \code{ab_n6}. The certificates are produced by an untrusted C++ search; only their Lean replay is relied upon.
 \end{enumerate}
 
-\subsection{Deterministic Fourth-Moment Bisection for \texttt{ab\_\allowbreak all\_\allowbreak slopes}}
+\subsection{Deterministic fourth-moment bisection for \texorpdfstring{\code{ab_all_slopes}}{ab\_all\_slopes}}
 
-To formalize the reserve-sampling bound $f(n) \le n + \lfloor n/q \rfloor$ in pure stdlib Lean~4 without measure theory or real logarithms, we derandomize the vertex partition via the fourth-moment potential $\Phi(z, r) = z^4 + 6 z^2 r + 3 r^2$, where $z$ is the current signed shore imbalance of a color and $r$ is the number of undecided vertices (\texttt{Balancing.\allowbreak exists\_\allowbreak bisection}). At each vertex assignment, at least one sign fails to increase $\sum_c \Phi(z_c, r_c)$; iterating bisections isolates a small reserve guaranteeing enough internal and external edges per color (\texttt{Reserve.\allowbreak exists\_\allowbreak reserve\_\allowbreak pow}), after which \texttt{bgs\_\allowbreak rectangular} covers almost all colors outside the reserve and greedy insertion inside the reserve completes the rainbow (\texttt{rainbow\_\allowbreak of\_\allowbreak reservoir}).
+The reserve principle follows the sampling proof of~\cite[Section~2.2]{MCPS2023}. To formalize it in standard-library Lean without measure theory or real logarithms, we derandomize the vertex partition via the fourth-moment potential $\Phi(z, r) = z^4 + 6 z^2 r + 3 r^2$, where $z$ is the current signed shore imbalance of a color and $r$ is the number of undecided vertices (\code{Balancing.exists_bisection}). At each vertex assignment, at least one sign fails to increase $\sum_c \Phi(z_c, r_c)$; iterating bisections isolates a small reserve guaranteeing enough internal and external edges per color (\code{Reserve.exists_reserve_pow}), after which \code{bgs_rectangular} covers almost all colors outside the reserve and greedy insertion inside the reserve completes the rainbow (\code{rainbow_of_reservoir}).
 
 \section{Order-Seven Probe and Verification}
 
-An independent C++20 bounded cover-search probe at $n = 7$ tested $29$ simple $(6,6,6,6,6,7)$ profiles ($10{,}000$-state budget each) and $103$ unrestricted off-board $n = 7$ profiles ($1{,}000$-state budget each), and fully closed one simple $n = 7$ anchor (\texttt{01789}/\texttt{23456}) in $247{,}535$ states at depth $16$; general $n = 7$ remains open.
+A bounded C++20 cover-search probe at $n = 7$ (not formalized) tested $29$ simple $(6,6,6,6,6,7)$ profiles ($10{,}000$-state budget each) and $103$ unrestricted off-board $n = 7$ profiles ($1{,}000$-state budget each) and closed none of them within budget. With a larger budget it closed one simple $n = 7$ anchor (\code{01789}/\code{23456}) in $247{,}535$ states at depth $16$. The case $n = 7$ remains open.
 
-All formal claims are reproduced from commit \texttt{09a1db7} (frozen baseline \texttt{17dc4b8}) via:
+\paragraph{Verification status.} The results are checked by a local Lean build. From the folder \code{43-aharoni-berger-rainbow} the check is
 \begin{verbatim}
-git diff --exit-code 17dc4b8 -- lean/AharoniBerger/Defs.lean \
-                                lean/AharoniBerger/Targets.lean
 cd lean && lake build && lake env lean Verify.lean \
         && lake env leanchecker AharoniBerger.Solution
 \end{verbatim}
-All $148$ build jobs, $135$ axiom checks (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} only), and \texttt{leanchecker} exit with status $0$, and all generated certificate shards reproduce byte-for-byte from the tracked generators.
+The logs of the local run (29 November 2026; kept locally, not in the public repository) record a successful build (148 Lake jobs) and an axiom audit of $135$ declarations under \code{AharoniBerger.Solution}, none of which depends on axioms beyond \code{propext}, \code{Classical.choice} and \code{Quot.sound}; the \code{leanchecker} replay produced no errors. The repository contains no \code{sorry}, \code{native_decide} or added axioms. According to the development notes (\code{RESULTS.md}), the generated certificate modules regenerate byte for byte from the tracked generators. The Lean sources comprise $147$ files and $86{,}222$ lines (47.8\,MB); $67$ of these files ($78{,}218$ lines) are generated certificate modules, and the remaining files contain about $8{,}000$ lines.
+
+\paragraph{Provenance.} The Lean proofs, certificate generators and searches were produced with AI coding agents operated by the author; the specific agent and model were not recorded in the repository. No Lean file header records code adapted from other projects; the development uses only the Lean standard library. The problem definitions follow~\cite{AB2009}, and the formalized known results are credited above.
 
 \begin{thebibliography}{99}
-\bibitem{AB2009} R.~Aharoni and E.~Berger, \emph{Rainbow matchings in $r$-partite $r$-graphs}, Electron. J. Combin. \textbf{16} (2009), \#R119.
-\bibitem{ACH2015} R.~Aharoni, P.~Charbit, and D.~Howard, \emph{On a generalization of the Ryser--Brualdi--Stein conjecture}, J. Graph Theory \textbf{78} (2015), 143--156.
-\bibitem{AKZ2017} R.~Aharoni, D.~Kotlar, and R.~Ziv, \emph{Uniqueness of the extreme cases in theorems of Drisko and Erd\H{o}s--Ginzburg--Ziv}, European J. Combin. \textbf{67} (2018), 222--229; and \emph{Representation of large matchings in bipartite graphs}, SIAM J. Discrete Math. \textbf{31} (2017), 1726--1731.
-\bibitem{BGS2017} J.~Bar\'at, A.~Gy\'arf\'as, and G.~N.~S\'ark\"ozy, \emph{Rainbow matchings in bipartite multigraphs}, Period. Math. Hungar. \textbf{74} (2017), 108--111.
-\bibitem{Drisko1998} A.~A.~Drisko, \emph{Transversals in row-Latin rectangles}, J. Combin. Theory Ser.~A \textbf{84} (1998), 181--195.
-\bibitem{KZ2014} D.~Kotlar and R.~Ziv, \emph{Large matchings in bipartite graphs have a rainbow matching}, European J. Combin. \textbf{38} (2014), 97--101.
-\bibitem{MCPS2023} D.~Munh\'a Correia, A.~Pokrovskiy, and B.~Sudakov, \emph{Short proofs of rainbow matching results}, Int. Math. Res. Not. (2023), 12441--12476.
-\bibitem{Pokrovskiy2018} A.~Pokrovskiy, \emph{An approximate version of a conjecture of Aharoni and Berger}, Adv. Math. \textbf{333} (2018), 1197--1241.
+\bibitem{AB2009} R.~Aharoni and E.~Berger, \emph{Rainbow matchings in $r$-partite $r$-graphs}, Electron. J. Combin. \textbf{16} (2009), \#R119. doi:10.37236/208.
+\bibitem{ACH2015} R.~Aharoni, P.~Charbit, and D.~Howard, \emph{On a generalization of the Ryser--Brualdi--Stein conjecture}, J. Graph Theory \textbf{78} (2015), 143--156. doi:10.1002/jgt.21796, arXiv:1305.6164.
+\bibitem{AH2000} R.~Aharoni and P.~Haxell, \emph{Hall's theorem for hypergraphs}, J. Graph Theory \textbf{35} (2000), 83--88. doi:10.1002/1097-0118(200010)35:2<83::AID-JGT2>3.0.CO;2-V.
+\bibitem{AKZ2017} R.~Aharoni, D.~Kotlar, and R.~Ziv, \emph{Representation of large matchings in bipartite graphs}, SIAM J. Discrete Math. \textbf{31} (2017), 1726--1731. doi:10.1137/16M1062958, arXiv:1601.00943.
+\bibitem{BGS2017} J.~Bar\'at, A.~Gy\'arf\'as, and G.~N.~S\'ark\"ozy, \emph{Rainbow matchings in bipartite multigraphs}, Period. Math. Hungar. \textbf{74} (2017), 108--111. doi:10.1007/s10998-016-0172-x, arXiv:1505.01779.
+\bibitem{Drisko1998} A.~A.~Drisko, \emph{Transversals in row-Latin rectangles}, J. Combin. Theory Ser.~A \textbf{84} (1998), 181--195. doi:10.1006/jcta.1998.2894.
+\bibitem{KZ2014} D.~Kotlar and R.~Ziv, \emph{Large matchings in bipartite graphs have a rainbow matching}, European J. Combin. \textbf{38} (2014), 97--101. doi:10.1016/j.ejc.2013.11.011, arXiv:1305.1466.
+\bibitem{MCPS2023} D.~Munh\'a Correia, A.~Pokrovskiy, and B.~Sudakov, \emph{Short proofs of rainbow matchings results}, Int. Math. Res. Not. IMRN \textbf{2023} (2023), 12441--12476. doi:10.1093/imrn/rnac180.
+\bibitem{Pokrovskiy2018} A.~Pokrovskiy, \emph{An approximate version of a conjecture of Aharoni and Berger}, Adv. Math. \textbf{333} (2018), 1197--1241. doi:10.1016/j.aim.2018.05.036, arXiv:1609.06346.
+\bibitem{Stein2001} S.~K.~Stein, \emph{Latin transversals of rectangular arrays}, preprint (2001), arXiv:math/0107066.
 \end{thebibliography}
 
 \end{document}

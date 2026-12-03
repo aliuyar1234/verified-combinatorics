@@ -1,85 +1,113 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage{booktabs,array}
+\usepackage{listings}
 \usepackage{microtype}
-\sloppy
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{Tuza's Conjecture for All Split Graphs with Clique Part at Most Eight,\\
-Exact K\"onig Kernelization, and All-Order Degree-Three Split Graphs in Lean~4}
-\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
-\date{November 2026}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Tuza's Conjecture for All $K_9$-Free Split Graphs, Exact K\"onig Kernelization, and All-Order Degree-Three Split Graphs in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Tuza's conjecture (1981) asserts that in every finite graph $G$, the minimum number $\tau(G)$ of edges hitting all triangles is at most twice the maximum number $\nu(G)$ of edge-disjoint triangles. Even restricted to \emph{split graphs}---graphs whose vertex set partitions into a clique $K$ and an independent set $I$---the conjecture has remained open for 45 years. Recent results for $|K| = 8$ established $\tau(G) \le 2\nu(G)$ under severe restrictions on the number of distinct active neighborhoods in $I$ (at most two types by Zeng, and at most three types by Huang et al., October 2026).
+Tuza's conjecture~\cite{Tuza90} asserts that in every finite graph $G$ the minimum number $\tau(G)$ of edges meeting all triangles is at most twice the maximum number $\nu(G)$ of edge-disjoint triangles. The conjecture is open for \emph{split graphs}, whose vertex set partitions into a clique $K$ and an independent set $I$. Known cases include threshold graphs~\cite{BonamyEtAl22} and $K_8$-free chordal graphs, hence $K_8$-free split graphs~\cite{BFG21}. For a specified clique part with $|K| = 8$, Zeng~\cite{Zeng26} proved the case in which the triangle-active vertices of $I$ have at most two distinct neighborhoods in $K$, and the \'Epi technical report of Huang et al.~\cite{EpiHuang26} the case of at most three.
 
-We prove the following results end-to-end in Lean~4.34.0 (294 build jobs, 57 audited theorem exports, standalone \texttt{leanchecker} verified, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, zero \texttt{sorry} or \texttt{native\_decide}):
+We prove the following results in Lean~4.34.0, using only the Lean core library; all are checked by a local Lean build.
 \begin{enumerate}
-  \item \textbf{Unrestricted $|K| \le 8$ Split Graphs (\texttt{tuza\_split\_k4}--\texttt{tuza\_split\_k8}):} Every finite split graph with a specified clique part of size at most $8$ satisfies $\tau(G) \le 2\nu(G)$, allowing arbitrary mixtures and arbitrary multiplicities of all $2^8 - 8 - 1 = 247$ triangle-active neighborhood types. Using a three-rule finite pattern-forcing tree (packing, cover-miss extension, and balanced star-cut branching), the entire $|K| = 8$ proof is certified directly inside Lean's kernel in $4{,}735$ pattern nodes and $25{,}072$ checked replies (with zero external checker trust).
-  \item \textbf{Exact Universal K\"onig Kernelization (\texttt{tuza\_split\_konig\_kernel}, \texttt{split\_exact\_kernel\_bound}, \texttt{split\_eight\_exact\_kernel}):} For \emph{every} clique size $k$, every finite split graph $G = (K, I)$ with $|K| \le k$ reduces to a split graph $H$ on at most $k + \binom{k}{2}$ total vertices (at most $\binom{k}{2}$ outside vertices) preserving \emph{both} $\nu(G) = \nu(H)$ and $\tau(G) = \tau(H)$ identically. In particular, every $|K| \le 8$ split graph reduces exactly to at most $36$ vertices.
-  \item \textbf{Arbitrary Clique Size at Degree at Most Three (\texttt{tuza\_split\_degree\_three}, \texttt{tuza\_split\_star\_cut}):} For \emph{every} clique size $k$, every split graph in which each outside vertex has degree at most $3$ (or more generally, at most $1$ neighbor on some side of a balanced clique cut) satisfies $\tau(G) \le 2\nu(G)$, via formalized K\"onig bipartite matching (\texttt{Konig.lean}) and Erd\H{o}s--Goodman--P\'osa triangle-edge decomposition (\texttt{EGP.lean}).
-  \item \textbf{Sharp Methodological Obstructions:} We formally prove that pure bipartition clique cuts fail already at $|K| = 8$ (\texttt{PathExample.lean}: minimum cut cost $28 > 26$ with exact $\nu = \tau = 13$), and identify the exact smallest fixed-cut obstructions at outside degree $4$ ($10$ vertices for crossing packing/covering deficit $p = 5 < 6 = c$; $11$ vertices for EGP budget deficit, scaling to arbitrarily large additive gaps).
+  \item \textbf{Clique part at most eight} (\code{tuza_split_k4}--\code{tuza_split_k8}). Every finite split graph with a specified clique part of size at most $8$ satisfies $\tau(G) \le 2\nu(G)$, with arbitrary mixtures and multiplicities of all $2^8 - 8 - 1 = 247$ triangle-active neighborhood types. Since every $K_9$-free split graph has a split partition with $|K| \le 8$, this covers all $K_9$-free split graphs; the $K_8$-free ones were already covered by~\cite{BFG21}. The case $|K| = 8$ is proved by a pattern-forcing certificate (packing leaves, cover-miss extensions, balanced star-cut branching) with $4{,}735$ nodes and $25{,}072$ checked replies. A Python program generated the certificate as Lean source; the Lean kernel checks it, so the generator need not be trusted.
+  \item \textbf{Exact K\"onig kernelization} (\code{tuza_split_konig_kernel}, \code{split_exact_kernel_bound}). For every $k$, every finite split graph with $|K| \le k$ has a split graph $H$ on at most $k + \binom{k}{2}$ vertices with $\nu(H) = \nu(G)$ and $\tau(H) = \tau(G)$ (at most $36$ vertices for $k = 8$). Zeng~\cite{Zeng26} also gives exact cover and packing reductions for arbitrary split graphs; we have not compared the two reductions in detail.
+  \item \textbf{Outside degree at most three} (\code{tuza_split_degree_three}, \code{tuza_split_star_cut}). For every clique size, $\tau(G) \le 2\nu(G)$ holds when every outside vertex has degree at most $3$, or more generally has at most one neighbor on some side of a fixed balanced cut of $K$. The proof uses formalized K\"onig duality and an Erd\H{o}s--Goodman--P\'osa decomposition~\cite{EGP66}.
+  \item \textbf{Obstructions to cut-based strategies.} Lean proves that optimized clique bipartition covers already fail at $|K| = 8$ (\code{PathExample}: best cut cost $28 > 26$ while $\nu = \tau = 13$). Exhaustive Python enumeration (not formalized) finds the smallest fixed-cut obstructions at outside degree~$4$.
 \end{enumerate}
+The general split-graph case remains open.
 \end{abstract}
 
 \section{Introduction}
-Let $\nu(G)$ denote the maximum number of pairwise edge-disjoint triangles in a finite simple graph $G$, and let $\tau(G)$ denote the minimum size of an edge set intersecting every triangle of $G$. Tuza~\cite{Tuza81} conjectured in 1981 that $\tau(G) \le 2\nu(G)$ for every finite graph $G$. Despite major advances for sparse, planar, $K_8$-free, and dense graphs, Tuza's conjecture remains open even for \emph{split graphs}, where $V(G) = K \sqcup I$ with $K$ a clique and $I$ an independent set.
+Let $\nu(G)$ denote the maximum number of pairwise edge-disjoint triangles in a finite simple graph $G$, and let $\tau(G)$ denote the minimum size of an edge set meeting every triangle of $G$. Tuza conjectured in 1981 that $\tau(G) \le 2\nu(G)$ for every finite graph $G$ (see~\cite{Tuza90}). The conjecture is known for several classes, including graphs of treewidth at most $6$ and therefore $K_8$-free chordal graphs~\cite{BFG21}, threshold graphs~\cite{BonamyEtAl22}, and split graphs with minimum degree at least $3n/5$~\cite{ChahuaGutierrez24}. It remains open for general split graphs, where $V(G) = K \sqcup I$ with $K$ a clique and $I$ an independent set.
 
-When $|K| \le 7$ or $|K| = 8$, all triangles in a split graph lie either inside $K$ or consist of one outside center $x \in I$ together with a clique \emph{base edge} $uv \in E(K[N(x)])$. Because outside vertices can appear with unbounded multiplicities and arbitrary subsets $S = N(x) \subseteq K$ of size $\ge 2$, recent approaches to $|K| = 8$ bounded the number of distinct neighborhood types in $I$---first to at most $2$ types~\cite{Zeng26} and then to at most $3$ types~\cite{Huang26}.
+In a split graph every triangle lies inside $K$ or consists of an outside \emph{center} $x \in I$ together with a clique \emph{base edge} $uv$ with $u, v \in N(x)$. Outside vertices can occur with unbounded multiplicities and with any neighborhood $N(x) \subseteq K$ of size at least $2$. Recent work at $|K| = 8$ bounded the number of distinct neighborhood types in $I$: at most two types~\cite{Zeng26}, then at most three types~\cite{EpiHuang26}.\footnote{A public GitHub repository, \url{https://github.com/MathIsEvenEasier/tuza-two-types}, reports a two-type result for every clique size. We have not checked it.}
 
-Our formalization removes all type-count and multiplicity restrictions through $|K| \le 8$, proves an exact universal kernelization valid for every clique size $k$, settles arbitrary clique size for outside degree $\le 3$ (and star-cut split graphs), and maps the sharp boundaries of cut-based proof methods.
+We remove the type-count and multiplicity restrictions for $|K| \le 8$, proves an exact kernelization valid for every clique size $k$, proves the inequality for every clique size when outside degrees are at most $3$ (and for star-cut split graphs), and records obstructions to cut-based proof methods. Because a split graph has a split partition in which $K$ is a maximum clique, the $|K| \le 8$ theorem covers all $K_9$-free split graphs; the new range relative to~\cite{BFG21} consists of split graphs that contain a $K_8$. Publication priority relative to the recent preprints cited above has not been established.
 
-\section{Exact Universal K\"onig Kernelization for All Clique Sizes}
-Consider any finite split graph $G = (K, I)$ with $|K| = k$ and $m = \binom{k}{2}$ clique edges. Form the bipartite incidence graph $B_G$ whose left vertices are outside centers $x \in I$ and whose right vertices are clique base edges $e = uv \in E(K)$, joining $x$ to $uv$ whenever $u, v \in N(x)$.
+\section{Exact K\"onig Kernelization for All Clique Sizes}
+Consider a finite split graph $G = (K, I)$ with $|K| = k$ and $m = \binom{k}{2}$ clique edges. Form the bipartite incidence graph $B_G$ whose left vertices are outside centers $x \in I$ and whose right vertices are clique base edges $e = uv \in E(K)$, joining $x$ to $uv$ whenever $u, v \in N(x)$.
 
-\begin{theorem}[Exact K\"onig Kernelization; \texttt{Kernel.exactKernel}, \texttt{split\_exact\_kernel\_bound}]
+\begin{theorem}[Exact K\"onig kernelization; \code{Kernel.exactKernel}, \code{split_exact_kernel_bound}]
 \label{thm:kernel}
-For every finite split graph $G = (K, I)$ with $|K| \le k$, there exists a finite split graph $H = (K, I')$ on at most $k + \binom{k}{2}$ vertices (so $|I'| \le \binom{k}{2}$) such that $\nu(H) = \nu(G)$ and $\tau(H) = \tau(G)$. In particular, for $|K| \le 8$, $|V(H)| \le 36$ (\texttt{split\_eight\_exact\_kernel}).
+For every finite split graph $G = (K, I)$ with $|K| \le k$, there exists a finite split graph $H = (K, I')$ on at most $k + \binom{k}{2}$ vertices (so $|I'| \le \binom{k}{2}$) such that $\nu(H) = \nu(G)$ and $\tau(H) = \tau(G)$. In particular, for $|K| \le 8$, $|V(H)| \le 36$ (\code{split_eight_exact_kernel}).
 \end{theorem}
 
 \begin{proof}[Proof outline]
-By our formalized K\"onig theorem (\texttt{Konig.packing\_cover}), $B_G$ admits a maximum matching $M$ of size $r \le \binom{k}{2}$ and an equal-size vertex cover $(P, D)$ with $P \subseteq I$, $D \subseteq E(K)$, and $|P| + |D| = r$. Partitioning $M$ according to $P$ pairs every base $e \in D$ with a distinct matched representative center $y_e \in I \setminus P$, while every base incident to any $x \in I \setminus P$ belongs to $D$. Construct $H$ by retaining $K$, all centers in $P$ with their original neighborhoods, and for each $e \in D$ the single representative $y_e$ narrowed to the two endpoints of $e$.
+By the formalized K\"onig theorem (\code{Konig.packing_cover}), $B_G$ has a maximum matching $M$ of size $r \le \binom{k}{2}$ and a vertex cover $(P, D)$ with $P \subseteq I$, $D \subseteq E(K)$ and $|P| + |D| = r$. Splitting $M$ according to the cover pairs every base $e \in D$ with a distinct matched center $y_e \in I \setminus P$, and every base incident to a center $x \in I \setminus P$ lies in $D$. Construct $H$ by retaining $K$, all centers in $P$ with their original neighborhoods, and for each $e \in D$ the single representative $y_e$ narrowed to the two endpoints of $e$.
 
-The total number of outside vertices in $H$ is $|P| + |D| = r \le \binom{k}{2}$. Because $H$ is a subgraph of $G$, $\nu(H) \le \nu(G)$ and $\tau(H) \le \tau(G)$. For the reverse inequalities, define an edge projection $\pi : E(H) \to E(G)$ acting as the identity on $E(K)$ and spokes incident to $P$, while mapping both spokes at each narrowed representative $y_e$ ($e \in D$) to the base $e$. Every triangle $t$ of $G$ corresponds to a witness triangle $s$ of $H$ (using $y_e$ whenever $t$ is centered outside $P$ on base $e \in D$) whose three edges project into the edges of $t$. Our simulation lemma (\texttt{Kernel.simBounds}) immediately yields both $\nu(G) \le \nu(H)$ and $\tau(G) \le \tau(H)$.
+$H$ has $|P| + |D| = r \le \binom{k}{2}$ outside vertices. Since $H$ is a subgraph of $G$, $\nu(H) \le \nu(G)$ and $\tau(H) \le \tau(G)$. For the reverse inequalities, define an edge projection $\pi : E(H) \to E(G)$ that is the identity on $E(K)$ and on spokes at $P$, and maps both spokes at a narrowed representative $y_e$ to the base $e$. Every triangle $t$ of $G$ has a witness triangle $s$ in $H$ (using $y_e$ when $t$ is centered outside $P$ on base $e \in D$) whose edges project into the edges of $t$. The simulation lemma \code{Kernel.simBounds} then gives $\nu(G) \le \nu(H)$ and $\tau(G) \le \tau(H)$.
 \end{proof}
 
-\section{Arbitrary Clique Size at Degree at Most Three and Star Cuts}
-Let $m = \binom{k}{2}$, $L = \lfloor k^2 / 4 \rfloor$, and $q = m - L$. A balanced bipartition $(A, B)$ of $K$ has $q$ internal clique edges and $L$ crossing edges.
+\begin{remark}
+Zeng~\cite{Zeng26} states exact cover and packing reductions for arbitrary split graphs and an exact multiplicity-truncation lemma, which the three-type proof of~\cite{EpiHuang26} also uses. Theorem~\ref{thm:kernel} is a reduction of the same kind, obtained here from K\"onig duality in the center--base incidence graph; we do not claim it is new relative to~\cite{Zeng26}.
+\end{remark}
 
-\begin{theorem}[All-Order Star-Cut and Degree-Three Theorem; \texttt{tuza\_split\_star\_cut}, \texttt{tuza\_split\_degree\_three}]
-Let $G = (K, I)$ be any finite split graph (of arbitrary clique order $k$). Suppose there exists a balanced bipartition $(A, B)$ of $K$ such that every $x \in I$ satisfies $\min(|N(x) \cap A|, |N(x) \cap B|) \le 1$. (In particular, this holds for every split graph whose outside vertices all have degree at most $3$.) Then $\tau(G) \le 2\nu(G)$.
+\section{Arbitrary Clique Size at Degree at Most Three and Star Cuts}
+Let $m = \binom{k}{2}$, $L = \lfloor k^2 / 4 \rfloor$ and $q = m - L$. A balanced bipartition $(A, B)$ of $K$ has $q$ internal clique edges and $L$ crossing edges.
+
+\begin{theorem}[Star cuts and degree three; \code{tuza_split_star_cut}, \code{tuza_split_degree_three}]
+Let $G = (K, I)$ be a finite split graph of arbitrary clique order $k$. Suppose there is a balanced bipartition $(A, B)$ of $K$ such that every $x \in I$ satisfies
+\[
+\min(|N(x) \cap A|,\, |N(x) \cap B|) \le 1.
+\] (This holds for every split graph whose outside vertices all have degree at most $3$.) Then $\tau(G) \le 2\nu(G)$.
 \end{theorem}
 
 \begin{proof}[Proof outline]
-Take a maximum matching $M$ of size $r$ and equal-size vertex cover $(P, D)$ in the center-versus-base bipartite graph $B_G$ (\texttt{Konig.packing\_cover}). Deleting the $r$ bases of $M$ from $K$ leaves a graph $H_0$ on $k$ vertices with $m - r$ edges. Our formalized constructive Erd\H{o}s--Goodman--P\'osa theorem (\texttt{EGP.decomposition}) partitions $E(H_0)$ into $t$ triangles and $e$ single edges with $t + e \le L$ and $3t + e = m - r$, giving $2t \ge m - r - L = q - r$. Combining these $t$ clique triangles with the $r$ cross triangles from $M$ yields
+Take a maximum matching $M$ of size $r$ and an equal-size vertex cover $(P, D)$ in $B_G$ (\code{Konig.packing_cover}). Deleting the $r$ bases of $M$ from $K$ leaves a graph $H_0$ on $k$ vertices with $m - r$ edges. The formalized constructive Erd\H{o}s--Goodman--P\'osa theorem~\cite{EGP66} (\code{EGP.decomposition}) partitions $E(H_0)$ into $t$ triangles and $e$ single edges with $t + e \le L$ and $3t + e = m - r$, so $2t \ge m - r - L = q - r$. The $t$ clique triangles together with the $r$ outside triangles from $M$ give
 \[
 2\nu(G) \;\ge\; 2r + 2t \;\ge\; q + r.
 \]
-For the cover, buy all $q$ internal clique edges, all $|D|$ bases in $D$, and for each $x \in P$ at most one spoke to the smaller side of $(N(x) \cap A, N(x) \cap B)$. Every triangle centered outside $P$ has its base in $D$, and every crossing triangle centered in $P$ is hit by its single spoke. Hence $\tau(G) \le q + |D| + |P| = q + r \le 2\nu(G)$.
+For the cover, take all $q$ internal clique edges, the $|D|$ bases in $D$, and for each $x \in P$ at most one spoke to the smaller side of $(N(x) \cap A, N(x) \cap B)$. Every triangle centered outside $P$ has its base in $D$, and every crossing triangle centered in $P$ is hit by that spoke. Hence $\tau(G) \le q + |D| + |P| = q + r \le 2\nu(G)$.
 \end{proof}
 
-\section{Kernel-Verified Resolution of All Split Graphs with $|K| \le 8$}
-To prove $\tau(G) \le 2\nu(G)$ for \emph{every} split graph with $|K| = k \le 8$ and arbitrary outside neighborhoods and multiplicities, notice first that the $m = \binom{k}{2}$ clique edges always form a triangle cover, so only packing bounds $v$ with $2v < m$ require proof (for $k = 8$, $v \in \{0, 1, \dots, 13\}$).
+\section{Split Graphs with $|K| \le 8$: Lean-Checked Pattern-Forcing Certificates}
+To prove $\tau(G) \le 2\nu(G)$ for every split graph with $|K| = k \le 8$ and arbitrary outside neighborhoods and multiplicities, note first that the $m = \binom{k}{2}$ clique edges always form a triangle cover, so only packing bounds $v$ with $2v < m$ need a proof (for $k = 8$, $v \in \{0, 1, \dots, 13\}$).
 
-Rather than replaying an exhaustive $3.33$-million-transition elimination table inside Lean, we developed a far smaller \emph{finite pattern-forcing proof tree} (\texttt{Pattern.lean}, \texttt{CutPattern.lean}, \texttt{FastPattern.lean}). A \emph{pattern} specifies the $k$ clique vertices, a finite set of distinct named outside vertices, and a monotone list of witnessed clique-to-outside adjacencies; a realization in an arbitrary finite split graph $G$ may contain arbitrarily many additional outside vertices and additional adjacencies. Each proof node applies one of three kernel-verified rules:
+We use a finite \emph{pattern-forcing proof tree} (\code{Pattern.lean}, \code{CutPattern.lean}, \code{FastPattern.lean}). A \emph{pattern} specifies the $k$ clique vertices, a finite set of distinct named outside vertices, and a list of witnessed clique-to-outside adjacencies; a realization in a finite split graph $G$ may contain arbitrarily many further outside vertices and adjacencies. Each node applies one of three rules, each proved sound in Lean:
 \begin{enumerate}
-  \item \textbf{Packing leaf (\texttt{Pattern.closePacking}):} Exhibits $v + 1$ pairwise edge-disjoint triangles on the named vertices, contradicting $\nu(G) \le v$.
-  \item \textbf{Cover-miss branch (\texttt{Pattern.closeReplies}, \texttt{Pattern.closeFast}):} Proposes a candidate cover $C$ of at most $2v$ edges. If $C$ misses some triangle of $G$, that triangle consists of a clique base and a third vertex (either clique, named outside, or a fresh outside vertex). Every possible missed base and center identity is checked exhaustively; the missed triangle certifies two new spokes and embeds a previously proved child pattern via an explicit injective vertex map.
-  \item \textbf{Balanced star-cut fork (\texttt{Pattern.closeCut}):} Fixes a balanced cut of $K$. If every outside vertex has at most one neighbor on some side, \texttt{tuza\_split\_star\_cut} closes the branch immediately. Otherwise some outside vertex (named or fresh) has two neighbors on each side; checking every $2+2$ pair and center identity witnesses four new spokes and embeds a previously proved child pattern.
+  \item \textbf{Packing leaf} (\code{Pattern.closePacking}): exhibit $v + 1$ pairwise edge-disjoint triangles on the named vertices, contradicting $\nu(G) \le v$.
+  \item \textbf{Cover-miss branch} (\code{Pattern.closeReplies}, \code{Pattern.closeFast}): propose a candidate cover $C$ of at most $2v$ edges. If $C$ misses a triangle of $G$, that triangle consists of a clique base and a third vertex (a clique vertex, a named outside vertex, or a fresh outside vertex). Every possible base and center is checked; the missed triangle certifies two new spokes, and an explicit injective vertex map embeds a previously proved child pattern.
+  \item \textbf{Balanced star-cut fork} (\code{Pattern.closeCut}): fix a balanced cut of $K$. If every outside vertex has at most one neighbor on some side, \code{tuza_split_star_cut} closes the branch. Otherwise some outside vertex (named or fresh) has two neighbors on each side; checking every $2+2$ pair and center identity witnesses four new spokes and embeds a previously proved child pattern.
 \end{enumerate}
+Python (with igraph) chose the candidate witnesses and vertex renamings and wrote the certificates as Lean modules; the Lean build reads only these saved sources, and all checks are done by kernel reduction without \code{native_decide}.
 
 \begin{table}[h]
 \centering
@@ -90,50 +118,69 @@ Exact clique order $k$ & Packing leaves & Cover nodes & Star-cut nodes & Checked
 4 & 5 & 5 & 0 & 17 \\
 5 & 17 & 16 & 0 & 88 \\
 6 & 129 & 96 & 0 & 606 \\
-7 & 248 & 68 & 29 & 2,269 \\
-\textbf{8} & \textbf{3,703} & \textbf{952} & \textbf{80} & \textbf{25,072} \\
+7 & 248 & 68 & 29 & 2{,}269 \\
+8 & 3{,}703 & 952 & 80 & 25{,}072 \\
 \bottomrule
 \end{tabular}
-\caption{Kernel-checked pattern-forcing certificates in Lean~4.34.0 proving \texttt{tuza\_split\_k4} through \texttt{tuza\_split\_k8} (all $247$ triangle-active neighborhood types at $k = 8$, arbitrary multiplicities).}
+\caption{Lean-checked pattern-forcing certificates for \code{tuza_split_k4} through \code{tuza_split_k8} (at $k = 8$: all $247$ triangle-active neighborhood types, arbitrary multiplicities).}
 \label{tab:patterns}
 \end{table}
 
-\begin{theorem}[Unrestricted $|K| \le 8$ Split Graphs; \texttt{tuza\_split\_k4}--\texttt{tuza\_split\_k8}]
+\begin{theorem}[Split graphs with $|K| \le 8$; \code{tuza_split_k4}--\code{tuza_split_k8}]
 Every finite split graph with a specified clique part of size at most $8$ satisfies $\tau(G) \le 2\nu(G)$.
 \end{theorem}
 
-The $4{,}735$ nodes at $k = 8$ span all fourteen packing regimes $v = 0, \dots, 13$ ($4{,}070$ nodes at $v = 13$), compiled across $266$ reproducible Lean certificate modules. Independently, our complementary elimination-game certificate (\texttt{Elimination.lean} plus C++20 checker \texttt{search/check\_game.cpp}) also verifies all orders $0$ through $8$ ($41{,}495$ states and $3{,}334{,}278$ neighborhood transitions at $k = 8$).
+The Lean statement \code{tuza_split_k8} has the type \code{Target_Tuza_Split_K8} from the frozen file \code{Targets.lean}:
+\begin{leancode}
+def Target_Tuza_Split_Clique (k : Nat) : Prop :=
+  $\forall$ (n $\nu$ : Nat) (G : FinGraph n),
+    G.IsSplitCliqueAtMost k $\to$ G.TriPackingAtMost $\nu$ $\to$ G.HasTriCoverAtMost (2 * $\nu$)
 
-\section{Sharp Structural Obstructions}
-Our study also formalizes exact obstructions explaining why simpler global strategies fail:
+abbrev Target_Tuza_Split_K8 : Prop := Target_Tuza_Split_Clique 8
+theorem tuza_split_k8 : Target_Tuza_Split_K8
+\end{leancode}
+The $4{,}735$ nodes at $k = 8$ span all fourteen packing bounds $v = 0, \dots, 13$ ($4{,}070$ nodes at $v = 13$) and are split over $266$ generated certificate modules. The final at-most-order statements combine the exact-order roots with the degree-three theorem for smaller cliques.
+
+An earlier, separate computer-assisted proof of the same statement uses an elimination game. Its rules and their soundness are formalized in \code{Elimination.lean}, but its finite table ($41{,}495$ entries and $3{,}334{,}278$ neighborhood transitions at $k = 8$) was checked only by a C++20 program (\code{search/check_game.cpp}), not in Lean. The Lean proof above does not depend on it.
+
+\section{Obstructions to Cut-Based Strategies}
 \begin{itemize}
-  \item \textbf{Failure of optimized clique bipartitions (\texttt{PathExample.lean}):} On $K_8$ with $16$ twin degree-$2$ vertices attached to each consecutive path edge $(i, i+1)$ ($120$ vertices total), we formally prove $\nu(G) = \tau(G) = 13$ while every one of the $256$ clique bipartitions has cut-cover cost at least $28 > 26 = 2\nu(G)$. An analogous hub-star construction extends this obstruction to every $k \ge 9$.
-  \item \textbf{Failure of fixed-cut crossing duality at degree $4$ (\texttt{search/degree\_four.py}):} Exact enumeration over all $29{,}670$ multisets through $9$ vertices and $309{,}026$ multisets through $10$ vertices proves that the smallest graph where maximum crossing-base triangle packing $p$ falls strictly below crossing-base triangle cover $c$ has $10$ vertices ($K_5$ cut $01 \mid 234$ with five degree-$\le 4$ centers, giving $p = 5 < 6 = c$), and the smallest strict EGP budget deficit occurs on $11$ vertices ($p = 6$, $c = 7$, $q = 6$, comparing $13$ vs.\ $12$), scaling to arbitrarily large additive fixed-cut gaps by disjoint block replication.
+  \item \textbf{Optimized clique bipartitions} (\code{PathExample.lean}, Lean). On $K_8$ with $16$ twin degree-$2$ vertices attached to each consecutive path edge $\{i, i+1\}$ ($120$ vertices in total), Lean proves $\nu(G) = \tau(G) = 13$ and that each of the $256$ clique bipartitions has cut-cover cost at least $28 > 26 = 2\nu(G)$. A hub-star construction extends this obstruction to every $k \ge 9$; that argument is on paper only.
+  \item \textbf{Fixed-cut crossing duality at degree $4$} (\code{search/degree_four.py}, Python, not formalized). Exhaustive enumeration over all $29{,}670$ multisets through $9$ vertices and $309{,}026$ multisets through $10$ vertices finds that the smallest graph in which the maximum crossing-base triangle packing $p$ falls below the minimum crossing-base triangle cover $c$ has $10$ vertices ($K_5$ with cut $01 \mid 234$ and five centers of degree at most $4$, giving $p = 5 < 6 = c$), and that the smallest strict deficit in the EGP budget occurs on $11$ vertices ($p = 6$, $c = 7$, $q = 6$, comparing $13$ with $12$). Disjoint block replication makes the additive fixed-cut gap arbitrarily large. These graphs satisfy Tuza's inequality; they only defeat a particular fixed-cut cover construction.
 \end{itemize}
 
-\section{Formal Verification and Independent Audit}
-All formal proofs compile under Lean~4.34.0 using solely the core Lean standard library, with the frozen specification files \texttt{Defs.lean} and \texttt{Targets.lean} byte-identical to baseline \texttt{3d804e5}.
+\section{Verification Evidence}
+The Lean development uses only the Lean~4.34.0 core library (no Mathlib). It consists of $27$ hand-written source files ($3{,}269$ lines, including the frozen specification files \code{Defs.lean} and \code{Targets.lean}) and $266$ generated certificate modules ($46{,}542$ lines). The specification files are byte-identical to the baseline commit \code{3d804e5}, which precedes all proofs. The available evidence is as follows.
 \begin{itemize}
-  \item \texttt{lake build} completes all $294$ build jobs with zero warnings or errors; all $266$ generated certificate modules reproduce byte-for-byte from \texttt{search/patterns.py}.
-  \item \texttt{TuzaSplit/Verify.lean} audits all $57$ public theorems (including \texttt{tuza\_split\_k4}--\texttt{tuza\_split\_k8}, \texttt{tuza\_split\_konig\_kernel}, \texttt{split\_exact\_kernel\_bound}, \texttt{split\_eight\_exact\_kernel}, \texttt{tuza\_split\_degree\_three}, \texttt{tuza\_split\_star\_cut}, \texttt{EGP.decomposition}, \texttt{Konig.packing\_cover}, and \texttt{PathExample.exact\_numbers}), reporting strictly subsets of \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or \texttt{unsafe}.
-  \item Standalone \texttt{lake env leanchecker TuzaSplit.Solution} independently replays and accepts the entire proof environment.
+  \item The repository notes record that \code{lake build} (294 jobs), \code{lake env lean TuzaSplit/Verify.lean} and \code{lake env leanchecker TuzaSplit.Solution} exited with status~0, that all $266$ certificate modules were regenerated byte-for-byte from \code{search/patterns.py}, and that Lean rejected deliberately corrupted certificates (a repeated packing triangle, a missing cover reply, a missing cut reply, a non-injective vertex map). No build logs were saved.
+  \item The local build directory contains the compiled \code{.olean} files (dated 29 November 2026). Re-running \code{TuzaSplit/Verify.lean} against them on 2 December 2026 printed the axioms of all $57$ audited declarations, including \code{tuza_split_k4}--\code{tuza_split_k8}, \code{tuza_split_konig_kernel}, \code{split_exact_kernel_bound}, \code{split_eight_exact_kernel}, \code{tuza_split_degree_three}, \code{tuza_split_star_cut}, \code{EGP.decomposition}, \code{Konig.packing_cover} and \code{PathExample.exact_numbers}; each depends only on a subset of \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+  \item A token scan of the project sources for \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by} and \code{extern} finds only a comment in the frozen \code{Targets.lean}.
 \end{itemize}
+The results have not been submitted to any venue or verification service. The code is public at \url{https://github.com/aliuyar1234/verified-combinatorics/tree/main/38-tuza-split-graphs}.
+
+\paragraph{Provenance.} The Lean proofs, the Python certificate generators and search code, and the C++ checkers were produced with AI coding agents operated by the author; the repository does not record which agent or model was used. No Lean file carries a notice of adapted third-party code, and the development imports no external Lean library.
 
 \begin{thebibliography}{9}
-\bibitem{Tuza81}
-Z.~Tuza, \emph{Conjecture}, in Finite and Infinite Sets, Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{37} (1981), 888.
+\bibitem{BFG21}
+F.~Botler, C.~G.~Fernandes, and J.~Guti\'errez, \emph{On Tuza's conjecture for triangulations and graphs with small treewidth}, Discrete Mathematics \textbf{344} (2021), no.~4, 112281. \href{https://doi.org/10.1016/j.disc.2020.112281}{doi:10.1016/j.disc.2020.112281}, arXiv:2002.07925.
+
+\bibitem{BonamyEtAl22}
+M.~Bonamy, \L.~Bo\.zyk, A.~Grzesik, M.~Hatzel, T.~Masa\v{r}\'ik, J.~Novotn\'a, and K.~Okrasa, \emph{Tuza's conjecture for threshold graphs}, Discrete Mathematics \& Theoretical Computer Science \textbf{24} (2022), no.~1, 7660. \href{https://doi.org/10.46298/dmtcs.7660}{doi:10.46298/dmtcs.7660}, arXiv:2105.09871.
+
+\bibitem{ChahuaGutierrez24}
+L.~Chahua and J.~Gutierrez, \emph{On Tuza's conjecture in dense graphs}, preprint (2024), arXiv:2405.11409.
 
 \bibitem{EGP66}
-P.~Erd\H{o}s, A.~W.~Goodman, and L.~P\'osa, \emph{The representation of a graph by set intersections}, Canadian Journal of Mathematics \textbf{18} (1966), 106--112.
+P.~Erd\H{o}s, A.~W.~Goodman, and L.~P\'osa, \emph{The representation of a graph by set intersections}, Canadian Journal of Mathematics \textbf{18} (1966), 106--112. \href{https://doi.org/10.4153/CJM-1966-014-3}{doi:10.4153/CJM-1966-014-3}.
 
-\bibitem{BFG21}
-F.~Botler, C.~G.~Fernandes, and J.~Guti\'errez, \emph{On Tuza's conjecture for triangulations and graphs with small treewidth / $K_8$-free split graphs}, Electronic Journal of Combinatorics (2021).
+\bibitem{EpiHuang26}
+Y.~Huang, Z.~Xu, X.~Luo, et al., \emph{\'Epi: Towards a persistent, self-improving agent for autonomous research}, technical report (2026), arXiv:2610.24944. Tuza's conjecture for $|K| = 8$ with at most three neighborhood types: Section~5.7, Theorem~1, and Appendix~A.13.
+
+\bibitem{Tuza90}
+Zs.~Tuza, \emph{A conjecture on triangles of graphs}, Graphs and Combinatorics \textbf{6} (1990), no.~4, 373--380. \href{https://doi.org/10.1007/BF01787705}{doi:10.1007/BF01787705}.
 
 \bibitem{Zeng26}
-Z.~Zeng, \emph{Tuza's conjecture for split graphs with small cliques and two neighborhood types}, Preprints.org (2026), 202608.1304.
-
-\bibitem{Huang26}
-Huang et al., \emph{Tuza's conjecture on split graphs with clique size eight and at most three neighborhood types}, arXiv:2610.24944 (October 2026).
+Z.~Zeng, \emph{Tuza's conjecture for split graphs with an eight-vertex clique part and two neighborhood types}, Preprints.org (2026), 202608.1304. \href{https://doi.org/10.20944/preprints202608.1304.v1}{doi:10.20944/preprints202608.1304.v1}.
 \end{thebibliography}
 
 \end{document}

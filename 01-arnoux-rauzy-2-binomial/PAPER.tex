@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Separation Theorems and Exact Reformulations for the $2$-Binomial Complexity of Arnoux--Rauzy Words in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lejeune, Rigo and Rosenfeld conjectured that the $2$-binomial complexity of every Arnoux--Rauzy word equals its factor complexity, i.e.\ that no two distinct factors of such a word are $2$-binomially equivalent. The binary (Sturmian) analogue is a theorem of Rigo and Salimov, and the Tribonacci word is covered by a computer-assisted proof of Lejeune, Rigo and Rosenfeld; the general conjecture is open. Against an S-adic formalization of the statement for all alphabet sizes $d \ge 2$, we prove in Lean~4 (Mathlib, about 3{,}000 lines) that $2$-binomially equivalent factors are equal in four families in every dimension (pairs that differ only on two letters, factors in which at most two letters repeat, all factors of length at most $3(k+1)$ when the directive sequence begins with $k$ equal letters, and pairs of square roots) and for all ternary factors of length at most $10$. We also prove exact reformulations of the conjecture (finite prefixes, purely periodic directives, a shortest-counterexample characterization) and formalize the binary case, the known Rigo--Salimov theorem. The conjecture itself, including its ternary case, remains open. The development further refutes a second, combinatorial predicate in the same repository; that predicate was mis-specified and admits words that are not Arnoux--Rauzy words, so the refutation does not bear on the conjecture. All results are checked by a local Lean build.
+\end{abstract}
+
+\section{Problem and Source}
+
+For finite words $u, x$ over an alphabet $A$, the binomial coefficient $\binom{u}{x}$ is the number of occurrences of $x$ as a scattered subword (subsequence) of $u$. Two words $u, v$ are \emph{$k$-binomially equivalent}, $u \sim_k v$, if $\binom{u}{x} = \binom{v}{x}$ for every $x$ with $|x| \le k$. For an infinite word $w$, the $k$-binomial complexity $b_{w,k}(n)$ is the number of $\sim_k$-classes among the factors of length $n$, and $p_w(n)$ is the number of factors of length $n$. These notions were introduced by Rigo and Salimov \cite{RigoSalimov2015}, who proved that every Sturmian word $w$ satisfies $b_{w,k}(n) = p_w(n) = n+1$ for all $k \ge 2$.
+
+Arnoux--Rauzy words were introduced by Arnoux and Rauzy \cite{ArnouxRauzy1991} as ternary words of complexity $2n+1$ with a unique right-special and a unique left-special factor of each length, each with three extensions; over $d$ letters the same definition gives the strict episturmian words, with complexity $(d-1)n+1$ \cite{GlenJustin2009}. Lejeune, Rigo and Rosenfeld \cite{LRR2020} proved with computer assistance that the $2$-binomial complexity of the Tribonacci word equals its factor complexity. In the formulation of Vivion \cite[Conjecture~3]{Vivion2026}, who attributes it to \cite{LRR2020} and to Lejeune's thesis:
+
+\begin{conjecture}[Lejeune, Rigo, Rosenfeld]\label{conj:lrr}
+The $2$-binomial complexity of any Arnoux--Rauzy word coincides with its subword complexity.
+\end{conjecture}
+
+Since $u \sim_2 v$ forces $|u| = |v|$, Conjecture~\ref{conj:lrr} says exactly that no two distinct factors of an Arnoux--Rauzy word are $2$-binomially equivalent. Vivion \cite{Vivion2026} proves $b_{w,2} = p_w$ for several other classes ($d$-ary $1$-balanced words, words of complexity $n + d - 1$, hypercubic billiard words, words obtained by repeated Sturmian colourings) and notes that the Tribonacci word is the only Arnoux--Rauzy word for which the property is known. A search of arXiv in December 2026 found no proof of the conjecture.
+
+\section{The Formal Statement}
+
+The development defines Arnoux--Rauzy languages S-adically. For a letter $a$ of $\mathrm{Fin}\ d$, the left Arnoux--Rauzy morphism is $L_a(a) = a$ and $L_a(b) = ab$ for $b \ne a$. A directive sequence $\Delta : \N \to \mathrm{Fin}\ d$ is \emph{valid} if every letter occurs in it infinitely often, and the language is the set of factors of the words $P_m(\Delta) = L_{\Delta(0)} \circ \cdots \circ L_{\Delta(m-1)}(\Delta(m))$. The definitions (file \code{ArnouxRauzy/Defs.lean}) and the target (file \code{ArnouxRauzy/Conjecture.lean}) read:
+\begin{leancode}
+def wordBinom {$\alpha$ : Type u} [DecidableEq $\alpha$] : List $\alpha$ $\to$ List $\alpha$ $\to$ Nat
+  | _, [] => 1
+  | [], _ :: _ => 0
+  | a :: u, b :: v =>
+    (if a = b then wordBinom u v else 0) + wordBinom u (b :: v)
+
+def BinomEquiv {$\alpha$ : Type u} [DecidableEq $\alpha$] (k : Nat) (u v : List $\alpha$) : Prop :=
+  $\forall$ x : List $\alpha$, x.length $\le$ k $\to$ wordBinom u x = wordBinom v x
+
+def arMorph {d : Nat} (a : Fin d) (w : List (Fin d)) : List (Fin d) :=
+  w.flatMap fun b => if b = a then [a] else [a, b]
+
+def arCompose {d : Nat} : List (Fin d) $\to$ List (Fin d) $\to$ List (Fin d)
+  | [], w => w
+  | a :: ds, w => arMorph a (arCompose ds w)
+
+def ValidDirective {d : Nat} ($\Delta$ : Nat $\to$ Fin d) : Prop :=
+  $\forall$ (c : Fin d) (N : Nat), $\exists$ m : Nat, N $\le$ m $\wedge$ $\Delta$ m = c
+
+def arPrefix {d : Nat} ($\Delta$ : Nat $\to$ Fin d) (m : Nat) : List (Fin d) :=
+  arCompose ((List.range m).map $\Delta$) [$\Delta$ m]
+
+def IsARFactor {d : Nat} ($\Delta$ : Nat $\to$ Fin d) (u : List (Fin d)) : Prop :=
+  $\exists$ m : Nat, u <:+: arPrefix $\Delta$ m
+
+def LRRConjecture : Prop :=
+  $\forall$ (d : Nat) (_hd : 2 $\le$ d) ($\Delta$ : Nat $\to$ Fin d) (_h$\Delta$ : ValidDirective $\Delta$)
+    (u v : List (Fin d)),
+    IsARFactor $\Delta$ u $\to$ IsARFactor $\Delta$ v $\to$ BinomEquiv 2 u v $\to$ u = v
+\end{leancode}
+
+\paragraph{Relation to Conjecture~\ref{conj:lrr}.}
+\code{LRRConjecture} quantifies over all $d \ge 2$, so it contains the binary case (standard Sturmian words, known by \cite{RigoSalimov2015}), the ternary Arnoux--Rauzy case of Conjecture~\ref{conj:lrr}, and its $d$-ary analogue for strict episturmian words. The language \code{IsARFactor Δ} is the language of the standard episturmian word with directive sequence $\Delta$: the development proves (\code{standardARWord_language}) that it equals the factor set of the infinite word built from the nested palindromic prefixes, and (\code{standardARWord_strict}, \code{sadic_strict_combinatorial}) that this word has, at each length, a unique left-special and a unique right-special factor, each with all $d$ extensions, and a reversal-closed language. The converse---that every Arnoux--Rauzy word has the language of such a standard word with a valid directive---is a classical fact (see \cite{GlenJustin2009}) and is \emph{not} formalized. With that fact, \code{LRRConjecture} is equivalent to Conjecture~\ref{conj:lrr} together with its $d$-ary analogue.
+
+\paragraph{A second, mis-specified predicate.}
+\code{Conjecture.lean} also defines \code{LRRConjectureComb}, the same claim for all infinite words satisfying a predicate \code{IsCombinatorialAR}, and its docstring calls it an equivalent formulation. It is not: \code{IsCombinatorialAR} demands uniqueness only among factors that admit \emph{all} $d$ right (respectively left) extensions, whereas the classical definition demands a unique right-special factor, i.e.\ uniqueness among all factors with at least two extensions. Over three letters this admits an extra factor with exactly two extensions. Section~\ref{sec:comb} explains the consequence.
+
+\section{What Is Proved}
+
+All statements below are theorems of the Lean development; declaration names refer to the namespace \code{ArnouxRauzy}. Unless stated otherwise, the directive $\Delta$ is arbitrary (validity is not assumed) and the alphabet is $\mathrm{Fin}\ d$ for arbitrary $d$. Table~\ref{tab:decls} lists the main declarations.
+
+\subsection{Counting identities and decoding}
+Write $N_b(w) = \binom{w}{b}$ and $B_{bc}(w) = \binom{w}{bc}$. The file \code{Algebra.lean} proves the concatenation rule $B_{bc}(uv) = B_{bc}(u) + B_{bc}(v) + N_b(u)N_c(v)$, cancellation of common prefixes and suffixes under $\sim_2$, the reversal rule, and the identity
+\[
+S_b(w) := \sum_{i:\,w_i = b} i = \sum_c B_{cb}(w),
+\]
+so $\sim_2$-equivalent words have equal letter counts and equal letter position sums $S_b$ (\code{positions_of_two}). The pair counts of $L_a(w)$ are explicit functions of those of $w$; from these the development proves that every morphism $L_a$, and every finite composition, preserves and reflects $\sim_2$ (\code{two_morph_iff}, \code{two_compose_iff}). \code{Cuts.lean} proves a one-step parser: every factor $u$ of $L_a(w)$ satisfies $\ell u = L_a(x)\,r$ for a factor $x$ of $w$ and pads $\ell, r \in \{\varepsilon, a\}$ determined by the first and last letter of $u$ (\code{parse_factor}). \code{Reversal.lean} proves that, for valid $\Delta$ and $d \ge 2$, the language is closed under reversal (\code{arFactor_reverse}). These are elementary computations; we make no claim of novelty for them.
+
+\subsection{The binary case}
+\code{lrr_binary} states that for every $\Delta : \N \to \mathrm{Fin}\ 2$, any two $2$-binomially equivalent factors are equal. For valid $\Delta$ this is the $k=2$ case of the theorem of Rigo and Salimov \cite{RigoSalimov2015} for standard Sturmian words, so this part is a formalization of a known result. The Lean proof is not a transcription of theirs: \code{Balance.lean} proves that every word $L_{ds}(c)$ is balanced on factors supported on any two letters (\code{binaryBalanced_compose}), and that if $bp \sim_2 cq$ with $b \ne c$ then some equal-length prefixes of $p$ and $q$ differ by at least two in the number of $b$'s (\code{first_mismatch}); together these give \code{binary_supported_ar}, which separates factors over any two letters in every dimension.
+
+\subsection{Restricted families in every dimension}
+\begin{itemize}
+  \item \textbf{Extension crossing} (\code{extension_crossing}). If $itj$ and $ktl$ are factors of some $L_{ds}(c)$ with $i \ne k$ and $j \ne l$, then $i = l$ or $k = j$, and $t$ is a palindrome. The proof is by induction on the directive prefix.
+  \item \textbf{Two active letters} (\code{two_active_ar}). If two factors $u, v$ become equal after the letters $a$ and $b$ are identified, then $u \sim_2 v$ implies $u = v$. Other letters may occur arbitrarily often.
+  \item \textbf{Two repeated letters} (\code{two_repeated_ar}). If every letter other than $a, b$ occurs at most once in the factor $u$, then every factor $v \sim_2 u$ equals $u$. A letter occurring once is located by its position sum; the remaining positions reduce to the previous item. \code{aligned_factor_separation} lifts this through any finite prefix of morphisms.
+  \item \textbf{Initial constant runs} (\code{initial_run_separation}). If $\Delta(i) = a$ for $i < k$, then all $2$-equivalent factors of length at most $3(k+1)$ are equal. The key estimate \code{constant_run_spacing} bounds the number $t$ of non-$a$ letters of a factor of $L_a^k(w)$ by $(k+1)t \le |u| + k$, so at most one non-$a$ letter repeats in that length range.
+  \item \textbf{Mismatch colourings} (\code{bipartite_mismatch_separation}). Suppose two factors have equal letter counts and position sums, and some $2$-colouring of the alphabet gives different colours to the two letters at every position where the factors differ. Then they are equal. Hence a distinct ternary pair of factors with equal letter counts and position sums must exhibit all three unordered pairs of letters at mismatched positions (\code{ternary_collision_every_pair}).
+  \item \textbf{Short ternary factors} (\code{ternary_through_ten}). For every $\Delta : \N \to \mathrm{Fin}\ 3$, all $2$-equivalent factors of length at most $10$ are equal. The proof combines a covering lemma (\code{directive_cover}: every factor of length at most $|C|+1$, where $C$ is the palindromic prefix of a directive prefix, occurs in one of finitely many explicit words, for every continuation) with a finite tree of directive prefixes checked by kernel reduction (\code{decide +kernel}; no \code{native_decide}).
+\end{itemize}
+We did not locate these restricted-family statements in the literature; priority is not established.
+
+\subsection{Squares and rotations}
+\code{Cyclic.lean} works with any prefix-closed language with at most one left-special factor of each length. If all rotations of $u$ and of $v$ lie in the language and $u, v$ have the same letter counts, then they have the same circular count of every block, so $v$ is a rotation of $u$ (\code{cyclic_counts_of_parikh}); if moreover the letter position sums agree, then $u = v$ (\code{cyclic_factor_separation}). Since every rotation of $u$ is a factor of $uu$, this gives:
+
+\begin{theorem}[\code{square_root_separation}]
+Let $d \ge 2$ and $\Delta$ valid. If $uu$ and $vv$ are factors and $u, v$ have equal letter counts and equal position sums $S_b$ for every letter $b$ (in particular, if $u \sim_2 v$), then $u = v$.
+\end{theorem}
+
+The theorem compares two square roots with each other; it does not say that a factor $2$-equivalent to a square root is itself a square root. The conjugacy step overlaps known work: Paquin \cite[Theorem~33 in the arXiv version]{Paquin2009} characterizes the primitive words all of whose conjugates are factors of one episturmian word as the conjugates of epichristoffel words, and constructs such classes from their letter counts. The development's argument via left-special factors, the position-sum step that fixes the rotation, and the treatment of imprimitive words are formulated differently; we do not claim priority for the conjugacy statement.
+
+\code{Phase.lean} makes this quantitative for the defining prefixes. For every $k$, all $n = |P_k(\Delta)|$ rotations of $P_k(\Delta)$ are factors (via \code{arPrefix_square}), and an explicitly computed integer weighting $h$ of the position sums satisfies $\sum_b h_b S_b(\mathrm{rot}_i P_k) \equiv \sum_b h_b S_b(P_k) - i \pmod n$, so the $n$ rotations take $n$ distinct residues (\code{standard_block_phase}, \code{arPrefix_rotation_family}); the lengths $|P_k|$ are unbounded for valid $\Delta$ (\code{arPrefix_unbounded}).
+
+\subsection{Reformulations}
+These are exact equivalences with the full conjecture.
+\begin{itemize}
+  \item \code{lrr_iff_finite}: \code{LRRConjecture} holds iff for every $d \ge 2$ and every finite word $L_{ds}(c)$, $2$-equivalent factors of $L_{ds}(c)$ are equal.
+  \item \code{lrr_iff_purely_periodic}: it suffices to treat valid purely periodic directives (any finite witness extends to a valid periodic directive with the same prefix, \code{periodic_realization}). This leaves narrower period patterns, such as the $d$-bonacci pattern, as separate targets.
+  \item \code{lrr_reduced_iff}: \code{LRRConjecture} fails iff there is a \code{ReducedObstruction}: a globally shortest counterexample $u \ne v$ whose first letters differ, whose last letters differ, which has at least three active letters and three repeated letters, together with ancestor factors $x, y$ one morphism level down. \code{ancestral_equations} records the exact integer corrections relating the pair counts of $x$ and $y$, and \code{reduced_ancestors_incompatible} shows that the two \emph{padded} ancestors cannot both be factors of any one S-adic language.
+  \item \code{lrr_iff_padded_ancestors}: an equivalent condition stated only on shorter words, quantifying over two factors of one finite prefix and four pads, each empty or a single letter.
+\end{itemize}
+
+\subsection{The combinatorial predicate}\label{sec:comb}
+\code{lrr_comb_disproved} proves $\neg$\code{LRRConjectureComb}. The witness (\code{Combinatorial.lean}) is the pair $U = 1002001$, $V = 0102010$, which have the same letter counts $(4,2,1)$ and the same pair-count matrix, inside the limit of the nested palindromes $T_0 = U\,2\,V\,2\,U$, $T_{n+1} = T_n\,0^{n+1}\,2\,0^{n+1}\,T_n$. That word satisfies \code{IsCombinatorialAR} (\code{satisfies_combinatorial}), but the factor $1$ has the two right extensions $10$ and $12$ (\code{extra_right_extensions}), so it has two right-special factors of length~$1$ and is not an Arnoux--Rauzy word. The development proves both facts formally: the word fails the corrected predicate \code{IsStrictCombinatorialAR} (\code{alternating_markers_not_strict}), and $U$ and $V$ never occur together in any S-adic language (\code{combinatorial_witness_not_sadic}). This refutes only the mis-specified Lean predicate, not Conjecture~\ref{conj:lrr}.
+
+\subsection{Computational evidence (not Lean-checked)}
+Rust programs in the working folder searched for $2$-equivalent distinct factors. Using the covering lemma above, an exhaustive search over all directive prefixes found none for $d = 3$ at every length $2$--$128$, for $d = 4$ up to length $64$, and for $d = 5$ up to length $48$; sampled directives with long constant runs were tested at lengths $4{,}096$ and $16{,}384$. Vivion reports similar experiments for periodic directives of period at most $5$ up to length $99$ \cite[Proposition~16]{Vivion2026}.
+
+\begin{table}[ht]
+\centering
+\caption{Main declarations (namespace \code{ArnouxRauzy}).}
+\label{tab:decls}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Declaration & File & Content \\
+\midrule
+\code{two_compose_iff} & \code{Algebra.lean} & AR morphisms preserve and reflect $\sim_2$ \\
+\code{lrr_binary} & \code{Balance.lean} & binary case (known \cite{RigoSalimov2015}) \\
+\code{two_active_ar} & \code{Extensions.lean} & mismatches on two letters only \\
+\code{two_repeated_ar} & \code{Extensions.lean} & at most two repeated letters \\
+\code{initial_run_separation} & \code{Runs.lean} & lengths $\le 3(k+1)$ after $k$ equal letters \\
+\code{bipartite_mismatch_separation} & \code{Moments.lean} & 2-colourable mismatch graph \\
+\code{ternary_through_ten} & \code{Bounded.lean} & ternary, lengths $\le 10$ \\
+\code{square_root_separation} & \code{Cyclic.lean} & square roots \\
+\code{arPrefix_rotation_family} & \code{Phase.lean} & rotations of $P_k$ separated mod $|P_k|$ \\
+\code{lrr_iff_finite} & \code{Solution.lean} & reformulation \\
+\code{lrr_iff_purely_periodic} & \code{RunDescent.lean} & reformulation \\
+\code{lrr_reduced_iff} & \code{Solution.lean} & shortest-obstruction reformulation \\
+\code{lrr_iff_padded_ancestors} & \code{Solution.lean} & reformulation \\
+\code{lrr_comb_disproved} & \code{Combinatorial.lean} & refutes mis-specified predicate only \\
+\code{standardARWord_strict} & \code{Strict.lean} & S-adic words satisfy strict AR definition \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification and Status}
+
+Status: \textbf{checked by a local Lean build}. The work has not been submitted to Left to Solve (which lists no problem for this conjecture) or to a journal.
+
+\begin{itemize}
+  \item \textbf{Build.} Lean \code{v4.34.0} with Mathlib \code{v4.34.0}. The saved log of 28 November 2026 ends with ``Build completed successfully (1226 jobs).'' On 2 December 2026, \code{lake build --no-build} reported all targets up to date for the same sources.
+  \item \textbf{Axioms.} \code{ArnouxRauzy/Verify.lean} runs \code{\#print axioms} on 118 public declarations, including every declaration named in this note. The saved output and a re-run on 2 December 2026 are identical: no declaration uses \code{sorryAx}, and the union of axioms is \code{propext}, \code{Classical.choice}, \code{Quot.sound}. The sources contain no \code{sorry}, \code{admit}, \code{axiom} declarations or \code{native_decide}.
+  \item \textbf{Kernel replay.} While preparing this note (2 December 2026), \code{lake env leanchecker} was run separately on each of the 17 definition and proof modules, replaying each module's declarations in the kernel against its imports; every run exited without errors. Mathlib's own declarations were not replayed, and this log is not part of the repository.
+  \item \textbf{Scope.} The target \code{LRRConjecture} is not proved, and the results do not include separation of all factors for any new class of valid directives in dimension $d \ge 3$.
+  \item \textbf{Sources.} The Lean project (sources, \code{lakefile.toml}, \code{lake-manifest.json}, toolchain; 20 files, 3{,}017 lines) is archived in the directory \code{01-arnoux-rauzy-2-binomial} of the \href{https://github.com/aliuyar1234/verified-combinatorics/tree/main/01-arnoux-rauzy-2-binomial}{verified-combinatorics repository}.
+\end{itemize}
+
+\section{Provenance and Credits}
+
+The conjecture is due to Lejeune, Rigo and Rosenfeld \cite{LRR2020}; the binary theorem to Rigo and Salimov \cite{RigoSalimov2015}; Arnoux--Rauzy words to Arnoux and Rauzy \cite{ArnouxRauzy1991}; the S-adic and episturmian background is surveyed in \cite{GlenJustin2009}; the conjugacy result overlapping \code{Cyclic.lean} is Paquin's \cite{Paquin2009}. The Lean definitions, proofs, Rust experiments and working notes were produced with AI coding agents operated by the author; the agent and model used for this project were not recorded in the project files. No third-party Lean code was adapted: the files carry no adaptation notices, and the only external Lean dependency is Mathlib, used as a library. No other person contributed.
+
+\begin{thebibliography}{9}
+
+\bibitem{ArnouxRauzy1991}
+P.~Arnoux and G.~Rauzy, \emph{Repr\'esentation g\'eom\'etrique de suites de complexit\'e $2n+1$}, Bull.\ Soc.\ Math.\ France \textbf{119} (1991), no.~2, 199--215, \href{https://doi.org/10.24033/bsmf.2164}{doi:10.24033/bsmf.2164}.
+
+\bibitem{GlenJustin2009}
+A.~Glen and J.~Justin, \emph{Episturmian words: a survey}, RAIRO Theor.\ Inform.\ Appl.\ \textbf{43} (2009), no.~3, 403--442, \href{https://doi.org/10.1051/ita/2009003}{doi:10.1051/ita/2009003}; arXiv:0801.1655.
+
+\bibitem{LRR2020}
+M.~Lejeune, M.~Rigo and M.~Rosenfeld, \emph{Templates for the $k$-binomial complexity of the Tribonacci word}, Adv.\ in Appl.\ Math.\ \textbf{112} (2020), 101947, \href{https://doi.org/10.1016/j.aam.2019.101947}{doi:10.1016/j.aam.2019.101947}.
+
+\bibitem{Paquin2009}
+G.~Paquin, \emph{On a generalization of Christoffel words: epichristoffel words}, Theoret.\ Comput.\ Sci.\ \textbf{410} (2009), 3782--3791, \href{https://doi.org/10.1016/j.tcs.2009.05.014}{doi:10.1016/j.tcs.2009.05.014}; arXiv:0805.4174.
+
+\bibitem{RigoSalimov2015}
+M.~Rigo and P.~Salimov, \emph{Another generalization of abelian equivalence: binomial complexity of infinite words}, Theoret.\ Comput.\ Sci.\ \textbf{601} (2015), 47--57, \href{https://doi.org/10.1016/j.tcs.2015.07.025}{doi:10.1016/j.tcs.2015.07.025}.
+
+\bibitem{Vivion2026}
+L.~Vivion, \emph{New examples of words for which binomial complexities and subword complexity coincide}, Theoret.\ Comput.\ Sci.\ \textbf{1070} (2026), 115792, \href{https://doi.org/10.1016/j.tcs.2026.115792}{doi:10.1016/j.tcs.2026.115792}; arXiv:2509.11172.
+
+\end{thebibliography}
+
+\end{document}

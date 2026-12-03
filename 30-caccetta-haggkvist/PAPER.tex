@@ -1,71 +1,95 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage{booktabs,array}
+\usepackage{listings}
 \usepackage{microtype}
-\sloppy
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{A Kernel-Verified All-Orders Bound of $1453/4292 \approx 0.338537$\\
-for the Caccetta--H\"aggkvist Conjecture in Lean~4}
-\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
-\date{November 2026}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Minimum Out-Degree $0.338537\,n$ Forces a Directed Triangle: A Lean-Checked $1453/4292$ Bound for the Triangle Case of the Caccetta--H\"aggkvist Conjecture}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-The Caccetta--H\"aggkvist conjecture (1978) asserts that every finite oriented graph on $n \ge 1$ vertices with minimum out-degree at least $n/3$ contains a directed triangle. In published work, Hladk\'y, Kr\'al', and Norin (2017) established the bound $0.3465\,n$ via flag algebras (and noted a six-vertex computation at $0.3388\,n$ in 2014), while unpublished slides and citations by Sereni and Volec (reported by Seymour and Spirkl) cite the stronger threshold $1/2.9534 \approx 0.338593\,n$ (or $0.3386\,n$).
+The Caccetta--H\"aggkvist conjecture (1978) asserts that every digraph on $n$ vertices with minimum out-degree at least $r$ contains a directed cycle of length at most $\lceil n/r \rceil$. Its best-known special case $r = n/3$, the \emph{triangle case}, asserts that every finite oriented graph with minimum out-degree at least $n/3$ contains a directed triangle. Hladk\'y, Kr\'al' and Norin~\cite{HKN17} proved this with $n/3$ replaced by $0.3465\,n$ and reported a six-vertex flag-algebra computation by de~Joannis de~Verclos, Sereni and Volec giving $0.3388\,n$ (March 2014); Seymour and Spirkl~\cite{SS20} mention an unpublished improvement to $n/2.9534 \approx 0.338593\,n$ due to Sereni and Volec.
 
-We establish a strictly stronger, all-orders bound formally verified end-to-end in Lean~4.34.0 (402 build jobs, 401 standalone \texttt{leanchecker}-replayed modules, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and zero \texttt{sorry} or \texttt{native\_decide}):
-\begin{enumerate}
-  \item \textbf{Main Theorem (\texttt{Solution.ch\_oriented\_record\_alltime}, \texttt{Solution.ch\_digraph\_record\_alltime}):} Every finite oriented graph on $n \ge 1$ vertices in which every vertex has out-degree at least $\frac{1453}{4292}\,n \approx 0.33853681\,n$ contains a directed triangle. Equivalently, every finite simple digraph with the same minimum out-degree contains a directed $2$-cycle or $3$-cycle. At $n = 10^6$, this requires $338{,}537$ out-neighbors per vertex---$56$ fewer than the $338{,}593$ required by $1/2.9534$, and nearly $8{,}000$ fewer than $0.3465\,n$.
-  \item \textbf{Weighted Version (\texttt{Canon6.weighted\_six}):} The same sharp fraction holds for arbitrary nonnegative integer vertex weightings of positive total mass on every triangle-free oriented graph.
-  \item \textbf{Near-Exact Optimality of the Six-Vertex Relaxation:} An independently checked exact rational primal distribution at $4{,}231{,}691 / 12{,}500{,}000 = 0.33853528$ satisfies every ordinary, witnessed-product, and source-union constraint on all $6{,}583$ six-vertex hosts (and extends to every smaller density by arc thinning), pinning the optimum of the enriched six-vertex system to within $1.533 \times 10^{-6}$.
-\end{enumerate}
+Working in the framework of Hladk\'y, Kr\'al' and Norin (exact out-regularization and inductive neighbourhood inequalities), with six-vertex flags and products of neighbourhood inequalities with squares, I prove, by an exact integer certificate checked in Lean~4, that every finite oriented graph on $n \ge 1$ vertices with minimum out-degree at least $\frac{1453}{4292}\,n \approx 0.33853681\,n$ contains a directed triangle. This constant is below every value I found stated in the literature. The same constant holds for simple digraphs (a directed $2$- or $3$-cycle is forced) and for nonnegative integer vertex weightings. The whole argument, including the passage from the six-vertex certificate to every finite order, is checked by the Lean kernel in a local build (Lean~4.34.0, core library only, axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound}). Separately, an exact rational distribution at $4{,}231{,}691/12{,}500{,}000 = 0.33853528$, checked by a Python program and not in Lean, shows that the six-vertex constraint system used here cannot certify any threshold at or below that value, so the system is exhausted to within $1.53 \times 10^{-6}$. The conjectured constant $1/3$ remains open.
 \end{abstract}
 
 \section{Introduction}
-In 1978, Caccetta and H\"aggkvist~\cite{CH78} conjectured that every simple directed graph on $n$ vertices with minimum out-degree at least $r$ contains a directed cycle of length at most $\lceil n/r \rceil$. The flagship special case $r = n/3$ asks whether minimum out-degree at least $n/3$ in a finite oriented graph forces a directed triangle ($C_3$). Over nearly five decades, the best threshold constant $c$ such that $\delta^+(G) \ge c n$ forces a directed triangle progressed through Caccetta--H\"aggkvist ($\frac{3-\sqrt{5}}{2} \approx 0.382$), Bondy ($0.379$), Shen ($0.354$), Hamburger--Haxell--Kostochka ($0.3532$), and the published flag-algebra record $0.3465$ of Hladk\'y, Kr\'al', and Norin~\cite{HKN17} (who also noted a $0.3388$ six-vertex computation), followed by the unpublished improvement $1/2.9534 \approx 0.338593$ attributed to Sereni and Volec~\cite{SS19}.
+In 1978, Caccetta and H\"aggkvist conjectured that every simple directed graph on $n$ vertices with minimum out-degree at least $r$ contains a directed cycle of length at most $\lceil n/r \rceil$; see the survey of Sullivan~\cite{Sul06} and the introduction of~\cite{HKN17} for the original reference and the history. The special case $r = n/3$ asks whether minimum out-degree at least $n/3$ in a finite oriented graph forces a directed triangle ($C_3$). Write $c$ for a constant such that $\delta^+(G) \ge cn$ forces a directed triangle. As summarized in~\cite{HKN17}, the bounds $c = 0.3820$ (Caccetta and H\"aggkvist), $0.3798$ (Bondy~\cite{Bon97}), $0.3543$ (Shen~\cite{She98}) and $0.3532$ (Hamburger, Haxell and Kostochka~\cite{HHK07}) were followed by the flag-algebra bound $0.3465$ of Hladk\'y, Kr\'al' and Norin~\cite{HKN17}, which applies to every $n$. Further improvements have been reported but, as far as I know, not published in a journal:
+\begin{itemize}
+  \item $0.3388$, by de~Joannis de~Verclos, Sereni and Volec in March 2014 using six-vertex flags, as reported in~\cite[\S5.2]{HKN17};
+  \item $1/2.949 \approx 0.3391$, attributed by Seymour and Spirkl~\cite{SS20} to the doctoral thesis of de~Joannis de~Verclos\footnote{\url{https://theses.hal.science/tel-01916063}; I have not checked the thesis itself.};
+  \item $0.3386$, stated on lecture slides of Volec (joint work with Sereni and de~Joannis de~Verclos)\footnote{A copy of the slides is hosted at \url{https://www.sambuz.com/doc/semidefinite-method-and-caccetta-h-aggvist-conjecture-ppt-presentation-997377} (slides 56--57).};
+  \item $1/2.9534 \approx 0.338593$, attributed by Seymour and Spirkl~\cite{SS20} to Sereni and Volec, unpublished (the arXiv version of~\cite{SS20} says it was claimed by Volec in a lecture).
+\end{itemize}
+A search of arXiv in December 2026 found no smaller stated constant for the triangle case.
 
-Using exact out-regularized $q$-blowup induction combined with witnessed-weighted flag-algebra squares and witnessed products over all $6{,}583$ triangle-free six-vertex oriented graphs, we prove the strictly lower threshold $1453/4292 \approx 0.33853681$ for \emph{every} finite order $n \ge 1$ with zero asymptotic $o(1)$ error, completely verified by the Lean~4 kernel.
+This note proves the bound $1453/4292 \approx 0.33853681$ for every finite order $n \ge 1$, with an exact integer certificate and a Lean~4 proof of the complete argument. The method follows the flag-algebra approach of Razborov~\cite{Raz07} as used by Hladk\'y, Kr\'al' and Norin~\cite{HKN17}, including their reduction to exactly out-regular graphs \cite[Observation~3.1]{HKN17} and their inductive neighbourhood inequality \cite[Lemma~4.4]{HKN17}, and it uses products of neighbourhood inequalities with squares of flag combinations of the kind displayed on Volec's slides. What is new is the smaller constant and a kernel-checked proof of the complete argument, with no numerical SDP output in the trusted base.
 
-\begin{theorem}[Main Results, Formalized in Lean~4]
+\begin{theorem}[Lean-checked; see Section~\ref{sec:verify}]
 \label{thm:main}
 Let $c = \frac{1453}{4292} \approx 0.338536812675$.
 \begin{enumerate}
-  \item \emph{(Oriented graphs, \texttt{Solution.ch\_oriented\_record\_alltime}):} For every integer $n \ge 1$, every oriented graph $G$ on $n$ vertices satisfying $4292 \cdot d^+(v) \ge 1453\,n$ for all $v \in V(G)$ contains a directed triangle.
-  \item \emph{(Simple digraphs, \texttt{Solution.ch\_digraph\_record\_alltime}):} For every integer $n \ge 1$, every simple digraph $D$ on $n$ vertices with $4292 \cdot d^+(v) \ge 1453\,n$ for all $v \in V(D)$ contains a directed $2$-cycle or directed triangle.
-  \item \emph{(Weighted form, \texttt{Canon6.weighted\_six}):} For every finite triangle-free oriented graph $G$ on $n$ vertices and every weight function $w : V(G) \to \mathbb{N}$ with total weight $W = \sum_v w(v) > 0$, there exists a vertex $v$ with $w(v) > 0$ whose weighted out-neighborhood satisfies $4292 \cdot w(N^+(v)) < 1453\,W$.
+  \item \emph{(Oriented graphs, \code{Solution.ch_oriented_record_alltime}):} For every integer $n \ge 1$, every oriented graph $G$ on $n$ vertices satisfying $4292 \cdot d^+(v) \ge 1453\,n$ for all $v \in V(G)$ contains a directed triangle.
+  \item \emph{(Simple digraphs, \code{Solution.ch_digraph_record_alltime}):} For every integer $n \ge 1$, every loopless digraph $D$ on $n$ vertices with $4292 \cdot d^+(v) \ge 1453\,n$ for all $v \in V(D)$ contains a directed $2$-cycle or directed triangle.
+  \item \emph{(Weighted form, \code{Canon6.weighted_six}):} For every finite triangle-free oriented graph $G$ on $n$ vertices and every weight function $w : V(G) \to \mathbb{N}$ with total weight $W = \sum_v w(v) > 0$, there exists a vertex $v$ with $w(v) > 0$ whose weighted out-neighbourhood satisfies $4292 \cdot w(N^+(v)) < 1453\,W$.
 \end{enumerate}
 \end{theorem}
 
+The Lean declaration names contain the word ``record''; they are names chosen during development and carry no claim beyond the statements above. The target statements \code{Target_CH_Oriented} and \code{Target_CH_Digraph} in the frozen file \code{Targets.lean} encode items~1 and~2 faithfully (minimum out-degree is written without division as $p\,n \le q \cdot d^+(v)$).
+
+At $n = 10^6$, item~1 requires $338{,}537$ out-neighbours per vertex, $56$ fewer than the $338{,}593$ required by $1/2.9534$. The conjectured threshold $n/3$ would require $333{,}334$.
+
 \section{Exact Out-Regularized $q$-Blowup and Witnessed Products}
 
-\subsection{Eliminating Asymptotic Error via Exact $q$-Blowup Regularization}
-Standard flag-algebra proofs operate in the $n \to \infty$ limit and incur $O(1/n)$ sampling errors when transferred to finite graphs. Following the exact-sampling blowup framework formalized in \texttt{OutRegularBlowup.lean}, suppose a finite triangle-free oriented graph $H$ on $m$ vertices satisfies $q \cdot d^+(v) \ge p\,m$ for every $v$. Replicate every vertex $q$ times ($N = qm$ vertices) and retain exactly $p\,m$ outgoing arcs from each clone. Every retained arc projects to an arc of $H$, so the resulting blowup $B$ is triangle-free and \emph{exact out-regular}: $q \cdot d_B^+(u) = p\,N$ for every $u \in V(B)$.
+\subsection{Passing to every finite order}
+For this problem, flag-algebra bounds proved for limit objects transfer to every finite $n$ by blow-ups; Hladk\'y, Kr\'al' and Norin state their $0.3465$ bound for every $n$ in this way~\cite[Section~3]{HKN17}. The formalization avoids limit objects and works with finite sums throughout, as follows (\code{OutRegularBlowup.lean}). Suppose a finite triangle-free oriented graph $H$ on $m$ vertices satisfies $q \cdot d^+(v) \ge p\,m$ for every $v$. Replicate every vertex $q$ times ($N = qm$ vertices) and retain exactly $p\,m$ outgoing arcs from each clone. Every retained arc projects to an arc of $H$, so the resulting blowup $B$ is triangle-free and \emph{exactly out-regular}: $q \cdot d_B^+(u) = p\,N$ for every $u \in V(B)$.
 
-Inducting on the number of available vertex labels in the original base graph $G$ (\texttt{Density.regular\_witness\_implies\_target}) preserves both exact out-regularity and witnessed common-neighborhood inequalities simultaneously: for every nonempty list of parent roots $P$ admitting a witness $w$ (meaning $t = w$ or $t \to w$ for all $t \in P$), the common out-neighborhood $S(P) = \bigcap_{t \in P} N^+(t)$ misses the base label of every parent, so induction yields
+Inducting on the number of available vertex labels in the original base graph (\code{Density.regular_witness_implies_target}) preserves both exact out-regularity and witnessed common-neighbourhood inequalities simultaneously. For every nonempty list of parent roots $P$ admitting a witness $w$ (meaning $t = w$ or $t \to w$ for all $t \in P$), the common out-neighbourhood $S(P) = \bigcap_{t \in P} N^+(t)$ misses the base label of every parent, so induction yields
 \[
   W_P \;=\; \sum_{z \in V(B)} \mathrm{locTerm}_{p,q}(P, z) \;=\; q\,|D(P) \setminus S(P)| + p\,|S(P)| - p\,N \;\ge\; 0,
 \]
-where $D(P)$ denotes vertices sending no arc into $P$. Sampling six positions independently \emph{with replacement} from $V(B)$ makes every polynomial identity on $V(B)^6$ exact with zero $O(1/N)$ error, while keeping the induced six-position matrix triangle-free even when positions coincide.
+where $D(P)$ denotes the vertices sending no arc into $P$. This is a finite-graph version of the inductive inequality of~\cite[Lemma~4.4]{HKN17}. Sampling six positions independently \emph{with replacement} from $V(B)$ makes every polynomial identity on $V(B)^6$ exact, while keeping the induced six-position matrix triangle-free even when positions coincide.
 
-\subsection{Witnessed-Weighted Flag Squares and Witnessed Products}
-For any fixed root tuple of size $r$ and any witnessed parent subsets $P_1, \dots, P_k$ on those roots, summing independently over $k$ test positions and two disjoint flag extensions of size $s$ (whenever $r + k + 2s = 6$) yields exact nonnegative six-position expressions (\texttt{WitnessProducts6.lean}):
+\subsection{Witnessed-weighted flag squares and witnessed products}
+For any fixed root tuple of size $r$ and any witnessed parent subsets $P_1, \dots, P_k$ on those roots, summing independently over $k$ test positions and two disjoint flag extensions of size $s$ (whenever $r + k + 2s = 6$) yields exact nonnegative six-position expressions (\code{WitnessProducts6.lean}):
 \[
   \Bigl(\prod_{j=1}^k W_{P_j}\Bigr) \cdot \Bigl(\sum_{\mathbf{x}} f(\text{roots}, \mathbf{x})\Bigr)^2 \;\ge\; 0.
 \]
-Across all eight parameter partitions $(r, k, s)$ with $r + k + 2s = 6$ ($r \ge 1, k \ge 1, s \ge 0$), symmetry reduction produces $1{,}678$ enriched blocks on the exact same $6{,}583$ six-vertex hosts. Remarkably, after folding repeated witness squares, absorbing mixed cross-terms, and pruning, only $32$ enriched blocks suffice alongside the $35$ ordinary Gram blocks and five-root linear rows (Table~\ref{tab:cert}).
+Inequalities of this shape (a rooted neighbourhood bound multiplied by a square of a flag combination) appear on Volec's slides for the same problem. Across all eight parameter choices $(r, k, s)$ with $r + k + 2s = 6$ ($r \ge 1, k \ge 1, s \ge 0$), symmetry reduction produces $1{,}678$ enriched blocks on the same $6{,}583$ six-vertex hosts. After folding repeated witness squares, absorbing mixed cross-terms, and pruning, $32$ enriched blocks suffice alongside the $35$ ordinary Gram blocks and five-root linear rows (Table~\ref{tab:cert}).
 
 \begin{table}[h]
 \centering
@@ -74,60 +98,74 @@ Across all eight parameter partitions $(r, k, s)$ with $r + k + 2s = 6$ ($r \ge 
 Certificate Component & Blocks / Rows & Integer Squares \\
 \midrule
 Ordinary Gram blocks (root sizes $0, 2, 4$) & 35 & 1,649 \\
-$3$-root single-witness Gram blocks ($r=3, k=1, s=1$) & 25 & — \\
-$1$-root single-witness Gram block ($r=1, k=1, s=2$) & 1 & — \\
+$3$-root single-witness Gram blocks ($r=3, k=1, s=1$) & 25 & --- \\
+$1$-root single-witness Gram block ($r=1, k=1, s=2$) & 1 & --- \\
 $2$-root double-witness Gram blocks ($r=2, k=2, s=1$) & 4 & 447 total \\
-$4$-root scalar witnessed products ($r=4, k=2, s=0$) & 2 & — \\
-Signed exact out-regularity multipliers ($5$ roots) & 1,426 & — \\
-Nonnegative witnessed linear multipliers ($5$ roots) & 1,131 & — \\
+$4$-root scalar witnessed products ($r=4, k=2, s=0$) & 2 & --- \\
+Signed exact out-regularity multipliers ($5$ roots) & 1,426 & --- \\
+Nonnegative witnessed linear multipliers ($5$ roots) & 1,131 & --- \\
 \bottomrule
 \end{tabular}
-\caption{Structure of the sparsified exact integer certificate at $1453/4292 \approx 0.33853681$ (\texttt{experiments/ch6\_record\_alltime.json}, SHA-256 \texttt{c30c308a...ca46a4f63}).}
+\caption{Structure of the sparsified exact integer certificate at $1453/4292 \approx 0.33853681$ (\code{experiments/ch6_record_alltime.json}, SHA-256 \code{c30c308a...ca46a4f63}). The 447 integer squares are shared by the 30 weighted Gram blocks.}
 \label{tab:cert}
 \end{table}
 
-\section{Progression of Bounds and Near-Tight Six-Vertex Obstruction}
+\section{Progression of Bounds and the Limit of the Six-Vertex System}
 
-Table~\ref{tab:progression} summarizes the exact hierarchy of verified bounds and matching primal obstructions established on the six-vertex system.
+Table~\ref{tab:progression} lists the constants mentioned above together with the intermediate certificates and primal obstructions computed in this project. ``Lean'' means a kernel-checked all-orders theorem; ``Python exact'' means an exact integer or rational check by a standard-library Python program written for this project, not checked in Lean.
 
 \begin{table}[h]
 \centering
 \small
 \begin{tabular}{@{}llrr@{}}
 \toprule
-Relaxation / Milestone & Status & Exact Fraction & Decimal \\
+Source / milestone & Status & Exact Fraction & Decimal \\
 \midrule
-Hladk\'y--Kr\'al'--Norin (2017) & Published record & — & $0.3465$ \\
-Five-vertex witnessed certificate (Lean~4) & Proved & $3419/10000$ & $0.34190000$ \\
-HKN / Volec March 2014 benchmark & Reported & — & $0.3388$ \\
-Six-vertex linear + ordinary Gram (Lean~4) & Proved & $13551/40000$ & $0.33877500$ \\
-Linear + ordinary Gram obstruction & Exact primal & $271/800$ & $0.33875000$ \\
-Sereni--Volec unpublished slides~\cite{SS19} & Reported & $1/2.9534$ & $0.33859281$ \\
-Single-witness enriched system (Python exact) & Proved & $16928/50000$ & $0.33856000$ \\
-Single-witness obstruction & Exact primal & $16927/50000$ & $0.33854000$ \\
-\textbf{Full enriched six-vertex system (Lean~4)} & \textbf{Proved} & $\mathbf{1453/4292}$ & $\mathbf{0.33853681}$ \\
-Enriched + union-row obstruction & Exact primal & $4231691/12500000$ & $0.33853528$ \\
+Hladk\'y--Kr\'al'--Norin~\cite{HKN17} & Published & --- & $0.3465$ \\
+This work: five-vertex witnessed certificate & Lean & $3419/10000$ & $0.34190000$ \\
+de~Joannis de~Verclos thesis, cited in~\cite{SS20} & Reported & $1/2.949$ & $0.33910$ \\
+de~Joannis de~Verclos--Sereni--Volec, 2014, in~\cite{HKN17} & Reported & --- & $0.3388$ \\
+This work: six-vertex linear + ordinary Gram & Lean & $13551/40000$ & $0.33877500$ \\
+This work: obstruction for that system & Python exact & $271/800$ & $0.33875000$ \\
+Volec et al., lecture slides & Reported & --- & $0.3386$ \\
+Sereni--Volec, unpublished, cited in~\cite{SS20} & Reported & $1/2.9534$ & $0.33859281$ \\
+This work: single-witness enriched system & Python exact & $16928/50000$ & $0.33856000$ \\
+This work: obstruction for that system & Python exact & $16927/50000$ & $0.33854000$ \\
+\textbf{This work: full enriched six-vertex system} & \textbf{Lean} & $\mathbf{1453/4292}$ & $\mathbf{0.33853681}$ \\
+This work: enriched + union-row obstruction & Python exact & $4231691/12500000$ & $0.33853528$ \\
 \bottomrule
 \end{tabular}
-\caption{Verified upper bounds and exact primal obstructions on the Caccetta--H\"aggkvist triangle constant.}
+\caption{Bounds on the triangle-case constant and exact primal obstructions for the six-vertex relaxations used here. Obstructions are limits of a certificate system, not bounds on the true constant.}
 \label{tab:progression}
 \end{table}
 
-On all $6{,}583$ triangle-free six-vertex isomorphism classes (summed over all $720$ permutations), the largest exact integer score of our certificate at $1453/4292$ is $-19{,}795{,}229{,}696{,}110{,}170{,}704{,}686$ (attained on canonical host $7{,}174{,}453$, representative index $6{,}582$, matching Lean's kernel evaluation scaled by $5! = 120$). Conversely, the positive rational host distribution at $4{,}231{,}691/12{,}500{,}000 = 0.33853528$ satisfies all $30{,}535$ signed degree equations, $72{,}038$ witnessed rows, all $35$ ordinary Gram blocks, all $1{,}678$ witnessed-product blocks, and $2{,}787$ additional source-containing union-of-neighborhood rows, and extends to every smaller rational density by independent arc thinning. Thus the optimum of the enriched six-vertex relaxation is pinned to an interval of width $1.533 \times 10^{-6}$.
+On all $6{,}583$ triangle-free six-vertex isomorphism classes (summed over all $720$ permutations), the largest exact integer score of the certificate at $1453/4292$ is $-19{,}795{,}229{,}696{,}110{,}170{,}704{,}686$ (attained on canonical host $7{,}174{,}453$, representative index $6{,}582$, matching Lean's kernel evaluation scaled by $5! = 120$). Conversely, the positive rational host distribution at $4{,}231{,}691/12{,}500{,}000 = 0.33853528$ satisfies all $30{,}535$ signed degree equations, $72{,}038$ witnessed rows, all $35$ ordinary Gram blocks, all $1{,}678$ witnessed-product blocks, and $2{,}787$ additional source-containing union-of-neighbourhood rows, and extends to every smaller rational density by independent arc thinning. Hence no strict certificate built from these constraint families exists at any threshold at or below $0.33853528$, and the best threshold this six-vertex system can certify lies in an interval of width about $1.533 \times 10^{-6}$ below $1453/4292$. This obstruction was checked in exact arithmetic by Python programs, not in Lean, and it concerns only this relaxation; it says nothing about the true constant, which is conjectured to be $1/3$.
 
-\section{Formal Verification and Independent Replay}
-All formal proofs compile under Lean~4.34.0 using solely the core Lean standard library. The frozen specification files \texttt{Defs.lean} and \texttt{Targets.lean} remain byte-for-byte identical to baseline \texttt{987b087}.
+\section{Formal Verification}
+\label{sec:verify}
+All formal proofs compile under Lean~4.34.0 using only the Lean core library (no Mathlib or other Lean dependency). The frozen specification files \code{Defs.lean} and \code{Targets.lean} are unchanged since the baseline commit \code{987b087} of the working repository.
 \begin{itemize}
-  \item \textbf{Kernel-checked host classification (\texttt{Canon6Checked.lean}):} Verifies all $77{,}031$ one-vertex extensions from the $317$ five-vertex classes to the $6{,}583$ six-vertex representatives, covering arbitrary samples with replacement.
-  \item \textbf{Fast evaluator soundness (\texttt{ProductKernel6.lean}, \texttt{ClassChecks6.lean}):} Proves that the cached integer evaluator agrees identically with the $720$-permutation semantic sum and verifies strict negativity on every one of the $6{,}583$ representatives across sharded modules.
-  \item \textbf{Independent audit:} \texttt{lake build} completes all $402$ jobs; \texttt{Verify.lean} audits all $9$ public theorems in \texttt{Solution.lean}, \texttt{Canon6.weighted\_six}, and all witness-product lemmas, reporting strictly subsets of \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} with zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or \texttt{unsafe}; standalone \texttt{lake env leanchecker} accepts \texttt{CaccettaHaggkvist.Solution} and replays all $401$ built modules; and the stdlib-only Python verifier independently checks all $6{,}583 \times 720$ host labelings and exact Sturm root intervals.
+  \item \textbf{Kernel-checked host classification (\code{Canon6Checked.lean}):} verifies all $77{,}031$ one-vertex extensions from the $317$ five-vertex classes to the $6{,}583$ six-vertex representatives, covering arbitrary samples with replacement.
+  \item \textbf{Fast evaluator soundness (\code{ProductKernel6.lean}, \code{ClassChecks6.lean}):} proves that the cached integer evaluator agrees with the $720$-permutation semantic sum and verifies strict negativity on every one of the $6{,}583$ representatives across sharded modules.
+  \item \textbf{Audit:} \code{lake build} completes all $402$ jobs; \code{Verify.lean} prints the axioms of all $9$ public theorems in \code{Solution.lean}, of \code{Canon6.weighted_six}, and of the witness-product lemmas, each a subset of \code{propext}, \code{Classical.choice}, \code{Quot.sound}; a source scan finds no \code{sorry}, \code{admit}, \code{axiom} declaration, \code{native_decide} or \code{unsafe}; standalone \code{lake env leanchecker} accepts \code{CaccettaHaggkvist.Solution} and replays all $401$ built modules. A separate standard-library Python verifier checks all $6{,}583 \times 720$ host labelings and the exact validity interval of the certificate.
 \end{itemize}
+These checks were run by the author on a local machine; the transcript is kept in the working repository. The public repository contains the Lean sources, the certificates and the script \code{experiments/verify.sh} that reruns them. The Lean project has 402 source files with 21{,}285 lines in total, most of them generated certificate tables.
+
+\section{Status, Limitations and Provenance}
+\textbf{Status.} The theorem was checked by a local Lean build only. It was not submitted to Left to Solve (whose entry for this problem, \url{https://lefttosolve.com/p/opg-caccetta-haggkvist-conjecture}, concerns the general conjecture) and has not been independently reviewed.
+
+\textbf{Limitations.} The result concerns only the triangle case $r = n/3$, and only with the constant $1453/4292$ in place of $1/3$; the gap is about $0.0052$. The primal obstruction shows that the six-vertex constraint system used here is essentially exhausted.
+
+\textbf{Provenance.} The certificates, the checking scripts and the Lean proof were produced with AI coding agents operated by the author; which agent and model were used was not recorded in the project history. No Lean code was adapted from other projects; the project uses only the Lean core library. The mathematical approach follows Hladk\'y, Kr\'al' and Norin~\cite{HKN17} and the six-vertex work of de~Joannis de~Verclos, Sereni and Volec, as described above.
 
 \begin{thebibliography}{9}
-\bibitem{CH78} L.~Caccetta and R.~H\"aggkvist, \emph{On minimal digraphs with given girth}, Proc.\ Ninth Southeastern Conf.\ Combinatorics, Graph Theory, and Computing, Congr.\ Numer.\ \textbf{21} (1978), 181--187.
-\bibitem{HKN17} J.~Hladk\'y, D.~Kr\'al', and S.~Norin, \emph{Counting flags in triangle-free digraphs}, Combinatorica \textbf{37} (2017), 49--76 (arXiv:0908.2791).
-\bibitem{Raz07} A.~A.~Razborov, \emph{Flag algebras}, J.\ Symbolic Logic \textbf{72} (2007), 1239--1282.
-\bibitem{SS19} P.~Seymour and S.~Spirkl, \emph{On the Caccetta--H\"aggkvist conjecture for bipartite digraphs}, J.\ Graph Theory \textbf{93} (2020), 400--409.
+\bibitem{Bon97} J.~A.~Bondy, \emph{Counting subgraphs: a new approach to the Caccetta--H\"aggkvist conjecture}, Discrete Math.\ \textbf{165/166} (1997), 71--80, doi:10.1016/S0012-365X(96)00162-8.
+\bibitem{HHK07} P.~Hamburger, P.~Haxell, and A.~Kostochka, \emph{On directed triangles in digraphs}, Electron.\ J.\ Combin.\ \textbf{14} (2007), Note~19, doi:10.37236/1020.
+\bibitem{HKN17} J.~Hladk\'y, D.~Kr\'al', and S.~Norin, \emph{Counting flags in triangle-free digraphs}, Combinatorica \textbf{37} (2017), 49--76, doi:10.1007/s00493-015-2662-5, arXiv:0908.2791.
+\bibitem{Raz07} A.~A.~Razborov, \emph{Flag algebras}, J.\ Symbolic Logic \textbf{72} (2007), 1239--1282, doi:10.2178/jsl/1203350785.
+\bibitem{SS20} P.~Seymour and S.~Spirkl, \emph{Short directed cycles in bipartite digraphs}, Combinatorica \textbf{40} (2020), 575--599, doi:10.1007/s00493-019-4065-5, arXiv:1809.08324.
+\bibitem{She98} J.~Shen, \emph{Directed triangles in digraphs}, J.\ Combin.\ Theory Ser.\ B \textbf{74} (1998), 405--407, doi:10.1006/jctb.1998.1839.
+\bibitem{Sul06} B.~D.~Sullivan, \emph{A summary of problems and results related to the Caccetta--H\"aggkvist conjecture}, arXiv:math/0605646 (2006).
 \end{thebibliography}
 
 \end{document}

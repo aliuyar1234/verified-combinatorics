@@ -1,0 +1,157 @@
+{
+  "folder": "01-arnoux-rauzy-2-binomial",
+  "slug": "arnoux-rauzy-2-binomial-partial",
+  "kind": "original",
+  "root_ids": [],
+  "pr_count": 0,
+  "merged_count": 0,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "problem": {
+    "name": "Lejeune-Rigo-Rosenfeld conjecture (2-binomial complexity of Arnoux-Rauzy words)",
+    "source": "M. Lejeune, M. Rigo, M. Rosenfeld, Adv. Appl. Math. 112 (2020) 101947, doi:10.1016/j.aam.2019.101947; stated as Conjecture 3 in L. Vivion, Theoret. Comput. Sci. 1070 (2026) 115792, arXiv:2509.11172",
+    "status": "open",
+    "lean_target": "ArnouxRauzy.LRRConjecture (not proved)"
+  },
+  "outcome": "partial results only; conjecture not proved; lrr_comb_disproved refutes only the mis-specified predicate LRRConjectureComb",
+  "verification": {
+    "status": "checked by a local Lean build only (not submitted, not independently reviewed)",
+    "toolchain": "leanprover/lean4:v4.34.0",
+    "dependencies": [
+      "mathlib v4.34.0"
+    ],
+    "build_log": "28 Nov 2026: Build completed successfully (1226 jobs); 2 Dec 2026: lake build --no-build reports all targets up to date",
+    "axiom_audit": "Verify.lean, 118 declarations, only propext/Classical.choice/Quot.sound, no sorryAx; re-run 2 Dec 2026 identical",
+    "leanchecker": "2 Dec 2026: per-module leanchecker on 17 modules, all exit 0 (Mathlib not replayed); log not archived",
+    "source_commit_local": "6edbe29"
+  },
+  "main_declarations": [
+    "lrr_binary",
+    "two_active_ar",
+    "two_repeated_ar",
+    "initial_run_separation",
+    "bipartite_mismatch_separation",
+    "ternary_collision_every_pair",
+    "ternary_through_ten",
+    "square_root_separation",
+    "arPrefix_rotation_family",
+    "two_compose_iff",
+    "lrr_iff_finite",
+    "lrr_iff_purely_periodic",
+    "lrr_reduced_iff",
+    "lrr_iff_padded_ancestors",
+    "reduced_ancestors_incompatible",
+    "lrr_comb_disproved",
+    "standardARWord_strict"
+  ],
+  "known_results": {
+    "lrr_binary": "formalization of Rigo-Salimov 2015 (k=2 case, standard Sturmian words)",
+    "square_root_separation": "conjugacy step overlaps Paquin, epichristoffel words (TCS 410 (2009); arXiv:0805.4174, Theorem 33)"
+  },
+  "total_lean_lines": 3017,
+  "total_lean_files": 20,
+  "total_declarations": 244,
+  "files": [
+    {
+      "local_rel": "lean/ArnouxRauzy.lean",
+      "lines": 9,
+      "decl_count": 0
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Algebra.lean",
+      "lines": 234,
+      "decl_count": 22
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Balance.lean",
+      "lines": 206,
+      "decl_count": 15
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Basic.lean",
+      "lines": 1,
+      "decl_count": 1
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Bounded.lean",
+      "lines": 103,
+      "decl_count": 14
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Combinatorial.lean",
+      "lines": 199,
+      "decl_count": 29
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Conjecture.lean",
+      "lines": 25,
+      "decl_count": 2
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Cover.lean",
+      "lines": 69,
+      "decl_count": 5
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Cuts.lean",
+      "lines": 143,
+      "decl_count": 12
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Cyclic.lean",
+      "lines": 295,
+      "decl_count": 16
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Defs.lean",
+      "lines": 109,
+      "decl_count": 16
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Extensions.lean",
+      "lines": 262,
+      "decl_count": 16
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Moments.lean",
+      "lines": 201,
+      "decl_count": 16
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Phase.lean",
+      "lines": 140,
+      "decl_count": 11
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Reversal.lean",
+      "lines": 117,
+      "decl_count": 12
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/RunDescent.lean",
+      "lines": 99,
+      "decl_count": 8
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Runs.lean",
+      "lines": 85,
+      "decl_count": 6
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Solution.lean",
+      "lines": 381,
+      "decl_count": 26
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Strict.lean",
+      "lines": 201,
+      "decl_count": 17
+    },
+    {
+      "local_rel": "lean/ArnouxRauzy/Verify.lean",
+      "lines": 138,
+      "decl_count": 0
+    }
+  ],
+  "prs": []
+}

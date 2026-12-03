@@ -1,59 +1,79 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage{booktabs,array}
+\usepackage{listings}
 \usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{Every Tree with at Most Five Leaves Is Graceful:\\
-A Machine-Checked Proof in Lean~4}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
-\author{Ali Uyar\thanks{Complete Lean~4 formalization, Presburger coverage scripts, and kernel audit logs are included in the companion repository.}\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
-
-\date{November 2026}
+\title{\textbf{Every Tree with at Most Five Leaves Is Graceful:\\ A Machine-Checked Proof in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-Rosa's Graceful Tree Conjecture (1967) asserts that every finite tree $T$ with $q$ edges admits a bijection $f : V(T) \to \{0, 1, \dots, q\}$ whose induced edge weights $\{|f(u) - f(v)| : uv \in E(T)\}$ equal $\{1, 2, \dots, q\}$. In 1982, Huang, Kotzig, and Rosa proved that every tree with at most four leaves is graceful. Forty-four years later, the five-leaf case remained open in general, with the five-legged spider subcase resolved by Panpa, Imnang, and Wasuanankul in 2025.
+The Graceful Tree Conjecture, usually attributed to Ringel and Kotzig, asserts that every finite tree $T$ with $q$ edges admits a bijection $f : V(T) \to \{0, 1, \dots, q\}$ whose induced edge weights $\{|f(u) - f(v)| : uv \in E(T)\}$ equal $\{1, 2, \dots, q\}$; such labelings are Rosa's $\beta$-valuations (1967). Huang, Kotzig, and Rosa proved in 1982 that every tree with at most four leaves is graceful, and Panpa, Imnang, and Wasuanankul proved in 2025 that every spider with at most five legs is graceful. We are not aware of a refereed proof for general trees with five leaves. An October 2026 preprint by Jiang et al.\ lists an AI-proposed argument for all trees with at most seven leaves which, according to its authors, has not been checked by a person or formalized in Lean.
 
-We prove unconditionally that \emph{every finite tree with at most five leaves is graceful}, with no restriction on its order, arm lengths, or branch topology. Our proof splits into three parts: (i) a formal branch-degree classification reducing all five-leaf trees to five-legged spiders, degree-$(4,3)$ double-hub trees, and degree-$(3,3,3)$ triple-hub trees; (ii) a complete constructive resolution of the \emph{internal-zero three-arm spider problem}, proving that a three-arm spider with arm lengths $(a, b, m+c)$ ($a,b,m,c \ge 1$) admits a graceful labeling placing $0$ at distance $m$ from the hub along the third arm if and only if $(a,b,m,c) \neq (1,1,1,2)$; and (iii) an exact spine extraction and amalgamation theorem joining internal-zero spiders, $\alpha$-labeled paths, and a dedicated construction for exterior $(2,2)$ pairs across all three-hub skeletons.
+We prove, in Lean~4, that \emph{every finite tree with at most five leaves is graceful}, with no restriction on order, arm lengths, or branch topology. The proof has three parts: (i) a branch-degree classification reducing five-leaf trees to five-legged spiders, degree-$(4,3)$ double-hub trees, and degree-$(3,3,3)$ triple-hub trees; (ii) a constructive characterization of the \emph{internal-zero three-arm spider problem}: a three-arm spider with arm lengths $(a, b, m+c)$, $a,b,m,c \ge 1$, admits a graceful labeling placing $0$ at distance $m$ from the hub along the third arm if and only if $(a,b,m,c) \neq (1,1,1,2)$; and (iii) a spine extraction and amalgamation argument joining internal-zero spiders, $\alpha$-labeled paths, and a separate construction for exterior $(2,2)$ pairs across all three-hub skeletons.
 
-The entire proof—including every structural extraction, arithmetic labeling, shifted inner-block recursion, and 180-formula modulo-4 Presburger case cover—is formally verified in standalone Lean~4 (v4.34.0) across $118$ build jobs and $35{,}303$ audited declarations with zero \texttt{sorry}, zero \texttt{native\_decide}, strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and independent verification via \texttt{leanchecker}.
+The whole argument, including the 180-formula modulo-4 case cover, is formalized in Lean~4.34.0 without Mathlib. A local build with warnings treated as errors succeeds; the axiom audit of all project declarations reports only \code{propext}, \code{Classical.choice}, and \code{Quot.sound}; the source contains no \code{sorry} and no \code{native_decide}; and a kernel replay with \code{leanchecker} passes. The result is checked by this local Lean build and has not been peer-reviewed.
 \end{abstract}
 
 \section{Introduction}
 
-A \emph{graceful labeling} (or $\beta$-valuation, introduced by Rosa~\cite{Rosa1967}) of a finite tree $T = (V, E)$ with $q = |E|$ edges is an injection $f : V \to \{0, 1, \dots, q\}$ such that the edge weights $|f(u) - f(v)|$ ($uv \in E$) are pairwise distinct, hence form $\{1, 2, \dots, q\}$. A graceful labeling $f$ is an \emph{$\alpha$-labeling} if there exists a cut value $t \in \{0, \dots, q-1\}$ such that every edge $uv \in E$ satisfies $\min(f(u), f(v)) \le t < \max(f(u), f(v))$.
+A \emph{graceful labeling} of a finite tree $T = (V, E)$ with $q = |E|$ edges is an injection $f : V \to \{0, 1, \dots, q\}$ such that the edge weights $|f(u) - f(v)|$ ($uv \in E$) are pairwise distinct, hence form $\{1, 2, \dots, q\}$. Rosa introduced these labelings as $\beta$-valuations in 1967 (see~\cite{Gallian}). A graceful labeling $f$ is an \emph{$\alpha$-labeling} if there exists a cut value $t \in \{0, \dots, q-1\}$ such that every edge $uv \in E$ satisfies $\min(f(u), f(v)) \le t < \max(f(u), f(v))$.
 
-Rosa's Graceful Tree Conjecture~\cite{Rosa1967} asserts that every finite tree is graceful. Among structural restrictions by leaf count:
+The Graceful Tree Conjecture (the Ringel--Kotzig conjecture in Gallian's survey~\cite{Gallian}; ``of Ringel, Kotzig and Rosa'' in~\cite{Jiang2026}) asserts that every finite tree is graceful. It remains open in general~\cite{Jiang2026}. Gallian's survey also lists arXiv preprints by Gnang that announce a proof of the full conjecture; we do not assess them here. Among structural restrictions by leaf count, the following are known (see~\cite{Gallian}):
 \begin{itemize}
-    \item Paths ($2$ leaves) and caterpillars are $\alpha$-labeled (Rosa~\cite{Rosa1967}).
-    \item Every tree with at most $4$ leaves is graceful, proved by Huang, Kotzig, and Rosa~\cite{HuangKotzigRosa1982}.
-    \item Every spider with at most $5$ leaves (at most one vertex of degree $\ge 3$) is graceful, proved by Panpa, Imnang, and Wasuanankul~\cite{Panpa2025}, who explicitly left general five-leaf trees for future work.
+    \item Paths ($2$ leaves) and caterpillars have $\alpha$-labelings (Rosa, 1967).
+    \item Every tree with at most $4$ leaves is graceful (Huang, Kotzig, and Rosa, 1982).
+    \item Every spider with at most $5$ legs (at most one vertex of degree $\ge 3$) is graceful (Panpa, Imnang, and Wasuanankul~\cite{Panpa2025}).
 \end{itemize}
-(An October 2026 preprint by Jiang et al.~\cite{Jiang2026} mentions an AI-proposed argument for trees with at most seven leaves that its authors report as lacking both human verification and Lean formalization; our proof is completely independent and machine-verified end-to-end.)
+Jiang et al.~\cite[Table~1]{Jiang2026} list an AI-proposed result covering every tree with at most seven leaves. They describe it as accepted by their system's model-based review, not formalized in Lean, and not checked by a person. The proof given here does not use that work.
 
-\begin{theorem}[Main Theorem — Five-Leaf Graceful Trees; \texttt{GracefulTrees.Solution.five\_leaf\_trees}]\label{thm:main}
+\begin{theorem}[Five-leaf graceful trees; \code{GracefulTrees.Solution.five_leaf_trees}]\label{thm:main}
 Every nonempty finite tree $T$ with at most five leaves is graceful.
 \end{theorem}
 
-Along the way we also provide the first machine-checked Lean~4 proofs of the four-leaf theorem~\cite{HuangKotzigRosa1982} (\texttt{Solution.four\_leaf\_trees}), the five-legged spider theorem~\cite{Panpa2025} (\texttt{Solution.five\_leg\_spiders}), the complete degree-$(4,3)$ double-hub five-leaf theorem (\texttt{Solution.double\_hub\_five\_leaf\_trees}), and a sharp characterization of internal-zero three-arm spiders (Theorem~\ref{thm:internal-zero}).
+The Lean statement is the target \code{Target_FiveLeafTrees} in \code{Targets.lean}: for every $n \ge 1$ and every tree \texttt{T : FinTree n} with \code{T.leafCount} $\le 5$, \texttt{IsGraceful T}. Here \code{Defs.lean} defines a graceful labeling as an injective map into $\{0,\dots,n-1\}$ whose edge weights are pairwise distinct and lie in $\{1,\dots,n-1\}$, which is the definition above with $q = n-1$.
+
+Along the way we also give Lean~4 proofs of two known theorems, the four-leaf theorem of Huang, Kotzig, and Rosa (\code{Solution.four_leaf_trees}) and the five-legged spider theorem of Panpa, Imnang, and Wasuanankul~\cite{Panpa2025} (\code{Solution.five_leg_spiders}). These are formalizations of published results. We further prove the degree-$(4,3)$ double-hub case (\code{Solution.double_hub_five_leaf_trees}) and a characterization of internal-zero three-arm spiders (Theorem~\ref{thm:internal-zero}).
+
+\paragraph{Source.} The Lean source and experiment scripts are public at \url{https://github.com/aliuyar1234/verified-combinatorics/tree/main/08-graceful-trees}. The build, axiom-audit, and kernel-replay logs cited in Section~\ref{sec:verification} are kept in the author's local working copy and are not part of the public repository; they can be regenerated from the public source.
 
 \section{Skeleton Classification and Reduction to Three-Hub Trees}
 
-For any finite tree $T$ with $n \ge 2$ vertices, let $L(T)$ denote its leaf count and let $\mathcal{B}(T)$ be the multiset of vertex degrees $\ge 3$. The handshake identity yields (\texttt{SkeletonDegrees.lean}):
+For any finite tree $T$ with $n \ge 2$ vertices, let $L(T)$ denote its leaf count and let $\mathcal{B}(T)$ be the multiset of vertex degrees $\ge 3$. The handshake identity yields (\code{SkeletonDegrees.lean}):
 \[
 L(T) = 2 + \sum_{d \in \mathcal{B}(T)} (d - 2).
 \]
@@ -61,15 +81,15 @@ Consequently, for $L(T) \le 5$, the ordered list of branch degrees $\mathcal{B}(
 \[
 [],\quad [3],\quad [4],\quad [5],\quad [3,3],\quad [4,3],\quad [3,4],\quad [3,3,3].
 \]
-Every branch-degree list with at most one entry is a spider ($L \le 5$), settled by \texttt{five\_leg\_spiders} via unrestricted Lean proofs of prescribed-zero $\alpha$-paths (for all $(d,e) \neq (2,2)$, \texttt{PathArithmetic.lean}) and hub-zero three-arm spiders (\texttt{SpiderArithmetic.lean}), combined via zero-root $\alpha$-amalgamation (\texttt{AlphaReverse.lean}). The list $[3,3]$ has $4$ leaves (\texttt{four\_leaf\_trees}). The lists $[4,3]$ and $[3,4]$ are settled unconditionally by \texttt{double\_hub\_five\_leaf\_trees} (\texttt{DoubleHub.lean}, \texttt{TwoShortInternal.lean}, \texttt{TwoEdgeArms.lean}).
+Every branch-degree list with at most one entry is a spider ($L \le 5$), handled by \code{five_leg_spiders} via Lean proofs of prescribed-zero $\alpha$-paths (for all $(d,e) \neq (2,2)$, \code{PathArithmetic.lean}) and hub-zero three-arm spiders (\code{SpiderArithmetic.lean}), combined via zero-root $\alpha$-amalgamation (\code{AlphaReverse.lean}). The list $[3,3]$ has $4$ leaves (\code{four_leaf_trees}). The lists $[4,3]$ and $[3,4]$ are handled by \code{double_hub_five_leaf_trees} (\code{DoubleHub.lean}, \code{TwoShortInternal.lean}, \code{TwoEdgeArms.lean}).
 
-Thus \texttt{five\_leaf\_iff\_three\_hubs} (\texttt{FiveLeafReduction.lean}) reduces Theorem~\ref{thm:main} strictly to trees with branch-degree list $[3,3,3]$. In any such tree, all three hubs lie on a single simple path (a fourth branch vertex would otherwise appear), yielding a seven-parameter spine representation $(a, b; m; c; l; d, e)$ of positive edge lengths (\texttt{TripleSpine.lean}, \texttt{TripleHubExtraction.lean}): outer arms $(a, b)$ at the first hub, bridge $m$ to the middle hub, middle arm $c$, bridge $l$ to the third hub, and outer arms $(d, e)$ at the third hub.
+Thus \code{five_leaf_iff_three_hubs} (\code{FiveLeafReduction.lean}) reduces Theorem~\ref{thm:main} to trees with branch-degree list $[3,3,3]$. In any such tree, all three hubs lie on a single simple path (a fourth branch vertex would otherwise appear), yielding a seven-parameter spine representation $(a, b; m; c; l; d, e)$ of positive edge lengths (\code{TripleSpine.lean}, \code{TripleHubExtraction.lean}): outer arms $(a, b)$ at the first hub, bridge $m$ to the middle hub, middle arm $c$, bridge $l$ to the third hub, and outer arms $(d, e)$ at the third hub.
 
 \section{Characterization of Internal-Zero Three-Arm Spiders}
 
-The heart of the three-hub proof is an exact characterization of when a three-arm spider admits a graceful labeling with $0$ at a prescribed internal vertex of its third arm.
+The core of the three-hub proof is an exact characterization of when a three-arm spider admits a graceful labeling with $0$ at a prescribed internal vertex of its third arm.
 
-\begin{theorem}[Internal-Zero Three-Arm Spider Theorem; \texttt{InternalZero.lean}]\label{thm:internal-zero}
+\begin{theorem}[Internal-zero three-arm spiders; \code{InternalZero.lean}]\label{thm:internal-zero}
 Let $a, b, m, c \ge 1$ be positive integers, and consider the three-arm spider $S(a, b, m + c)$ with designated internal vertex $v$ on the third arm at distance $m$ from the hub (and distance $c$ from the tip). Then $S(a, b, m + c)$ admits a graceful labeling with $f(v) = 0$ if and only if
 \[
 (a, b, m, c) \neq (1, 1, 1, 2).
@@ -79,73 +99,94 @@ Let $a, b, m, c \ge 1$ be positive integers, and consider the three-arm spider $
 \subsection{Necessity and Structural Obstructions}
 
 \begin{itemize}
-    \item \textbf{The unique obstruction $(1,1,1,2)$ (\texttt{RootObstruction.lean}):} For $S(1,1,3)$ with $v$ at distance $1$ from the hub, fixing $f(v) = 0$ leaves $5! = 120$ permutations of the remaining five vertices; Lean verifies exhaustively that every permutation repeats an edge weight.
-    \item \textbf{Exact scope of the endpoint-at-cut attack (\texttt{EndpointCut.lean}):} Starting an $\alpha$-labeled path at its cut value $k$ forces the unique zig-zag sequence $k, k+1, k-1, k+2, \dots$, which places $0$ (or the maximum) strictly one edge from the far tip. Lean proves that this construction succeeds \emph{if and only if} $c = 1$ (\texttt{UnitMiddle.lean}).
+    \item \textbf{The unique obstruction $(1,1,1,2)$ (\code{RootObstruction.lean}):} For $S(1,1,3)$ with $v$ at distance $1$ from the hub, fixing $f(v) = 0$ leaves $5! = 120$ permutations of the remaining five vertices; Lean verifies exhaustively that every permutation repeats an edge weight.
+    \item \textbf{Exact scope of the endpoint-at-cut attack (\code{EndpointCut.lean}):} Starting an $\alpha$-labeled path at its cut value $k$ forces the unique zig-zag sequence $k, k+1, k-1, k+2, \dots$, which places $0$ (or the maximum) strictly one edge from the far tip. Lean proves that this construction succeeds \emph{if and only if} $c = 1$ (\code{UnitMiddle.lean}).
 \end{itemize}
 
 \subsection{Constructive Proof of Sufficiency}
 
-By arm symmetry we assume $1 \le a \le b$. Combining ten constructive families yields complete coverage of $\N_{>0}^4 \setminus \{(1,1,1,2)\}$:
+By arm symmetry we assume $1 \le a \le b$. Ten constructive families together cover $\N_{>0}^4 \setminus \{(1,1,1,2)\}$:
 \begin{enumerate}
-    \item \textbf{Special edge families:} $c = 1$ (\texttt{UnitMiddle.lean}) and $(a,b) = (2,2)$ (\texttt{TwoShortInternal.lean}, proved for all $m \ge 1, c \ge 0$ via periodic $4$-vertex blocks preserving tip label $1$ and prescribed-tip prefixing).
-    \item \textbf{Long middle arm (\texttt{LongMiddle.lean}):} For $(a,b) \neq (2,2)$, the unit-middle labeling of $S(a,b,m+1)$ is an $\alpha$-labeling with $f(v) = 0$ and the maximum label at the tip of the length-$1$ continuation. Bridging an ordinary path of length $c - 1$ succeeds for every $c \ge \lfloor (a + b + m)/2 \rfloor + 3$.
-    \item \textbf{Long exterior arm and shifted inner blocks (\texttt{LongExterior.lean}, \texttt{InnerBlock.lean}, \texttt{ShiftedInnerBlock.lean}):} Bridging arm $b$ onto an $\alpha$-labeled path of length $a + m + c$ (with $0$ at $v$ and hub $u$ at distance $a$) requires only $t - b \le f(u) \le t + b + 1$. Splitting the main path after $c + s$ edges ($0 \le s < m$) places the hub $u$ inside an inner $\alpha$-block of order $a + m - s$, removing $c$ from the room requirement and handling exceptional orders $4r + 1$ (including the family $(2k, 2k, 2k+1, 2k)$ for all $k \ge 1$).
-    \item \textbf{Short middle arm via prescribed tip and junction values (\texttt{ShortMiddle.lean}):} Splitting the third arm at $v$ into an endpoint block of length $c + d$ ($d = m - 1 - j$) and a spider $S(a, b, j)$ with prescribed tip label (via zero-tip, cut-tip, exterior-tip, junction-value constructions, and two fixed-junction certificates at $(5,5,7)$ and $(9,9,12)$).
-    \item \textbf{Complete Presburger cover and 22 finite residuals (\texttt{InternalZero.lean}, \texttt{InternalCertificates.lean}):} Exact Presburger subtraction shows that the above constructions leave exactly $22$ sorted quadruples (every coordinate at most $14$) apart from $(1,1,1,2)$. We eliminate all existential shift parameters $(s, j, r)$ using $180$ explicit affine witness formulas organized by remainders modulo $4$, certified uniformly in Lean via linear arithmetic (\texttt{omega}) across all quotients, while all $22$ finite residuals have kernel-checked labelings in \texttt{InternalCertificates.lean}.
+    \item \textbf{Special edge families:} $c = 1$ (\code{UnitMiddle.lean}) and $(a,b) = (2,2)$ (\code{TwoShortInternal.lean}, proved for all $m \ge 1, c \ge 0$ via periodic $4$-vertex blocks preserving tip label $1$ and prescribed-tip prefixing).
+    \item \textbf{Long middle arm (\code{LongMiddle.lean}):} For $(a,b) \neq (2,2)$, the unit-middle labeling of $S(a,b,m+1)$ is an $\alpha$-labeling with $f(v) = 0$ and the maximum label at the tip of the length-$1$ continuation. Bridging an ordinary path of length $c - 1$ succeeds for every $c \ge \lfloor (a + b + m)/2 \rfloor + 3$.
+    \item \textbf{Long exterior arm and shifted inner blocks (\code{LongExterior.lean}, \code{InnerBlock.lean}, \code{ShiftedInnerBlock.lean}):} Bridging arm $b$ onto an $\alpha$-labeled path of length $a + m + c$ (with $0$ at $v$ and hub $u$ at distance $a$) requires only $t - b \le f(u) \le t + b + 1$. Splitting the main path after $c + s$ edges ($0 \le s < m$) places the hub $u$ inside an inner $\alpha$-block of order $a + m - s$, removing $c$ from the room requirement and handling exceptional orders $4r + 1$ (including the family $(2k, 2k, 2k+1, 2k)$ for all $k \ge 1$).
+    \item \textbf{Short middle arm via prescribed tip and junction values (\code{ShortMiddle.lean}):} Splitting the third arm at $v$ into an endpoint block of length $c + d$ ($d = m - 1 - j$) and a spider $S(a, b, j)$ with prescribed tip label (via zero-tip, cut-tip, exterior-tip, junction-value constructions, and two fixed-junction certificates at $(5,5,7)$ and $(9,9,12)$).
+    \item \textbf{Presburger cover and 22 finite residuals (\code{InternalZero.lean}, \code{InternalCertificates.lean}):} Exact Presburger subtraction (computed with \code{islpy}) shows that the above constructions leave exactly $22$ sorted quadruples (every coordinate at most $14$) apart from $(1,1,1,2)$. In Lean we eliminate all existential shift parameters $(s, j, r)$ using $180$ explicit affine witness formulas organized by remainders modulo $4$, each verified for arbitrary quotients by linear arithmetic (\code{omega}); all $22$ finite residuals have kernel-checked labelings in \code{InternalCertificates.lean}. The Lean cover does not depend on the \code{islpy} computation, which only located the residuals.
 \end{enumerate}
 
 \section{Completing the Three-Hub Case and Theorem~\ref{thm:main}}
 
-Given any tree $T$ with $\mathcal{B}(T) = [3,3,3]$ and extracted parameters $(a, b; m; c; l; d, e)$ (\texttt{TripleHubExtraction.lean}, \texttt{TripleSolution.lean}):
+Let $T$ be any tree with $\mathcal{B}(T) = [3,3,3]$, with extracted parameters $(a, b; m; c; l; d, e)$. The case split below is carried out in \code{TripleHubExtraction.lean} and \code{TripleSolution.lean}.
 \begin{enumerate}
-    \item \textbf{Either exterior pair equals $(2,2)$ (\texttt{TwoEnds.lean}, \texttt{TripleTwoEnds.lean}):} If $(a,b) = (2,2)$ and $(d,e) = (2,2)$, we construct a graceful labeling of the four-leaf core $(2,2)\text{---}(m+l)\text{---}(2,2)$ placing $0$ at the split point $v$ (using a theorem that every label in $\{0, \dots, k+4\}$ occurs at the long tip of $S(2,2,k)$) and attach arm $c$ via pendant extension (\texttt{Pendant.lean}). If exactly one exterior pair equals $(2,2)$, we apply \texttt{two\_short\_spider\_internal\_zero} on the $(2,2)$ end, extend by the bridge, and $\alpha$-join the opposite pair.
-    \item \textbf{Neither exterior pair equals $(2,2)$ (\texttt{TripleJoining.lean}):}
+    \item \textbf{Either exterior pair equals $(2,2)$ (\code{TwoEnds.lean}, \code{TripleTwoEnds.lean}):} If $(a,b) = (2,2)$ and $(d,e) = (2,2)$, we construct a graceful labeling of the four-leaf core $(2,2)\text{---}(m+l)\text{---}(2,2)$ placing $0$ at the split point $v$ (using a theorem that every label in $\{0, \dots, k+4\}$ occurs at the long tip of $S(2,2,k)$) and attach arm $c$ via pendant extension (\code{Pendant.lean}). If exactly one exterior pair equals $(2,2)$, we apply \code{two_short_spider_internal_zero} on the $(2,2)$ end, extend by the bridge, and $\alpha$-join the opposite pair.
+    \item \textbf{Neither exterior pair equals $(2,2)$ (\code{TripleJoining.lean}):}
     \begin{itemize}
         \item If $(a,b,m,c) \neq (1,1,1,2)$, Theorem~\ref{thm:internal-zero} gives a graceful labeling of $S(a,b,m+c)$ with $0$ at $v$. Pendant extension along bridge $l$ moves $0$ to the third hub $w$, and zero-root $\alpha$-join attaches the path $(d,e) \neq (2,2)$ at $w$.
         \item If $(a,b,m,c) = (1,1,1,2)$ and $(d,e,l,c) \neq (1,1,1,2)$, reversing the spine exchanges $(a,b,m) \leftrightarrow (d,e,l)$ and reduces to the previous case since $(a,b) = (1,1) \neq (2,2)$.
-        \item If $(a,b,m,c) = (d,e,l,c) = (1,1,1,2)$, the tree is the unique $9$-vertex symmetric triple-hub tree, handled by an explicit kernel-checked labeling (\texttt{BridgeJoin.lean}).
+        \item If $(a,b,m,c) = (d,e,l,c) = (1,1,1,2)$, the tree is the unique $9$-vertex symmetric triple-hub tree, handled by an explicit kernel-checked labeling (\code{BridgeJoin.lean}).
     \end{itemize}
 \end{enumerate}
-Applying \texttt{five\_leaf\_iff\_three\_hubs} yields Theorem~\ref{thm:main}.
+Applying \code{five_leaf_iff_three_hubs} yields Theorem~\ref{thm:main}.
 
-\section{Formal Verification in Lean~4}
+\section{Formal Verification in Lean~4}\label{sec:verification}
 
-The Lean~4 formalization builds cleanly with warnings treated as errors under standalone Lean~4.34.0 (zero Mathlib dependency) across $118$ Lake build jobs. The verification audit (\texttt{Verify.lean}) inspects all $35{,}303$ declarations across $115$ project modules (including private and generated proof terms) and confirms:
+The development uses Lean~4.34.0 and no external libraries (no Mathlib). The evidence below comes from local runs by the author; no third party has rebuilt or reviewed the development.
 \begin{itemize}
-    \item Every declaration depends solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-    \item Zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, or \texttt{implemented\_by}.
-    \item Independent kernel replay via \texttt{lake env leanchecker GracefulTrees.Solution} (and every new proof module) succeeds with exit code $0$.
-    \item Frozen specification files \texttt{Defs.lean} and \texttt{Targets.lean} match baseline commit \texttt{c08d94d} byte for byte.
+    \item \textbf{Snapshot that completed Theorem~\ref{thm:main}.} The Lake build succeeded with warnings treated as errors (118 jobs). The audit in \code{Verify.lean} inspected all $35{,}303$ declarations in the $115$ project modules, including private and generated proof terms, and found only \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. \texttt{lake env leanchecker} replayed \code{GracefulTrees.Solution} and every new proof module with exit code~$0$.
+    \item \textbf{Current repository state} (including the further results of Section~\ref{sec:further}). The build succeeds with 133 jobs. The declaration-wide audit covers $36{,}297$ declarations in $130$ modules, again with only the three standard axioms, and the kernel replay passes for \code{GracefulTrees.Solution} and the modules added since the snapshot. In a separate check on 2 December 2026, \texttt{\#print axioms GracefulTrees.Solution.five\_leaf\_trees} against the built files reported only these three axioms.
+    \item The source contains no \code{sorry}, \code{admit}, \code{axiom} declarations, \code{native_decide}, \code{unsafe}, or \code{implemented_by}. Finite case checks are discharged by \code{decide} or \texttt{decide +kernel}, i.e.\ by kernel evaluation.
+    \item The specification files \code{Defs.lean} and \code{Targets.lean} match the initial commit \code{c08d94d} of the working repository byte for byte, so the definitions and targets were fixed before any proof was written.
 \end{itemize}
+The development consists of 132 Lean files with 67{,}716 lines in total; this count includes the further results of Section~\ref{sec:further}, the audit file, and the specification files.
 
 \begin{table}[h]
 \centering
 \begin{tabular}{@{}lll@{}}
 \toprule
-Exported Theorem in \texttt{GracefulTrees.Solution} & Scope & Historical Milestone \\
+Theorem & Scope & Literature \\
 \midrule
-\texttt{four\_leaf\_trees} & All trees with $\le 4$ leaves & Huang--Kotzig--Rosa (1982) \\
-\texttt{five\_leg\_spiders} & All spiders with $\le 5$ leaves & Panpa et al.\ (2025) \\
-\texttt{double\_hub\_five\_leaf\_trees} & All $[4,3]/[3,4]$ 5-leaf trees & New unrestricted family \\
-\texttt{three\_spider\_internal\_zero} & All $(a,b,m,c) \neq (1,1,1,2)$ & Sharp internal-zero theorem \\
-\texttt{five\_leaf\_trees} & \textbf{All trees with $\le 5$ leaves} & \textbf{44-year record breaker} \\
+\code{four_leaf_trees} & All trees with $\le 4$ leaves & Known (HKR 1982) \\
+\code{five_leg_spiders} & All spiders with $\le 5$ leaves & Known (Panpa et al.\ 2025) \\
+\code{double_hub_five_leaf_trees} & All $[4,3]/[3,4]$ 5-leaf trees & Subcase of Theorem~\ref{thm:main} \\
+\code{three_spider_internal_zero} & All $(a,b,m,c) \neq (1,1,1,2)$ & Auxiliary result \\
+\code{five_leaf_trees} & All trees with $\le 5$ leaves & Main result here \\
 \bottomrule
 \end{tabular}
-\caption{Headline theorems verified in \texttt{GracefulTrees.Solution}.}
+\caption{Main theorems exported by \code{GracefulTrees.Solution}.}
 \end{table}
 
+\section{Further Results in the Same Development}\label{sec:further}
+
+After the five-leaf theorem, the same repository was extended with the following Lean results. They are recorded here for completeness. None of them proves any of the other open targets in \code{Targets.lean}: trees of diameter at most six, lobsters of maximum degree at most four, all lobsters, and the full conjecture all remain unproved in this development.
+\begin{itemize}
+    \item \textbf{Trees of diameter at most four} (\code{Solution.diameter_four_trees}): every nonempty tree satisfying the frozen predicate \texttt{DiameterLe 4} is graceful. This is a formalization of a known theorem of Zhao~\cite{Zhao1989}; it also follows from the diameter-five theorem of Hrn\v{c}iar and Haviar~\cite{HrnciarHaviar2001}. The general diameter-five case is not formalized here.
+    \item \textbf{Lobster subfamilies} (\code{Lobster.graceful_free_alphabet}, \code{LobsterFour.lean}): for each of $11$ fixed alphabets of spine decorations (with spine vertices of degree up to four), every lobster whose spine word uses only letters from that alphabet, with unrestricted spine length, is graceful. The statement takes a vertex numbering realizing the given shape. Bermond conjectured in 1979 that all lobsters are graceful (see~\cite{Gallian}); these families are special cases, and we have not checked whether they are covered by published lobster results.
+    \item \textbf{Subdivided double stars} (\code{FullSubdivision.graceful_subdivided_double_stars}): the tree obtained by subdividing every edge of a double star is graceful. This is a special case of the theorem of Burzio and Ferrarese that the subdivision of a graceful tree is graceful~\cite{BurzioFerrarese1998}.
+    \item \textbf{Transfer families} (\code{LevelTransfer.lean}, \code{BananaTransport.lean}): graceful labelings for some unbounded families of trees, namely trees of arbitrary depth admitting a parent-before-leaf numbering in which each parent receives a consecutive block of children and every parent except the last has an odd number of children, and two-branch diameter-six trees of a restricted form. Several classes of diameter-six trees are already known to be graceful (see~\cite{Gallian}); we have not compared these families against them in detail and make no novelty claim for them.
+\end{itemize}
+
+\section*{Provenance}
+
+The Lean development and the Python and C++ experiment scripts were produced with AI coding agents operated by the author; the repository does not record which agent or model was used. No Lean code was adapted from other projects: the development depends only on the Lean core library, and none of its files carries an attribution header for third-party code. The mathematical results it formalizes from the literature are credited above.
+
 \begin{thebibliography}{9}
-\bibitem{HuangKotzigRosa1982}
-C.~Huang, A.~Kotzig, and A.~Rosa, Further results on tree labellings, \emph{Utilitas Mathematica} \textbf{21C} (1982), 31--48.
+\bibitem{BurzioFerrarese1998}
+M.~Burzio and G.~Ferrarese, The subdivision graph of a graceful tree is a graceful tree, \emph{Discrete Mathematics} \textbf{181} (1998), 275--281, doi:\href{https://doi.org/10.1016/S0012-365X(97)00069-1}{10.1016/S0012-365X(97)00069-1}.
+
+\bibitem{Gallian}
+J.~A.~Gallian, A dynamic survey of graph labeling, \emph{The Electronic Journal of Combinatorics}, Dynamic Survey DS6, 29th edition (November 2026), doi:\href{https://doi.org/10.37236/27}{10.37236/27}.
+
+\bibitem{HrnciarHaviar2001}
+P.~Hrn\v{c}iar and A.~Haviar, All trees of diameter five are graceful, \emph{Discrete Mathematics} \textbf{233} (2001), 133--150, doi:\href{https://doi.org/10.1016/S0012-365X(00)00233-8}{10.1016/S0012-365X(00)00233-8}.
 
 \bibitem{Jiang2026}
-J.~Jiang et al., Automated theorem proving and open combinatorial conjectures (preprint), arXiv:2610.02945v2 (October 2026).
+E.~H.~Jiang, J.~Zhang, J.~Yu, et al., Continual Graph Memory and Community Infrastructure for AI-Assisted Mathematical Discovery, preprint, arXiv:\href{https://arxiv.org/abs/2610.02945}{2610.02945} (October 2026).
 
 \bibitem{Panpa2025}
-W.~Panpa, P.~Imnang, and W.~Wasuanankul, Graceful labelings of five-legged spiders, \emph{Journal of Applied Mathematics} (2025), Article ID 5826777.
+A.~Panpa, S.~Imnang, and T.~Wasuanankul, Graceful labeling of spider graphs with at most five legs, \emph{Journal of Applied Mathematics} \textbf{2025} (2025), Article ID 5826777, doi:\href{https://doi.org/10.1155/jama/5826777}{10.1155/jama/5826777}.
 
-\bibitem{Rosa1967}
-A.~Rosa, On certain valuations of the vertices of a graph, in \emph{Theory of Graphs (International Symposium, Rome, July 1966)}, Gordon and Breach, New York, 1967, pp.~349--355.
+\bibitem{Zhao1989}
+S.-L.~Zhao, All trees of diameter four are graceful, \emph{Annals of the New York Academy of Sciences} \textbf{576} (1989), 700--706, doi:\href{https://doi.org/10.1111/j.1749-6632.1989.tb16451.x}{10.1111/j.1749-6632.1989.tb16451.x}.
 \end{thebibliography}
 
 \end{document}

@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Eight Classical Graph Conjectures in Lean~4:\\ Kernel-Checked Partial Results, Certificates and Reductions}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This volume collects eight Lean~4 developments, about $32{,}000$ lines in all, on classical conjectures in graph theory, each checked by a local Lean build against frozen target files using only the Lean standard library and the three standard axioms. The Lean kernel certifies perfect $1$-factorizations of $K_{56}$ and $K_{92}$ (the constructions of Pike and of Maciosowski) and proves the families $GK_{p+1}$ and $GA_{2p}$ of Kotzig's perfect $1$-factorization conjecture for every odd prime $p$. A seven-vertex flag-algebra certificate, checked in the kernel, proves the inducibility bound $I(P_4) \le 0.2065637$ at every finite order, alongside a kernel check of Kielak's lower bound $I(P_4) \ge 6600/32767$. For the Erd\H{o}s--Lov\'asz Tihany conjecture the development proves a general odd-wheel splitting theorem and an antihole splitting theorem, reduces the $(4,4)$ case to exactly $7$-chromatic locally bipartite graphs without an induced $\overline{C_7}$, and shows that a $(3,6)$ counterexample with clique number $4$ has at least $25$ vertices. For strong edge-coloring at maximum degree $4$ it proves the Erd\H{o}s--Ne\v{s}et\v{r}il bound of $20$ colors under a four-cycle condition and reduces the Huang--Santana--Yu bound of $21$ to connected triangle-free $4$-regular graphs. Further results: every union of three edge-disjoint Hamilton cycles has path number exactly $4$ (Gallai's conjecture); the Alon--Tarsi criterion for $K_n$, with $K_4$ and $K_6$ closed through it, and a paper proof that $p^p$ divides Jafari's signed $1$-factorization count $S_{p^2+1}$, so that $S_{50} \equiv 0 \pmod{7^7}$ (list edge-coloring of $K_n$); Brooks' theorem without Mathlib and two structural restrictions on counterexamples to Reed's conjecture for triangle-free graphs with $\Delta \in \{5,6\}$; and the case $\tau = 2$ of Woodall's conjecture with a source--sink reduction and a conditional flow step at $\tau \ge 13$. None of the eight conjectures is resolved; each section lists the targets that remain open. Computations outside Lean, among them a census of $95{,}167{,}887$ quartic graphs and an exact replay of the nine-vertex Lidick\'y--Volec certificate, are reported separately from the proofs.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Each development below targets the smallest open cases of one classical conjecture. It formalizes the known calibration cases where they are within reach, then proves reductions, structural theorems about minimal counterexamples, kernel-checked certificates, and obstructions that rule out specific proof strategies. Table~\ref{tab:overview} lists the sections with their status; Table~\ref{tab:evidence} records the verification data.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l>{\raggedright}p{3.3cm}>{\raggedright}p{6.0cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+\S & Conjecture & Strongest machine-checked result & Status \\
+\midrule
+\ref{sec:reed-triangle-free} & Reed, triangle-free, $\Delta \in \{5,6\}$ & Brooks' theorem for all $k \ge 3$; adjacent degree-$5$ vertices, resp.\ an odd cycle of degree-$6$ vertices, in any counterexample & checked by a local Lean build \\
+\ref{sec:41-tihany-conjecture} & Erd\H{o}s--Lov\'asz Tihany & general odd-wheel and antihole splitting; $(4,4)$ local reduction; $(3,6)$ counterexamples with $\omega = 4$ have $\ge 25$ vertices & checked by a local Lean build; $21$-vertex bound for $(4,4)$ argued on paper, not machine-checked \\
+\ref{sec:40-erdos-nesetril-delta4} & Erd\H{o}s--Ne\v{s}et\v{r}il, $\Delta = 4$ & $20$ colors under a four-cycle condition; HSY bound reduced to triangle-free $4$-regular graphs & checked by a local Lean build; one coloring bound argued on paper, not machine-checked \\
+\ref{sec:47-list-edge-coloring-kn} & List edge-coloring of $K_n$ & Alon--Tarsi criterion for $K_n$; $K_4$ and $K_6$ & checked by a local Lean build; $p^p \mid S_{p^2+1}$ argued on paper, not machine-checked \\
+\ref{sec:45-kotzig-p1f-conjecture} & Kotzig, perfect $1$-factorizations & $GK_{p+1}$ and $GA_{2p}$ for all odd primes; certificates for $K_{56}$ and $K_{92}$ & checked by a local Lean build \\
+\ref{sec:48-gallai-path-decomposition} & Gallai, path decompositions & path number exactly $4$ for unions of three edge-disjoint Hamilton cycles; triangle absorption & checked by a local Lean build \\
+\ref{sec:woodall-conjecture} & Woodall, disjoint dijoins & the case $\tau = 2$; source--sink reduction; conditional flow step at $\tau \ge 13$ & checked by a local Lean build; unconditional $\tau \ge 13$ argued on paper, not machine-checked \\
+\ref{sec:39-inducibility-p4} & Inducibility of $P_4$ & $I(P_4) \le 0.2065637$ at every order; $I(P_4) \ge 6600/32767$ & checked by a local Lean build \\
+\bottomrule
+\end{tabular}
+\refstepcounter{table}\label{tab:overview}
+\par\smallskip\parbox{\linewidth}{\small\textbf{Table~\thetable.} The eight sections and their status. Every section also reports computations outside Lean.}
+\end{center}
+
+\paragraph{Setup.}
+Every project fixes its formal statements in two frozen files, \code{Defs.lean} and \code{Targets.lean}, committed at a baseline before any proof work. These are the project's own formulations, not the Left to Solve or \code{formal-conjectures} statements. All developments use Lean~4.34.0 with the standard library only: no Mathlib and no other package.
+
+\paragraph{Status conventions.}
+Each result carries one of three labels.
+\begin{itemize}
+  \item \emph{Checked by a local Lean build.} On 2~December~2026, for every project, \code{lake build --no-build} reported all targets up to date; \code{Verify.lean} reported axioms only within \code{propext}, \code{Classical.choice} and \code{Quot.sound} for every audited declaration; \code{leanchecker} replayed the project's \code{Solution} module without error; and the frozen files were byte-identical to the baseline commit. No module uses \code{sorry}, \code{admit}, \code{native_decide} or added axioms. None of the eight developments has been submitted to Left to Solve or independently reviewed.
+  \item \emph{Argued on paper, not machine-checked.} A mathematical argument written out in the project notes; the section states which of its steps are in Lean.
+  \item \emph{Computation outside Lean.} Scripted searches and exact computations in Python or C++. They establish only what the stated finite search covers.
+\end{itemize}
+Results attributed to named authors are formalizations of known theorems. For the other results, priority was not established beyond the literature searches stated in the sections.
+
+\paragraph{Provenance.}
+The Lean proofs, certificate generators, search programs and project notes were produced with AI coding agents operated by the author; the repositories do not record which agent or model was used. No third-party Lean code was adapted. The Lean sources are in the folder \href{https://github.com/aliuyar1234/verified-combinatorics/tree/main/graph-conjectures-partial-results}{\code{graph-conjectures-partial-results}} of the repository \href{https://github.com/aliuyar1234/verified-combinatorics}{\code{aliuyar1234/verified-combinatorics}}, one subfolder per project (Table~\ref{tab:evidence}).
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Folder & Lean files & Lean lines & Audited declarations & Baseline \\
+\midrule
+\code{35-reed-triangle-free} & 18 & 1{,}631 & 66 & \code{28c12b0} \\
+\code{41-tihany-conjecture} & 15 & 2{,}550 & 194 & \code{84566dc} \\
+\code{40-erdos-nesetril-delta4} & 15 & 2{,}424 & 91 & \code{b1c3961} \\
+\code{47-list-edge-coloring-kn} & 13 & 1{,}151 & 289 & \code{a7373ec} \\
+\code{45-kotzig-p1f-conjecture} & 14 & 1{,}718 & 212 & \code{77b6367} \\
+\code{48-gallai-path-decomposition} & 11 & 1{,}343 & 176 & \code{b068130} \\
+\code{33-woodall-conjecture} & 12 & 844 & 11 & \code{d42c5b8} \\
+\code{39-inducibility-p4} & 179 & 20{,}587 & 22 & \code{2c5b6ff} \\
+\midrule
+Total & 277 & 32{,}248 & 1{,}061 & \\
+\bottomrule
+\end{tabular}
+\refstepcounter{table}\label{tab:evidence}
+\par\smallskip\parbox{\linewidth}{\small\textbf{Table~\thetable.} Verification data. Line counts include the frozen files, \code{Verify.lean}, generated certificate modules and, for Kotzig, the two stand-alone certificate files; the lakefile is excluded. Audited declarations are those whose axioms \code{Verify.lean} checks. One generated module of the inducibility project (\code{SevenBookPSD03.lean}, 2.6~MB) is not mirrored in the public repository; the generator included there reproduces it byte for byte.}
+\end{center}
+
+\sloppy
+\part{Vertex Coloring}
+\input{sections/reed-triangle-free}
+\input{sections/41-tihany-conjecture}
+
+\part{Edge Coloring and 1-Factorizations}
+\input{sections/40-erdos-nesetril-delta4}
+\input{sections/47-list-edge-coloring-kn}
+\input{sections/45-kotzig-p1f-conjecture}
+
+\part{Path Decompositions and Dijoin Packings}
+\input{sections/48-gallai-path-decomposition}
+\input{sections/woodall-conjecture}
+
+\part{Induced Densities}
+\input{sections/39-inducibility-p4}
+
+\begin{thebibliography}{99}
+
+\bibitem{reed-triangle-free-Reed1998} B.~Reed, \emph{$\omega$, $\Delta$, and $\chi$}, J.\ Graph Theory \textbf{27} (1998), 177--212. \href{https://doi.org/10.1002/(SICI)1097-0118(199804)27:4<177::AID-JGT1>3.0.CO;2-K}{doi:10.1002/(SICI)1097-0118(199804)27:4$<$177::AID-JGT1$>$3.0.CO;2-K}.
+
+\bibitem{Brooks1941} R.~L.~Brooks, \emph{On colouring the nodes of a network}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{37} (1941), 194--197. \href{https://doi.org/10.1017/S030500410002168X}{doi:10.1017/S030500410002168X}.
+
+\bibitem{reed-triangle-free-Goedgebeur2020} J.~Goedgebeur, \emph{On minimal triangle-free 6-chromatic graphs}, J.\ Graph Theory \textbf{93} (2020), 34--48. \href{https://doi.org/10.1002/jgt.22467}{doi:10.1002/jgt.22467}; \href{https://arxiv.org/abs/1707.07581}{arXiv:1707.07581}.
+
+\bibitem{reed-triangle-free-AE2023} G.~Abrishami and A.~Erfanian, \emph{A note on Reed's conjecture for triangle-free graphs}, Discrete Math.\ \textbf{346} (2023), 113609. \href{https://doi.org/10.1016/j.disc.2023.113609}{doi:10.1016/j.disc.2023.113609}.
+
+\bibitem{reed-triangle-free-KR2025} R.~J.~Kang and M.~Rosenfeld, \emph{On Vizing's problem for triangle-free graphs}, Electron.\ J.\ Combin.\ \textbf{32}(4) (2025), P4.3. \href{https://doi.org/10.37236/12703}{doi:10.37236/12703}; \href{https://arxiv.org/abs/2309.10876}{arXiv:2309.10876}.
+
+\bibitem{reed-triangle-free-HoltRoyle2020} D.~Holt and G.~Royle, \emph{A census of small transitive groups and vertex-transitive graphs}, J.\ Symbolic Comput.\ \textbf{101} (2020), 51--60. \href{https://doi.org/10.1016/j.jsc.2019.06.006}{doi:10.1016/j.jsc.2019.06.006}.
+
+\bibitem{41-tihany-conjecture-BJ1969} W.~G.~Brown and H.~A.~Jung, \emph{On odd circuits in chromatic graphs}, Acta Math.\ Acad.\ Sci.\ Hungar.\ \textbf{20} (1969), 129--134. \href{https://doi.org/10.1007/BF01894573}{doi:10.1007/BF01894573}.
+
+\bibitem{41-tihany-conjecture-BKPS2009} J.~Balogh, A.~V.~Kostochka, N.~Prince and M.~Stiebitz, \emph{The Erd\H{o}s--Lov\'asz Tihany conjecture for quasi-line graphs}, Discrete Math.\ \textbf{309} (2009), 3985--3991. \href{https://doi.org/10.1016/j.disc.2008.11.016}{doi:10.1016/j.disc.2008.11.016}.
+
+\bibitem{41-tihany-conjecture-KPT2010} K.~Kawarabayashi, A.~S.~Pedersen and B.~Toft, \emph{Double-critical graphs and complete minors}, Electron.\ J.\ Combin.\ \textbf{17} (2010). \href{https://doi.org/10.37236/359}{doi:10.37236/359}; \href{https://arxiv.org/abs/0810.3133}{arXiv:0810.3133}.
+
+\bibitem{41-tihany-conjecture-KPT2011} K.~Kawarabayashi, A.~S.~Pedersen and B.~Toft, \emph{The Erd\H{o}s--Lov\'asz Tihany conjecture and complete minors}, J.\ Comb.\ \textbf{2} (2011), 575--592. \href{https://doi.org/10.4310/JOC.2011.v2.n4.a6}{doi:10.4310/JOC.2011.v2.n4.a6}.
+
+\bibitem{41-tihany-conjecture-LT2024} S.~Longbrake and J.~Tariq, \emph{Some cases of the Erd\H{o}s--Lov\'asz Tihany conjecture for claw-free graphs}, preprint (2024). \href{https://arxiv.org/abs/2406.15164}{arXiv:2406.15164}.
+
+\bibitem{41-tihany-conjecture-Song2026} Z.-X.~Song, \emph{The Erd\H{o}s--Lov\'asz Tihany conjecture holds for all even-hole-free graphs}, preprint (2026). \href{https://arxiv.org/abs/2607.20376}{arXiv:2607.20376}.
+
+\bibitem{41-tihany-conjecture-Illingworth} F.~Illingworth, \emph{The chromatic profile of locally bipartite graphs}, J.\ Combin.\ Theory Ser.\ B \textbf{156} (2022), 343--388. \href{https://doi.org/10.1016/j.jctb.2022.05.006}{doi:10.1016/j.jctb.2022.05.006}; \href{https://arxiv.org/abs/2012.10409}{arXiv:2012.10409}.
+
+\bibitem{40-erdos-nesetril-delta4-Cranston2006} D.~W.~Cranston, \emph{Strong edge-coloring of graphs with maximum degree 4 using 22 colors}, Discrete Math.\ \textbf{306} (2006), 2772--2778. \href{https://doi.org/10.1016/j.disc.2006.03.053}{doi:10.1016/j.disc.2006.03.053}; \href{https://arxiv.org/abs/math/0601623}{arXiv:math/0601623}.
+
+\bibitem{40-erdos-nesetril-delta4-HSY2018} M.~Huang, M.~Santana and G.~Yu, \emph{Strong chromatic index of graphs with maximum degree four}, Electron.\ J.\ Combin.\ \textbf{25} (2018). \href{https://doi.org/10.37236/7016}{doi:10.37236/7016}; \href{https://arxiv.org/abs/1806.07012}{arXiv:1806.07012}.
+
+\bibitem{40-erdos-nesetril-delta4-BQ1993} R.~A.~Brualdi and J.~J.~Quinn Massey, \emph{Incidence and strong edge colorings of graphs}, Discrete Math.\ \textbf{122} (1993), 51--58. \href{https://doi.org/10.1016/0012-365X(93)90286-3}{doi:10.1016/0012-365X(93)90286-3}.
+
+\bibitem{47-list-edge-coloring-kn-BH1985} B.~Bollob\'as and A.~J.~Harris, \emph{List-colourings of graphs}, Graphs Combin.\ \textbf{1} (1985), 115--127. \href{https://doi.org/10.1007/BF02582936}{doi:10.1007/BF02582936}.
+
+\bibitem{47-list-edge-coloring-kn-HJ1997} R.~H\"aggkvist and J.~Janssen, \emph{New bounds on the list-chromatic index of the complete graph and other simple graphs}, Combin.\ Probab.\ Comput.\ \textbf{6} (1997), 295--313. \href{https://doi.org/10.1017/S0963548397002927}{doi:10.1017/S0963548397002927}.
+
+\bibitem{47-list-edge-coloring-kn-Schauz2014} U.~Schauz, \emph{Proof of the list edge coloring conjecture for complete graphs of prime degree}, Electron.\ J.\ Combin.\ \textbf{21} (2014). \href{https://doi.org/10.37236/4084}{doi:10.37236/4084}.
+
+\bibitem{47-list-edge-coloring-kn-Jafari2026} A.~Jafari, \emph{The list edge-coloring conjecture for new infinite families}, preprint (2026). \href{https://arxiv.org/abs/2608.22895}{arXiv:2608.22895}.
+
+\bibitem{47-list-edge-coloring-kn-AT1992} N.~Alon and M.~Tarsi, \emph{Colorings and orientations of graphs}, Combinatorica \textbf{12} (1992), 125--134. \href{https://doi.org/10.1007/BF01204715}{doi:10.1007/BF01204715}.
+
+\bibitem{47-list-edge-coloring-kn-Alon1999} N.~Alon, \emph{Combinatorial Nullstellensatz}, Combin.\ Probab.\ Comput.\ \textbf{8} (1999), 7--29. \href{https://doi.org/10.1017/S0963548398003411}{doi:10.1017/S0963548398003411}.
+
+\bibitem{47-list-edge-coloring-kn-DGM1994} J.~H.~Dinitz, D.~K.~Garnick and B.~D.~McKay, \emph{There are 526,915,620 nonisomorphic one-factorizations of $K_{12}$}, J.\ Combin.\ Des.\ \textbf{2} (1994), 273--285. \href{https://doi.org/10.1002/jcd.3180020406}{doi:10.1002/jcd.3180020406}.
+
+\bibitem{45-kotzig-p1f-conjecture-Anderson1973} B.~A.~Anderson, \emph{Finite topologies and Hamiltonian paths}, J.\ Combin.\ Theory Ser.\ B \textbf{14} (1973), 87--93. \href{https://doi.org/10.1016/S0095-8956(73)80008-5}{doi:10.1016/S0095-8956(73)80008-5}.
+
+\bibitem{45-kotzig-p1f-conjecture-Wolfe2009} A.~J.~Wolfe, \emph{A perfect one-factorization of $K_{52}$}, J.\ Combin.\ Des.\ \textbf{17} (2009), 190--196. \href{https://doi.org/10.1002/jcd.20194}{doi:10.1002/jcd.20194}.
+
+\bibitem{45-kotzig-p1f-conjecture-Pike2019} D.~A.~Pike, \emph{A perfect one-factorisation of $K_{56}$}, J.\ Combin.\ Des.\ \textbf{27} (2019), 386--390. \href{https://doi.org/10.1002/jcd.21653}{doi:10.1002/jcd.21653}; \href{https://arxiv.org/abs/1810.08734}{arXiv:1810.08734}.
+
+\bibitem{45-kotzig-p1f-conjecture-Maciosowski2026} T.~Maciosowski, \emph{Two perfect one-factorizations of $K_{92}$}, preprint (2026). \href{https://arxiv.org/abs/2610.20408}{arXiv:2610.20408}.
+
+\bibitem{45-kotzig-p1f-conjecture-CS2026} Y.~Cheng and A.~Sgueglia, \emph{The perfect 1-factorisation conjecture holds asymptotically}, preprint (2026). \href{https://arxiv.org/abs/2607.09459}{arXiv:2607.09459}.
+
+\bibitem{45-kotzig-p1f-conjecture-IT2026} A.~V.~Ivanov and L.~M.~Tertitski, \emph{Perfect 1-factorisations of $K_{18}$ with a non-trivial automorphism group}, preprint (2026). \href{https://arxiv.org/abs/2611.01807}{arXiv:2611.01807}.
+
+\bibitem{45-kotzig-p1f-conjecture-Ihrig1986} E.~C.~Ihrig, \emph{Symmetry groups related to the construction of perfect one factorizations of $K_{2n}$}, J.\ Combin.\ Theory Ser.\ B \textbf{40} (1986), 121--151. \href{https://doi.org/10.1016/0095-8956(86)90072-9}{doi:10.1016/0095-8956(86)90072-9}.
+
+\bibitem{45-kotzig-p1f-conjecture-Ihrig1989} E.~C.~Ihrig, \emph{The structure of the symmetry groups of perfect 1-factorizations of $K_{2n}$}, J.\ Combin.\ Theory Ser.\ B \textbf{47} (1989), 307--329. \href{https://doi.org/10.1016/0095-8956(89)90031-2}{doi:10.1016/0095-8956(89)90031-2}.
+
+\bibitem{48-gallai-path-decomposition-Pyber1996} L.~Pyber, \emph{Covering the edges of a connected graph by paths}, J.\ Combin.\ Theory Ser.\ B \textbf{66} (1996), 152--159. \href{https://doi.org/10.1006/jctb.1996.0012}{doi:10.1006/jctb.1996.0012}.
+
+\bibitem{48-gallai-path-decomposition-Fan2005} G.~Fan, \emph{Path decompositions and Gallai's conjecture}, J.\ Combin.\ Theory Ser.\ B \textbf{93} (2005), 117--125. \href{https://doi.org/10.1016/j.jctb.2004.09.008}{doi:10.1016/j.jctb.2004.09.008}.
+
+\bibitem{48-gallai-path-decomposition-DK2000} N.~Dean and M.~Kouider, \emph{Gallai's conjecture for disconnected graphs}, Discrete Math.\ \textbf{213} (2000), 43--54. \href{https://doi.org/10.1016/S0012-365X(99)00167-3}{doi:10.1016/S0012-365X(99)00167-3}.
+
+\bibitem{48-gallai-path-decomposition-BP2019} M.~Bonamy and T.~J.~Perrett, \emph{Gallai's path decomposition conjecture for graphs of small maximum degree}, Discrete Math.\ \textbf{342} (2019), 1293--1299. \href{https://doi.org/10.1016/j.disc.2019.01.005}{doi:10.1016/j.disc.2019.01.005}.
+
+\bibitem{48-gallai-path-decomposition-CFZ2022} Y.~Chu, G.~Fan and C.~Zhou, \emph{Path decompositions of triangle-free graphs}, Discrete Math.\ \textbf{345} (2022), 112866. \href{https://doi.org/10.1016/j.disc.2022.112866}{doi:10.1016/j.disc.2022.112866}.
+
+\bibitem{48-gallai-path-decomposition-AB2023} N.~Anto and M.~Basavaraju, \emph{Gallai's path decomposition for 2-degenerate graphs}, Discrete Math.\ Theor.\ Comput.\ Sci.\ \textbf{25}(1) (2023). \href{https://doi.org/10.46298/dmtcs.10313}{doi:10.46298/dmtcs.10313}.
+
+\bibitem{48-gallai-path-decomposition-CW2025} Y.~Chu and Y.~Wang, \emph{Path decompositions of Eulerian graphs}, preprint (2025). \href{https://arxiv.org/abs/2510.12806}{arXiv:2510.12806}.
+
+\bibitem{woodall-conjecture-Woodall1978} D.~R.~Woodall, \emph{Menger and K\"onig systems}, in: Theory and Applications of Graphs, Lecture Notes in Mathematics, Springer, 1978, 620--635. \href{https://doi.org/10.1007/BFb0070416}{doi:10.1007/BFb0070416}.
+
+\bibitem{woodall-conjecture-LY1978} C.~L.~Lucchesi and D.~H.~Younger, \emph{A minimax theorem for directed graphs}, J.\ London Math.\ Soc.\ (2) \textbf{17} (1978), 369--374. \href{https://doi.org/10.1112/jlms/s2-17.3.369}{doi:10.1112/jlms/s2-17.3.369}.
+
+\bibitem{woodall-conjecture-Schrijver1980} A.~Schrijver, \emph{A counterexample to a conjecture of Edmonds and Giles}, Discrete Math.\ \textbf{32} (1980), 213--214. \href{https://doi.org/10.1016/0012-365X(80)90057-6}{doi:10.1016/0012-365X(80)90057-6}.
+
+\bibitem{woodall-conjecture-Seymour1981} P.~D.~Seymour, \emph{Nowhere-zero 6-flows}, J.\ Combin.\ Theory Ser.\ B \textbf{30} (1981), 130--135. \href{https://doi.org/10.1016/0095-8956(81)90058-7}{doi:10.1016/0095-8956(81)90058-7}.
+
+\bibitem{woodall-conjecture-CEKSS2016} M.~Chudnovsky, K.~Edwards, R.~Kim, A.~Scott and P.~Seymour, \emph{Disjoint dijoins}, J.\ Combin.\ Theory Ser.\ B \textbf{120} (2016), 18--35. \href{https://doi.org/10.1016/j.jctb.2016.04.002}{doi:10.1016/j.jctb.2016.04.002}.
+
+\bibitem{woodall-conjecture-ACZ2023} A.~Abdi, G.~Cornu\'ejols and M.~Zlatin, \emph{On packing dijoins in digraphs and weighted digraphs}, SIAM J.\ Discrete Math.\ \textbf{37} (2023), 2417--2461. \href{https://doi.org/10.1137/22M1506511}{doi:10.1137/22M1506511}; \href{https://arxiv.org/abs/2202.00392}{arXiv:2202.00392}.
+
+\bibitem{woodall-conjecture-CLR2025} G.~Cornu\'ejols, S.~Liu and R.~Ravi, \emph{Approximately packing dijoins via nowhere-zero flows}, Combinatorica \textbf{45} (2025). \href{https://doi.org/10.1007/s00493-025-00159-x}{doi:10.1007/s00493-025-00159-x}; \href{https://arxiv.org/abs/2311.04337}{arXiv:2311.04337}.
+
+\bibitem{39-inducibility-p4-PG1975} N.~Pippenger and M.~C.~Golumbic, \emph{The inducibility of graphs}, J.\ Combin.\ Theory Ser.\ B \textbf{19} (1975), 189--203. \href{https://doi.org/10.1016/0095-8956(75)90084-2}{doi:10.1016/0095-8956(75)90084-2}.
+
+\bibitem{39-inducibility-p4-EZL2015} C.~Even-Zohar and N.~Linial, \emph{A note on the inducibility of 4-vertex graphs}, Graphs Combin.\ \textbf{31} (2015), 1367--1380. \href{https://doi.org/10.1007/s00373-014-1475-4}{doi:10.1007/s00373-014-1475-4}; \href{https://arxiv.org/abs/1312.1205}{arXiv:1312.1205}.
+
+\bibitem{39-inducibility-p4-Razborov2007} A.~A.~Razborov, \emph{Flag algebras}, J.\ Symbolic Logic \textbf{72} (2007), 1239--1282. \href{https://doi.org/10.2178/jsl/1203350785}{doi:10.2178/jsl/1203350785}.
+
+\bibitem{39-inducibility-p4-LV2026} B.~Lidick\'y and J.~Volec, \emph{Solving large SDPs from flag algebra problems}, preprint (2026). \href{https://arxiv.org/abs/2610.33850}{arXiv:2610.33850}.
+
+\end{thebibliography}
+
+\end{document}

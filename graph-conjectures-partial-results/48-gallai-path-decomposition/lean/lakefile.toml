@@ -1,0 +1,7 @@
+name = "GallaiPath"
+version = "0.1.0"
+defaultTargets = ["GallaiPath"]
+
+[[lean_lib]]
+name = "GallaiPath"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

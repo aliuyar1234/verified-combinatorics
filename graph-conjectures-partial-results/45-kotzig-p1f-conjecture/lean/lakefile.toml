@@ -1,0 +1,7 @@
+name = "KotzigP1F"
+version = "0.1.0"
+defaultTargets = ["KotzigP1F"]
+
+[[lean_lib]]
+name = "KotzigP1F"
+weakLeanArgs = ["-j1", "-DElab.async=false"]

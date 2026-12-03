@@ -1,0 +1,27 @@
+\section{The List Edge-Coloring Conjecture for Complete Graphs}\label{sec:47-list-edge-coloring-kn}
+
+\paragraph{Problem.}
+The list edge-coloring conjecture, attributed to Vizing and to Bollob\'as and Harris \cite{47-list-edge-coloring-kn-BH1985}, asserts $\chi'_L(G) = \chi'(G)$. For complete graphs, H\"aggkvist and Janssen settled odd orders \cite{47-list-edge-coloring-kn-HJ1997}. Schauz proved $K_{p+1}$ for odd primes $p$ \cite{47-list-edge-coloring-kn-Schauz2014}, and Jafari proved $K_{p-1}$ and $K_{2p}$ through congruences for a signed count of $1$-factorizations \cite{47-list-edge-coloring-kn-Jafari2026}. These methods rest on the Alon--Tarsi coefficient criterion \cite{47-list-edge-coloring-kn-AT1992,47-list-edge-coloring-kn-Alon1999}. Write $S_n$ for the signed sum of unordered $1$-factorizations of $K_n$ under Jafari's crossing sign. By \cite[Proposition~2.2]{47-list-edge-coloring-kn-Jafari2026} the Alon--Tarsi coefficient of $K_n$ equals $\pm(n-1)!\,S_n$, so $S_n \ne 0$ implies $\chi'_L(K_n) = n-1$. Checking the three families through order $92$ leaves $K_{50}$, $K_{56}$, $K_{64}$, $K_{76}$ and $K_{92}$ as the smallest open complete graphs.
+
+The frozen \code{Targets.lean} states \code{KnEdgeChoosable n k}. Its targets are the calibrations \code{Target_LEC_K4}, \code{Target_LEC_K6} and \code{Target_LEC_K8}, the four literature families, the five open orders \code{Target_LEC_K50} to \code{Target_LEC_K92}, four prime-power and power-of-two families, and \code{Target_LEC_AllEven}.
+
+\paragraph{A divisibility obstruction at $K_{p^2+1}$.}
+Status: \emph{argued on paper, not machine-checked}; the Lean lemmas it uses are listed below. For every odd prime $p$,
+\[
+  p^p \mid S_{p^2+1}, \qquad\text{and more generally } p^p \mid S_{p^k+1} \text{ for } k \ge 2.
+\]
+In particular $S_{50} \equiv 0 \pmod{7^7}$, so congruence methods of Jafari's type cannot certify $K_{50}$ modulo any power of $7$ up to $7^7$. The statement concerns this proof method; whether $S_{50} \ne 0$ is undetermined. The case $p = 3$ follows from the exact value of $S_{10}$ below. For $p \ge 5$ the proof sieves over the subgroups of $T = \mathbb{F}_p^p \rtimes C_p$ acting on $\mathbb{F}_p^2 \cup \{\infty\}$. Subgroups inside the base are killed by free affine intercepts, which preserve signs. Subgroups moving the fibres reduce to regular translation groups and a shear; for these, a character-difference permanent and cyclotomic valuations show that the regular translation traces are divisible by $p^2$. For $k \ge 3$ a half-factorial bound suffices. The sieve identity, the fixed-vertex bound and the subloop doubling lemma are checked in Lean; the group action and the cyclotomic estimate are not. We did not find this divisibility in the sources we consulted.
+
+\paragraph{Lean results.}
+Status: \emph{checked by a local Lean build}. All names are in \code{ListEdgeKn.Solution}.
+\begin{itemize}
+  \item \textbf{Alon--Tarsi criterion for $K_n$.} \code{alon_tarsi_kn} and \code{alon_tarsi_mod}: a nonzero integer coefficient, or a nonzero residue, of the balanced monomial in the line-graph polynomial of $K_n$ implies \code{KnEdgeChoosable n (n-1)} for $n \ge 2$. \code{Interpolation.color_from_coefficient} proves the underlying grid lemma with integer finite-difference probes, and \code{coefficient_of_coloring_sum} and \code{alon_tarsi_signed} admit a weighted signed sum over proper colorings instead.
+  \item \textbf{$K_4$ and $K_6$.} \code{lec_k4} and \code{lec_k6} close the frozen $K_4$ and $K_6$ targets through this criterion. For $K_6$ the kernel evaluates the signed coloring sum $-363497243728353196769280 = -720 \cdot 24^{15}$ (\code{coloring_sum_six}, \code{lineCoefficient_six}).
+  \item \textbf{Lemmas for the divisibility argument.} \code{Sieve.signed_stabilizer_sieve} (signed mass of objects with large stabilizer recovered from fixed traces), \code{fixed_vertices_bound} (a nontrivial automorphism of a $1$-factorization fixes at most half of the vertices) and \code{closed_set_doubles} (closed subsets of the rooted loop at least double).
+\end{itemize}
+
+\paragraph{Computation outside Lean.}
+Exact values of $S_n$ for $n \le 12$ come from a Python recursion and an independent nauty-based C++ recursion, which agree through order $10$; for example $S_{10} = -27{,}578{,}880$ and $S_{12} = -328{,}527{,}514{,}828{,}800$. The unsigned order-$12$ count matches Dinitz, Garnick and McKay \cite{47-list-edge-coloring-kn-DGM1994}. The signed counts of factorizations fixed by a regular translation group have $p$-adic valuations $2$ at order $10$, $4$ at order $26$, and $5$ (cyclic group) or $6$ (elementary abelian group) at order $50$. A rooted-subloop chain bound shows that the full count is divisible by $5^8$ at $K_{50}$, $7^6$ at $K_{56}$ and $2^{42}$ at $K_{64}$.
+
+\paragraph{Open.}
+The five open orders, the four open families and \code{Target_LEC_AllEven} remain open. In Lean, \code{Target_LEC_K8} and the four literature-family calibrations are not proved, and the identification of the Lean coefficient with $\pm(n-1)!\,S_n$ uses Jafari's Proposition~2.2 outside Lean.

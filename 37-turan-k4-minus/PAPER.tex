@@ -1,109 +1,139 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage{booktabs,array}
+\usepackage{listings}
 \usepackage{microtype}
-\sloppy
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{A Kernel-Verified Upper Bound of $\pi(K_4^{(3)-}) \le 0.286799357$\\
-and Exact Seven-Vertex Optimality Limits in Lean~4}
-\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
-\date{November 2026}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{$\pi(K_4^{(3)-}) \le 0.286799357$: A Lean-Checked Seven-Vertex Flag-Algebra Bound and the Exact Limit of Its Program}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-The broken tetrahedron $K_4^{(3)-}$ is the $3$-uniform hypergraph with $4$ vertices and $3$ edges. Determining its Tur\'an density $\pi(K_4^{(3)-})$ has been open for over four decades since Frankl and F\"uredi (1984), with the conjectured value $2/7 \approx 0.285714$. In 2013, Falgas-Ravry and Vaughan established the published seven-vertex flag-algebra upper bound $\pi(K_4^{(3)-}) \le 0.286889$ (exact certificate fraction $7{,}229{,}590{,}138{,}218{,}029 / 25{,}200{,}000{,}000{,}000{,}000 \approx 0.2868884975$).
+The broken tetrahedron $K_4^{(3)-}$ is the $3$-uniform hypergraph with $4$ vertices and $3$ edges. Its Tur\'an density $\pi(K_4^{(3)-})$ is unknown. Frankl and F\"uredi~\cite{FF84} gave an iterated blow-up construction of density $2/7 \approx 0.285714$, which is conjectured to be optimal~\cite{FRV13}. Using seven-vertex flag algebras, Falgas-Ravry and Vaughan~\cite{FRV13} proved $\pi(K_4^{(3)-}) \le 0.286889$; the exact maximum of their ancillary certificate is $7{,}229{,}590{,}138{,}218{,}029 / 25{,}200{,}000{,}000{,}000{,}000 \approx 0.2868884975$. The best upper bound known to us is $0.286504$, reported by Lidick\'y and Volec~\cite{LV26} from an eight-vertex flag-algebra computation; it is lower than the bound in this note and has not been formalized.
 
-We present the first end-to-end, kernel-verified Lean~4.34.0 proof breaking Falgas-Ravry and Vaughan's seven-vertex bound, together with an exact rational primal obstruction pinning the seven-vertex optimality frontier (997 Lake build jobs, 46 audited declarations, standalone \texttt{leanchecker} verified, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, zero \texttt{sorry} or \texttt{native\_decide}):
-\begin{enumerate}
-  \item \textbf{Unconditional All-Orders, Weighted, and Asymptotic Theorems (\texttt{turan\_k4minus\_record}, \texttt{turan\_k4minus\_record\_weighted}, \texttt{turan\_k4minus\_record\_asymptotic}):} Every finite $K_4^{(3)-}$-free $3$-uniform hypergraph $H$ on $n \ge 1$ vertices satisfies
-  \[
-    10^9 \cdot \mathrm{orderedEdgeCount}(H) \;\le\; 286{,}799{,}357 \cdot n^3,
-  \]
-  yielding $\pi(K_4^{(3)-}) \le 286{,}799{,}357 / 10^9 = 0.286799357$. This improves Falgas-Ravry and Vaughan's exact seven-vertex fraction by $0.0000891405483$ (\texttt{beat\_frv2013}, \texttt{beat\_frv2013\_exact}) while remaining on seven-vertex hosts ($8{,}157$ isomorphism classes, $41{,}111{,}280$ labelings).
-  \item \textbf{Formal Blowup-Variational Framework:} We formalize discrete $M$-blowup maximizers, exact one-unit weight transfers, signed conditional-degree stationarity, degree floors and ceilings, local second-difference curvature inequalities, and weighted strong induction on proper vertex subsets directly in pure Lean~4 without real analysis.
-  \item \textbf{Exact Seven-Vertex Primal Obstruction (`0.28671`):} An independently checked positive rational distribution supported on $406$ seven-vertex $K_4^{(3)-}$-free graphs attains edge density $28{,}671/100{,}000 = 0.28671$ while simultaneously satisfying all $14$ ordinary seven-vertex PSD moment conditions, constant five-root conditional degrees, all degree floors/ceilings, all local six-root Hessian PSD conditions, all four-root anchored Hessian blocks, and all proper-subset and subset-square inequalities. This proves that the seven-vertex variational program cannot certify $0.2865$ and traps its true optimum in $[0.28671,\; 0.286799357]$. (We note that Lidick\'y and Volec, October 2026~\cite{LV26}, report a stronger unformalized eight-vertex flag-algebra bound of $0.286504$.)
-\end{enumerate}
+This note proves in Lean~4.34.0 (local build) that every finite $K_4^{(3)-}$-free $3$-uniform hypergraph $H$ on $n$ vertices satisfies
+\[
+  10^9 \cdot \mathrm{orderedEdgeCount}(H) \;\le\; 286{,}799{,}357 \cdot n^3,
+\]
+which gives $\pi(K_4^{(3)-}) \le 0.286799357$, $8.914 \times 10^{-5}$ below the exact Falgas-Ravry--Vaughan fraction while still using only seven-vertex hosts ($8{,}157$ isomorphism classes). The Lean kernel checks the entire chain from the finite certificate to all orders. The proof formalizes discrete blow-up maximizers, one-unit weight transfers, signed degree stationarity, degree floors and ceilings, and local second-difference curvature over the integers, without real analysis. Separately, an exact rational distribution on $406$ seven-vertex hosts, checked by a standard-library Python verifier (not in Lean), has edge density $0.28671$ and satisfies every constraint of the seven-vertex program used here. Hence that particular program cannot certify any bound below $0.28671$, and in particular not $0.2865$.
 \end{abstract}
 
 \section{Introduction}
-A $3$-uniform hypergraph $H$ is $K_4^{(3)-}$-free if no $4$-element subset of vertices spans $3$ or more hyperedges. Let $\mathrm{orderedEdgeCount}(H)$ count ordered triples $(a, b, c)$ of distinct vertices forming a hyperedge of $H$ (so each unordered edge contributes $6$). Because $K_4^{(3)-}$-freeness is preserved under arbitrary balanced blowups, the all-orders blowup inequality
+A $3$-uniform hypergraph $H$ is $K_4^{(3)-}$-free if no $4$-element subset of vertices spans $3$ or more hyperedges. Let $\mathrm{orderedEdgeCount}(H)$ count ordered triples $(a, b, c)$ of distinct vertices forming a hyperedge of $H$ (so each unordered edge contributes $6$). Because $K_4^{(3)-}$-freeness is preserved under blow-ups, the all-orders inequality
 \[
-  q \cdot \mathrm{orderedEdgeCount}(H) \;\le\; p \cdot n^3 \qquad (\forall n \ge 1,\; \forall H \text{ } K_4^{(3)-}\text{-free on } n \text{ vertices})
+  q \cdot \mathrm{orderedEdgeCount}(H) \;\le\; p \cdot n^3 \qquad (\forall n,\; \forall H \text{ } K_4^{(3)-}\text{-free on } n \text{ vertices})
 \]
-is sharp with respect to the Tur\'an density $\pi(K_4^{(3)-})$ and directly implies the standard asymptotic bound $\pi(K_4^{(3)-}) \le p/q$.
+is equivalent to $\pi(K_4^{(3)-}) \le p/q$.
 
-Frankl and F\"uredi~\cite{FF84} gave a $6$-vertex iterated blowup construction achieving $\pi(K_4^{(3)-}) \ge 2/7 \approx 0.285714$, conjectured to be tight. Using Razborov's flag algebras on $7$ vertices ($8{,}157$ $K_4^{(3)-}$-free isomorphism classes), Falgas-Ravry and Vaughan~\cite{FRV13} proved $\pi(K_4^{(3)-}) \le 0.286889$ (exact ancillary fraction $7{,}229{,}590{,}138{,}218{,}029 / 25{,}200{,}000{,}000{,}000{,}000 \approx 0.2868884975$). Recently, Lidick\'y and Volec~\cite{LV26} pushed the unformalized numerical flag-algebra bound to $0.286504$ using eight-vertex flags.
+Frankl and F\"uredi~\cite{FF84} gave an iterated blow-up construction showing $\pi(K_4^{(3)-}) \ge 2/7$; this construction is conjectured to be best possible~\cite{FRV13,LV26}. Using Razborov's flag algebras~\cite{Raz07} on $7$ vertices, Falgas-Ravry and Vaughan~\cite[Proposition~16]{FRV13} proved $\pi(K_4^{(3)-}) \le 0.286889$ (exact ancillary fraction $\approx 0.2868884975$). Lidick\'y and Volec~\cite[Table~2]{LV26} report the upper bound $0.286504$ from eight-vertex flags (their abstract states $0.2865$). The value $0.286504$ is quoted from~\cite{LV26} and was not re-checked here.
 
-Our contribution is twofold: (i) we show how re-optimizing all seven-vertex Gram blocks jointly with discrete blowup-variational constraints (signed degree stationarity, floors/ceilings, and local second-difference curvature) improves the seven-vertex bound by $8.914 \times 10^{-5}$ to $0.286799357$ and admits a complete, unconditional Lean~4.34.0 kernel proof; and (ii) we exhibit an exact rational primal witness at $0.28671$ proving that no certificate in this seven-vertex variational system can reach $0.2865$.
+This note contributes two results: (i) re-optimizing all seven-vertex Gram blocks jointly with discrete blow-up variational constraints (signed degree differences, floors, ceilings and local second-difference curvature) gives the seven-vertex bound $0.286799357$, proved unconditionally in Lean~4; and (ii) an exact rational primal distribution at $0.28671$ shows that no certificate in the seven-vertex constraint system used here can go below $0.28671$. The conjectured value $2/7$ remains open.
 
-\section{Discrete Blowup-Variational Inequalities in Pure Lean~4}
-To eliminate real analysis and compactness while keeping zero asymptotic loss, we work directly on finite integer weightings $w : \mathrm{Fin}\, n \to \mathbb{N}$ of total mass $M = \sum_v w_v$ (\texttt{Variations.lean}, \texttt{Weighted.lean}, \texttt{WeightedTransfer.lean}). Suppose a $K_4^{(3)-}$-free weighted counterexample violates $q \cdot \mathrm{cubic}(H, w) \le p \cdot M^3$, and choose one minimizing the number of base vertices $n$. Scaling the initial weights preserves the positive normalized gap, so maximizing $\mathrm{cubic}(H, w)$ over the finite simplex $\{w : \sum_v w_v = M\}$ for arbitrarily large multiples $M$ yields a discrete maximizer $w^*$ on which:
+\section{Discrete Blow-Up Variational Inequalities in Lean~4}
+To avoid real analysis and compactness while keeping zero asymptotic loss, we work directly on finite integer weightings $w : \mathrm{Fin}\, n \to \mathbb{N}$ of total mass $M = \sum_v w_v$ (\code{Variations.lean}, \code{Weighted.lean}, \code{WeightedTransfer.lean}). Suppose a $K_4^{(3)-}$-free weighted counterexample violates $q \cdot \mathrm{cubic}(H, w) \le p \cdot M^3$, and choose one minimizing the number of base vertices $n$. Scaling the initial weights preserves the positive normalized gap, so maximizing $\mathrm{cubic}(H, w)$ over $\{w : \sum_v w_v = M\}$ for arbitrarily large multiples $M$ yields a discrete maximizer $w^*$ on which:
 \begin{itemize}
-  \item \textbf{Ordinary seven-vertex PSD squares:} Sampling $7$ positions independently from the $M$-clone pullback produces a $K_4^{(3)-}$-free $7$-graph even under repeated vertices, so every rooted flag square has exact nonnegative expectation.
-  \item \textbf{One-unit transfer and signed degree stationarity (\texttt{Variations.unit\_transfer}, \texttt{link\_gap}):} Moving $1$ unit of mass between any two supported vertices changes the ordered link degrees by at most $2M$, giving normalized error $\le 2/M$ for signed degree differences, degree floors, and degree ceilings.
-  \item \textbf{Local second-difference curvature (\texttt{Variations.second\_difference}, \texttt{CurvatureRow.valid}):} Symmetric integer perturbations $w^* \pm d$ along balanced six-root directions cancel first-order terms identically and certify second-order curvature inequalities up to an $O(n/M)$ boundary event.
-  \item \textbf{Proper-subset weighted induction (\texttt{Weighted.weighted\_induction}):} Every proper vertex subset has strictly fewer base vertices and obeys the target inequality for arbitrary nonnegative weights.
+  \item \textbf{Ordinary seven-vertex squares:} Sampling $7$ positions independently from the $M$ clones produces a $K_4^{(3)-}$-free $7$-vertex graph even under repeated vertices, so every rooted flag square has nonnegative expectation.
+  \item \textbf{One-unit transfer and signed degree stationarity:} Moving one unit of mass between two supported vertices shows that their ordered link degrees differ by at most $2M$, giving normalized error at most $2/M$ for signed degree differences, degree floors and degree ceilings (\code{Variations.unit_transfer}, \code{Variations.link_gap}).
+  \item \textbf{Local second-difference curvature:} Symmetric integer perturbations $w^* \pm d$ along balanced directions cancel first-order terms and give second-order curvature inequalities up to an $O(n/M)$ boundary event (\code{Variations.second_difference}, \code{WeightedTransfer.CurvatureRow.valid}).
+  \item \textbf{Proper-subset weighted induction:} Every proper vertex subset has fewer base vertices and, by minimality, obeys the target inequality for arbitrary nonnegative weights (\code{Weighted.weighted_induction}).
 \end{itemize}
-Sending the integer mass multiple $M \to \infty$ drives the finite sum of $O(1/M)$ transfer errors strictly below the counterexample's fixed gap, contradicting the negative seven-vertex host scores.
+Taking $M$ large makes the finite sum of $O(1/M)$ transfer errors smaller than the counterexample's fixed gap, contradicting the negative seven-vertex host scores.
+
+The certificate checked in Lean uses ordinary squares, signed degree differences, floors, ceilings and local curvature only. The larger joint certificate in Table~\ref{tab:bounds} also uses four-root anchored Hessian terms and proper-subset terms; its transfer argument is written out on paper in \code{RESULTS.md}, and the anchored Hessian part is not formalized.
 
 \section{Certificate Optimization, Sparsification, and Exact Obstruction}
-Using CSDP~6.2.0 over rolling host pools followed by exact all-host separation across all $8{,}157$ $K_4^{(3)-}$-free seven-vertex graphs, we re-optimized all $14$ ordinary PSD Gram blocks jointly with signed degree differences, floors/ceilings, local six-root curvature, four-root anchored Hessians, and proper-subset inequalities. Table~\ref{tab:bounds} summarizes the verified bounds and primal obstruction.
+Using CSDP~6.2.0 over rolling host pools followed by exact all-host separation across all $8{,}157$ $K_4^{(3)-}$-free seven-vertex graphs, we re-optimized all $14$ ordinary Gram blocks jointly with signed degree differences, floors and ceilings, local six-root curvature, four-root anchored Hessians, and proper-subset inequalities. Table~\ref{tab:bounds} lists the bounds and how each was checked.
 
 \begin{table}[h]
 \centering
 \footnotesize
 \begin{tabular}{@{}llr@{}}
 \toprule
-Certificate / Witness & Verification & Bound \\
+Certificate / witness & How it was checked & Value \\
 \midrule
-Falgas-Ravry \& Vaughan (2013)~\cite{FRV13} & Reconstructed exact & $0.2868884975$ \\
-Signed degree rows + new factors & Lean~4 + Python exact & $0.28688848221$ \\
-Full joint 7-vertex (Hessian + subset) & Python exact (41.1M labelings) & $0.286799677$ \\
-\textbf{Sparse 7-vertex + curvature (Lean~4)} & \textbf{Lean~4.34.0 + \texttt{leanchecker}} & $\mathbf{0.286799357}$ \\
+Falgas-Ravry \& Vaughan (2013)~\cite{FRV13} & Published; maximum reconstructed exactly here & $0.2868884975$ \\
+Signed degree rows + new factors & Lean~4 + exact Python & $0.28688848221$ \\
+Full joint 7-vertex (Hessian + subset) & Exact Python host checks; transfer on paper & $0.286799677$ \\
+\textbf{Sparse 7-vertex + curvature} & \textbf{Lean~4.34.0 + \code{leanchecker} (local)} & $\mathbf{0.286799357}$ \\
 \midrule
-Exact 7-vertex primal obstruction & Python exact (406 hosts) & $0.286710000$ \\
-Lidick\'y \& Volec (Oct.\ 2026)~\cite{LV26} & Unformalized 8-vertex SDP & $0.286504$ \\
-Frankl--F\"uredi construction~\cite{FF84} & Lower bound (conjectured) & $2/7 \approx 0.285714286$ \\
+Exact 7-vertex primal obstruction & Exact Python only (406 hosts) & $0.28671$ \\
+Lidick\'y \& Volec (2026)~\cite{LV26} & Reported, 8-vertex flags; not formalized & $0.286504$ \\
+Frankl--F\"uredi construction~\cite{FF84} & Lower bound (conjectured optimal) & $2/7 \approx 0.285714$ \\
 \bottomrule
 \end{tabular}
-\caption{Verified seven-vertex bounds, exact primal obstruction, and literature context for $\pi(K_4^{(3)-})$.}
+\caption{Seven-vertex bounds from this work, the primal obstruction, and literature values for $\pi(K_4^{(3)-})$.}
 \label{tab:bounds}
 \end{table}
 
-For Lean verification, LP refitting over individual Cholesky and eigenvector square columns eliminated the SDP trace penalty and sparsified the certificate to \textbf{$674$ nonzero square columns} (out of $1{,}930$, with the first ordinary block identically zero) and \textbf{$48$ rooted multipliers} ($13$ signed differences, $17$ degree floors, $2$ degree ceilings, and $16$ local curvature multipliers). Its exact affine cutoff is $0.2867993557393\dots$, certifying $286{,}799{,}357 / 10^9$ strictly on all $8{,}157$ hosts (largest scaled curvature score $-8{,}248{,}116{,}332{,}153{,}213{,}994{,}960{,}000{,}000{,}000$).
+For the Lean check, an LP refit over individual Cholesky and eigenvector square columns removed the SDP trace penalty and sparsified the certificate to $674$ nonzero square columns (out of $1{,}930$; the first ordinary block is zero) and $48$ rooted multipliers ($13$ signed differences, $17$ degree floors, $2$ degree ceilings and $16$ local curvature multipliers). Its exact affine cutoff is $0.2867993557393\dots$, so $286{,}799{,}357 / 10^9$ holds strictly on all $8{,}157$ hosts (largest scaled curvature score $-8{,}248{,}116{,}332{,}153{,}213{,}994{,}960{,}000{,}000{,}000$).
 
-Conversely, the exact rational distribution \texttt{experiments/data/k4m\_primal.json} assigns positive rational weights summing to $1$ across $406$ seven-vertex $K_4^{(3)-}$-free hosts with average density $28{,}671/100{,}000 = 0.28671$. Independently checked over all $2{,}046{,}240$ labelings using exact integer Schur complements and diagonally dominant residuals, it satisfies every ordinary, five-root constant-degree, floor/ceiling, local six-root Hessian, four-root anchored Hessian, and subset-square constraint throughout $[2/7,\; 0.28671]$.
+Conversely, the exact rational distribution \code{experiments/data/k4m_primal.json} assigns positive rational weights summing to $1$ to $406$ seven-vertex $K_4^{(3)-}$-free hosts, with average edge density $28{,}671/100{,}000 = 0.28671$. A standard-library Python verifier rebuilds the moments from all $2{,}046{,}240$ labelings of the support and checks, using exact integer Schur complements and diagonally dominant residuals, that the distribution satisfies every ordinary, five-root constant-degree, floor and ceiling, local six-root Hessian, four-root anchored Hessian, and subset-square constraint throughout $[2/7,\; 0.28671]$. Consequently, no certificate built from these constraint families can prove a bound below $0.28671$. Together with the sparse certificate, the optimum of this program lies in $[0.28671,\; 0.286799357]$; where exactly is open. The obstruction says nothing about seven-vertex programs with other constraint families, nor about eight-vertex flags. This part is not formalized in Lean.
 
-\section{Kernel Verification Architecture and Independent Audit}
-Rather than evaluating $5{,}040$ raw permutations per host inside Lean's kernel, \texttt{StrongGate.fastScore\_eq} and \texttt{StrongRecord.semantic\_score\_eq} prove unconditionally (with no external table-agreement axiom) that the cached integer host scores agree with the full semantic permutation sum:
+\section{Lean Verification}
+The frozen definitions and targets are in \code{Defs.lean} and \code{Targets.lean}. The headline theorem is
+\begin{leancode}
+theorem turan_k4minus_record : Target_Turan_K4Minus 286799357 1000000000 :=
+  StrongRecord.checked
+\end{leancode}
+where \code{Target_Turan_K4Minus p q} states that $q \cdot \mathrm{orderedEdgeCount}(H) \le p \cdot n^3$ for every $K_4^{(3)-}$-free $H$ on $n$ vertices. \code{Solution.lean} also exports a weighted version, an asymptotic version with denominator $n(n-1)(n-2)$, and the comparisons \code{beat_frv2013} and \code{beat_frv2013_exact} with the printed and exact Falgas-Ravry--Vaughan values.
+
+Rather than evaluating $5{,}040$ permutations per host directly, \code{StrongGate.fastScore_eq} and \code{StrongRecord.semantic_score_eq} prove (with no table-agreement hypothesis) that the cached integer host scores equal the full semantic sum over all $5{,}040$ labelings of each host:
 \begin{itemize}
-  \item \textbf{Catalog completeness (\texttt{Canon7.covers\_free}):} Verifies complete coverage of all $8{,}157$ $K_4^{(3)-}$-free seven-vertex isomorphism classes.
-  \item \textbf{Orbit-factored evaluation:} Partitions the $5{,}040$ labelings into $70$ one-root, $105$ three-root, $21$ five-root, and $21$ degree splits using shared pattern tables ($15$, $1{,}106$, $22{,}682$, and $150$ patterns respectively), plus $7$ six-root curvature witnesses per host across $106$ six-vertex types.
-  \item \textbf{Independent audit:} \texttt{lake build} completes all $997$ jobs; \texttt{TuranK4Minus/Verify.lean} audits all $46$ declarations (including all $8$ public exports in \texttt{Solution.lean}) using strictly subsets of \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or \texttt{unsafe}; standalone \texttt{lake env leanchecker TuranK4Minus.Solution} exits $0$; frozen \texttt{Defs.lean} and \texttt{Targets.lean} match baseline \texttt{c6ac68c} byte-for-byte; and the stdlib-only Python verifiers independently pass all $41{,}111{,}280$ labelings and the $406$-host primal obstruction.
+  \item \textbf{Catalog completeness (\code{Canon7.covers_free}):} every $K_4^{(3)-}$-free seven-vertex graph is isomorphic to one of the $8{,}157$ catalog representatives.
+  \item \textbf{Orbit-factored evaluation:} the $5{,}040$ labelings are split into $70$ one-root, $105$ three-root, $21$ five-root and $21$ degree splits using shared pattern tables ($15$, $1{,}106$, $22{,}682$ and $150$ patterns respectively), plus $7$ six-root curvature witnesses per host across $106$ six-vertex types.
 \end{itemize}
+The independent Python verifier, by contrast, enumerates all $8{,}157 \times 5{,}040 = 41{,}111{,}280$ host labelings explicitly.
+
+\paragraph{Evidence and its limits.} The Lean development is pure Lean~4.34.0 core with no Mathlib dependency: $996$ Lean files with $84{,}221$ lines in total, most of them machine-generated certificate data and per-host check shards. A source scan finds no \code{sorry}, \code{admit}, \code{native_decide} or added \code{axiom}. According to the project's \code{RESULTS.md}, \code{lake build}, \code{lake env lean TuranK4Minus/Verify.lean} and \code{lake env leanchecker TuranK4Minus.Solution} all exited~$0$; the axiom audit in \code{Verify.lean} covers $46$ declarations, including all eight public theorems in \code{Solution.lean}, and reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}; and the frozen \code{Defs.lean} and \code{Targets.lean} match baseline commit \code{c6ac68c}. The local build directory contains compiled \code{.olean} files for all $995$ library modules; no build logs were retained. The result has not been submitted to a proof checker service or reviewed by anyone else. The generated route table \code{TuranK4Minus/Routes/HostRoutes.lean} ($12{,}495$ lines, about $13$\,MB) is produced by \code{experiments/k4m_routes.py}; if a checkout lacks it, regenerate it before running \code{lake build}.
+
+\section{Provenance}
+The certificates, the Python verifiers and the Lean proof were produced with AI coding agents operated by the author; the specific agent and model were not recorded for this project. No third-party Lean code was adapted; the development depends only on the Lean core library. The seven-vertex catalog was compared against the class list in the ancillary files of~\cite{FRV13}. The mathematical framework (flag algebras~\cite{Raz07}, the Falgas-Ravry--Vaughan certificate~\cite{FRV13}) is due to the cited authors.
 
 \begin{thebibliography}{9}
-\bibitem{FF84}
-P.~Frankl and Z.~F\"uredi, \emph{An exact result for $3$-graphs}, Discrete Mathematics \textbf{50} (1984), 323--328.
-
 \bibitem{FRV13}
-V.~Falgas-Ravry and E.~R.~Vaughan, \emph{Applications of the semi-definite method to the Tur\'an density problem for $3$-graphs}, Combinatorics, Probability and Computing \textbf{22} (2013), 21--54 (arXiv:1110.1623).
+V.~Falgas-Ravry and E.~R.~Vaughan, \emph{Applications of the semi-definite method to the Tur\'an density problem for $3$-graphs}, Combinatorics, Probability and Computing \textbf{22} (2013), no.~1, 21--54, \href{https://doi.org/10.1017/S0963548312000508}{doi:10.1017/S0963548312000508}. Preprint: \emph{On applications of Razborov's flag algebra calculus to extremal $3$-graph theory}, \href{https://arxiv.org/abs/1110.1623}{arXiv:1110.1623}.
+
+\bibitem{FF84}
+P.~Frankl and Z.~F\"uredi, \emph{An exact result for $3$-graphs}, Discrete Mathematics \textbf{50} (1984), 323--328, \href{https://doi.org/10.1016/0012-365X(84)90058-X}{doi:10.1016/0012-365X(84)90058-X}.
 
 \bibitem{LV26}
-B.~Lidick\'y and J.~Volec, \emph{Solving large SDPs from flag algebra problems}, arXiv:2610.33850 (October 2026).
+B.~Lidick\'y and J.~Volec, \emph{Solving large SDPs from flag algebra problems}, \href{https://arxiv.org/abs/2610.33850}{arXiv:2610.33850} (2026).
+
+\bibitem{Raz07}
+A.~A.~Razborov, \emph{Flag algebras}, Journal of Symbolic Logic \textbf{72} (2007), no.~4, 1239--1282, \href{https://doi.org/10.2178/jsl/1203350785}{doi:10.2178/jsl/1203350785}.
 \end{thebibliography}
 
 \end{document}

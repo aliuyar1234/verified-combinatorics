@@ -1,219 +1,234 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{hyperref}
-\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue,
-  citecolor=blue,
-  urlcolor=blue
-}
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\leanid}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{Machine-Checked Tree Packing Through Order Fourteen,\\
-Order-Fifteen Structural Coverage, and Paired All-Orders Spider Families}
-\author{Ali Uyar\\{\small Vienna, Austria}\\{\small\href{https://aliuyar.dev}{aliuyar.dev}}}
-\date{November 2026}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{The Tree Packing Conjecture Through Order Fourteen in Lean~4, with Order-Fifteen Coverage and All-Orders Paired Spider Families}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-The Gy\'arf\'as--Lehel Tree Packing Conjecture (1976; Erd\H{o}s Problem \#743) asserts that any sequence of trees $T_1, T_2, \dots, T_n$, where $T_k$ has $k$ vertices, packs edge-disjointly into the complete graph $K_n$.
-We present a self-contained formalization in pure standard-library Lean~4.34.0 (without Mathlib, without \leanid{native\_\allowbreak decide}, and relying exclusively on the standard axioms \leanid{propext}, \leanid{Classical.\allowbreak choice}, and \leanid{Quot.\allowbreak sound}, independently verified by \leanid{leanchecker}) establishing four main results:
-\begin{enumerate}[nosep]
-  \item \textbf{Unrestricted exact orders $0 \le n \le 14$:} Every sequence of labelled trees $(T_1,\dots,T_n)$ with $n \le 14$ packs into $K_n$ (\leanid{tpc\_\allowbreak order\_\allowbreak le\_\allowbreak 14}), covering all $24{,}147{,}553{,}043{,}743{,}426{,}440$ unlabelled shape sequences at $n=14$ via $15{,}522$ shared host states and $127{,}856$ kernel-checked single-tree placements. This advances three full orders beyond the highest peer-reviewed exhaustive proof ($n=11$, Guichard--Massman~1990) and two full orders beyond the unformalized computation at $n=12$ (Kwaczy\'nski~2026).
-  \item \textbf{Order-fifteen partial and complete structural theorems:} At $n=15$, kernel-verified lookup tables and two-step witnesses cover $6{,}379{,}260$ of the $10{,}071{,}041$ ordered shape pairs for $(T_{15},T_{13})$ ($63.34\%$, or $118.4 \times 10^{21}$ of $186.9 \times 10^{21}$ shape sequences), with all thirteen remaining trees completely unrestricted (\leanid{tpc\_\allowbreak order\_\allowbreak 15\_\allowbreak of\_\allowbreak shapes}). Moreover, every order-$15$ tree family packs into $K_{15}$ whenever $T_{15}$ and $T_{13}$ both have at most three leaves (\leanid{tpc\_\allowbreak order\_\allowbreak 15\_\allowbreak of\_\allowbreak three\_\allowbreak leaf\_\allowbreak pair}, all $221$ pairs) or both have diameter at most four (\leanid{tpc\_\allowbreak order\_\allowbreak 15\_\allowbreak of\_\allowbreak diameter\_\allowbreak four\_\allowbreak pair}, all $9{,}088$ pairs), with no hypothesis on $T_1,\dots,T_{12},T_{14}$.
-  \item \textbf{All-orders paired spider families and free-prefix extensions:} Thirty finite kernel-checked seeds generate infinite recursive paired constructions (\leanid{tpc\_\allowbreak paired\_\allowbreak spiders}) occupying orders $(8+2s, 6+2s)$ for arbitrary $s \ge 0$ by extending one marked arm of each spider by $2s$ edges, allowing independent choices across blocks and arbitrary paths or diameter-three trees in all unpaired slots. We also formalize classical all-orders results for paths and stars (\leanid{tpc\_\allowbreak paths\_\allowbreak and\_\allowbreak stars}) and diameter-three trees (\leanid{tpc\_\allowbreak diamThree}), and combine them with our certified order-$14$ base to prove \leanid{tpc\_\allowbreak paths\_\allowbreak or\_\allowbreak diamThree\_\allowbreak after\_\allowbreak fourteen}, allowing arbitrary tree shapes in the first fourteen slots followed by any mixture of paths and diameter-three trees for all $n$.
-  \item \textbf{Kernel-checked obstructions to strict half-complete induction:} We explain why spanning stars uniquely force Fishburn's half-complete host $H_k$ under strict single-tree recursion, give Lean-checked proofs (\leanid{Obstructions.\allowbreak lean}) that $H_7$ fails on a diameter-$4$, maximum-degree-$3$ caterpillar and $H_8$ fails on the three-leaf spider with arm lengths $(3,3,1)$, and document exhaustive C++20 censuses through $n=18$ showing that even all one-edge swaps around $H_k$ run dry for three-leaf trees at $n=16$--$18$.
-\end{enumerate}
+The tree packing conjecture of Gy\'arf\'as (1976; Erd\H{o}s Problem~\#743) asserts that any sequence of trees $T_1, \dots, T_n$, where $T_k$ has $k$ vertices, packs edge-disjointly into the complete graph $K_n$. We prove in Lean~4.34.0, using only the Lean standard library (no Mathlib, no \code{native_decide}): (1) The conjecture holds for every exact order $0 \le n \le 14$ (\code{tpc_order_le_14}); at $n = 14$ this covers all $24{,}147{,}553{,}043{,}743{,}426{,}440$ sequences of unlabelled tree shapes, certified by a shared table of $15{,}522$ host states and $127{,}856$ single-tree placements. (2) At $n = 15$ the conjecture holds whenever the shapes of $(T_{15}, T_{13})$ lie in a certified set of $6{,}379{,}260$ of the $10{,}071{,}041$ ordered shape pairs ($63.34\%$), with the other thirteen trees arbitrary, and whenever $T_{15}$ and $T_{13}$ both have at most three leaves or both have diameter at most four; the unrestricted order-$15$ case is not proved. (3) For all $n$: thirty families of paired spiders of orders $(8+2s, 6+2s)$ with one growing arm, combined with paths and trees of diameter at most three in the remaining slots, and arbitrary trees in the first fourteen slots followed by paths and diameter-three trees; the paths-and-stars and double-star cases are re-proofs of classical results. (4) Lean-checked examples showing that strict single-host Fishburn recursion on half-complete graphs fails at orders $7$ and $8$, together with C++ experiments that are not machine-checked. Orders $n \le 11$ were previously checked by computer (Guichard--Massman, 1990) and $n = 12$ by an unrefereed public computation (Kwaczy\'nski, 2026); we found no earlier public verification of $n = 13$ or $n = 14$ (priority is not established). All results are checked by a local Lean build (build, axiom audit and \code{leanchecker} replay). The general conjecture remains open.
 \end{abstract}
 
 \section{Introduction}
 
-In 1976, Gy\'arf\'as and Lehel~\cite{GyarfasLehel1976} posed the \emph{Tree Packing Conjecture} (also listed as Erd\H{o}s Problem \#743): given any sequence of trees $T_1, T_2, \dots, T_n$ such that $|V(T_k)| = k$ for every $1 \le k \le n$, can $T_1, \dots, T_n$ always be embedded edge-disjointly into the complete graph $K_n$? Because $\sum_{k=1}^n (k-1) = \binom{n}{2} = |E(K_n)|$, any such packing is an exact edge decomposition of $K_n$.
+The \emph{tree packing conjecture} is due to Gy\'arf\'as (1976); Gy\'arf\'as and Lehel published the first results on it in the proceedings of the 1976 Keszthely colloquium (1978).\footnote{For the history see also~\cite{JanzerMontgomery2024}. A copy of the Gy\'arf\'as--Lehel paper is available from Gy\'arf\'as' web page: \url{https://users.renyi.hu/~gyarfas/Cikkek/10_GyarfasLehel_PackingTreesOfDifferentOrderIntoKn.pdf}.} It is listed as Erd\H{o}s Problem~\#743\footnote{\url{https://www.erdosproblems.com/743}} and asks: given trees $T_1, \dots, T_n$ with $|V(T_k)| = k$ for $1 \le k \le n$, can $T_1, \dots, T_n$ always be embedded edge-disjointly into $K_n$? Because $\sum_{k=1}^n (k-1) = \binom{n}{2}$, any such packing is an edge decomposition of $K_n$.
 
-Fifty years later, the conjecture remains open in full generality; notably, a 2024 preprint claiming a complete proof (\texttt{arXiv:2410.13840}) was withdrawn on 1~September 2026 due to an error in its Lemma~3.10. Major asymptotic milestones establish the conjecture for sufficiently large orders under bounded maximum degree~\cite{JoosKimKuhnOsthus2019} and even up to $\Delta(T_i) \le c n / \log n$~\cite{AllenEtAl2021}, while Janzer and Montgomery~\cite{JanzerMontgomery2024} showed that a positive fraction of the largest trees always packs. On the exact all-orders side, Gy\'arf\'as and Lehel~\cite{GyarfasLehel1976} settled mixtures of paths and stars, Fishburn~\cite{Fishburn1983} settled trees of diameter at most three (double stars) and unrestricted sequences through $n=9$, Hobbs, Bourgeois, and Kasiraj~\cite{HobbsBourgeoisKasiraj1987} proved that the three largest trees always pack, Dobson~\cite{Dobson2002,Dobson2007} established structural theorems under large independent-set / isolated-vertex hypotheses, and Gubanyi~\cite{Gubanyi2026} treated restricted diameter-four spiders with legs of length one or two.
+The conjecture is open in general. A 2024 preprint claiming a proof (arXiv:2410.13840) was withdrawn on 1~September 2026 because of an error in its Lemma~3.10.\footnote{\url{https://arxiv.org/abs/2410.13840}} Asymptotically, Joos, Kim, K\"uhn and Osthus~\cite{JoosKimKuhnOsthus2019} proved the conjecture for sufficiently large $n$ when the trees have bounded maximum degree, Allen, B\"ottcher, Clemens, Hladk\'y, Piguet and Taraz~\cite{AllenEtAl2021} extended this to maximum degree at most $cn/\log n$, and Janzer and Montgomery~\cite{JanzerMontgomery2024} proved that for large $n$ a linear number of the largest trees can always be packed. For restricted classes valid at all orders: Gy\'arf\'as and Lehel proved the conjecture when all trees are stars or paths, and when all but at most two trees are stars; Hobbs proved it when all trees are stars or double stars, i.e.\ have diameter at most three (as reported in~\cite{JanzerMontgomery2024}); Fishburn~\cite{Fishburn1983} proved it for all $n \le 9$ and extended Hobbs' result to further special classes; Hobbs, Bourgeois and Kasiraj~\cite{HobbsBourgeoisKasiraj1987} proved that the three largest trees always pack; Dobson~\cite{Dobson2002} proved packing results for sequences of somewhat smaller trees that become star-like after deleting one vertex; and Gubanyi~\cite{Gubanyi2026} proved the conjecture when every tree is a ``two-spider'' (a spider with legs of length one or two) with a bounded number of two-edge legs.
 
-For unrestricted exact orders $n$, the combinatorial explosion is severe: the number $a(k)$ of unlabelled trees on $k$ vertices grows as $1, 1, 1, 2, 3, 6, 11, 23, 47, 106, 235, 551, 1301, 3159, 7741$ for $1 \le k \le 15$, so the total number of unlabelled tree sequences $\prod_{k=1}^n a(k)$ reaches
+For unrestricted exact orders the search space grows quickly. The number $a(k)$ of unlabelled trees on $k$ vertices is $1, 1, 1, 2, 3, 6, 11, 23, 47, 106, 235, 551, 1301, 3159, 7741$ for $1 \le k \le 15$ (OEIS A000055), so the number of sequences of unlabelled shapes $\prod_{k=1}^n a(k)$ is
 \begin{align*}
   \prod_{k=1}^{13} a(k) &= 7{,}644{,}049{,}713{,}119{,}160 \approx 7.64 \times 10^{15},\\
   \prod_{k=1}^{14} a(k) &= 24{,}147{,}553{,}043{,}743{,}426{,}440 \approx 2.41 \times 10^{19},\\
   \prod_{k=1}^{15} a(k) &= 186{,}926{,}208{,}111{,}617{,}864{,}072{,}040 \approx 1.87 \times 10^{23}.
 \end{align*}
-In the peer-reviewed literature, Guichard and Massman~\cite{GuichardMassman1990} extended Fishburn's $n=9$ bound to $n=11$ using a generalized family of residual host graphs. In September 2026, Kwaczy\'nski~\cite{Kwaczynski2026} published reproducible code and run logs verifying $n=12$ (with independent cross-checks through $n=9$ and narrower validation at $n=12$). No earlier public verification of $n=13$ or $n=14$, and no kernel-checked formal proof of any nontrivial exact order beyond elementary base cases, was located in our literature search. (DeepMind's Formal Conjectures repository records Fishburn's $n=9$ statement as an open formalization placeholder.)
+Guichard and Massman extended Fishburn's $n \le 9$ to $n \le 11$ by a computer search over generalized families of residual host graphs.\footnote{D.~R. Guichard and J.~D. Massman, \emph{A note on packing complete graphs with trees}, J.\ Combin.\ Math.\ Combin.\ Comput.\ 8 (1990), 123--126; \url{https://combinatorialpress.com/jcmcc-articles/volume-008/a-note-on-packing-complete-graphs-with-trees/}. This journal volume is not indexed by Crossref; the details were checked against the publisher's page.} In September 2026 Kwaczy\'nski published code and run logs reporting an exhaustive check of $n = 12$.\footnote{\url{https://github.com/pawelkwaczynski/erdos743}} His repository states that $n = 12$ rests on a single implementation, cross-checked against an independent second implementation only up to $n = 9$, and with explicit packings reconstructed for $60$ random families at $n = 12$. We found no earlier public verification of $n = 13$ or $n = 14$, and no earlier kernel-checked proof of a nontrivial exact order. Google DeepMind's Formal Conjectures repository states Fishburn's $n \le 9$ result as a Lean theorem whose proof is left as \code{sorry}.\footnote{\url{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/743.lean}}
 
-\paragraph{Overview of contributions.}
-We design a parity-decoupled, adaptive host-state packing architecture backed by kernel-checked finite isomorphism catalogues and reflective placement verifiers in pure stdlib Lean~4.34.0. Our formal development establishes:
-\begin{itemize}[nosep]
-  \item \textbf{Unrestricted tree packing for every $0 \le n \le 14$} (Section~\ref{sec:exact14}), certified by a single shared DAG of $15{,}522$ host states and $127{,}856$ placements verified completely inside the Lean kernel.
-  \item \textbf{Order-$15$ coverage and complete structural theorems} (Section~\ref{sec:order15}), covering $63.34\%$ of all $(T_{15}, T_{13})$ pairs unconditionally on the remaining $13$ trees, and closing $100\%$ of all order-$15$ instances where $(T_{15}, T_{13})$ both have $\le 3$ leaves or both have diameter $\le 4$.
-  \item \textbf{Thirty infinite all-orders paired spider constructions and a free-$14$ prefix theorem} (Section~\ref{sec:allorders}), lifting finite kernel-checked $(8,6)$-seeds by an exact universal-vertex shift induction to all orders $(8+2s, 6+2s)$, and proving that arbitrary trees in slots $1\dots 14$ extend by arbitrary paths and diameter-$3$ trees to every $n$.
-  \item \textbf{Obstructions to strict and one-edge-perturbed half-complete recursions} (Section~\ref{sec:obstructions}), explaining formally why single-tree Fishburn induction breaks at $k=7$ and $k=8$ and mapping the computational limits of one-edge swaps through $k=18$.
+\paragraph{Contributions.}
+We use a parity-split host-state architecture backed by kernel-checked finite isomorphism catalogues and reflective placement checkers in standard-library Lean~4.34.0. The development proves:
+\begin{itemize}
+  \item the conjecture for every $0 \le n \le 14$ (Section~\ref{sec:exact14}), from one shared table of $15{,}522$ host states and $127{,}856$ placements checked in the Lean kernel;
+  \item order-$15$ results (Section~\ref{sec:order15}) covering $63.34\%$ of all $(T_{15}, T_{13})$ shape pairs with the remaining $13$ trees arbitrary, and all order-$15$ instances in which $T_{15}$ and $T_{13}$ both have at most three leaves or both have diameter at most four;
+  \item thirty all-orders families of paired spiders and an arbitrary-prefix extension theorem (Section~\ref{sec:allorders});
+  \item Lean-checked obstructions showing that strict single-host Fishburn recursion fails at $k = 7$ and $k = 8$, together with C++ experiments on one-edge perturbations through $k = 18$ (Section~\ref{sec:obstructions}).
 \end{itemize}
 
 \section{Formal Specification and Verification Architecture}
 \label{sec:spec}
 
-All public theorem targets live in two immutable baseline files, \leanid{TreePacking/\allowbreak Defs.\allowbreak lean} and \leanid{TreePacking/\allowbreak Targets.\allowbreak lean}, frozen at initial commit \texttt{9f20d02} and verified byte-for-byte unchanged against the final proof commit \texttt{3003d3f}.
+All public targets are stated in two files, \code{TreePacking/Defs.lean} and \code{TreePacking/Targets.lean}, fixed at the first commit \code{9f20d02} of the author's local development repository and byte-for-byte unchanged at the final proof commit \code{3003d3f}. (The public repository contains a single release snapshot of the same files; the commit hashes refer to the local history.)
 
-\begin{definition}[Frozen Lean~4 specification]
-A simple undirected graph on $k$ vertices is a structure \leanid{FinGraph k} consisting of a Boolean adjacency function $\mathrm{adj} : \mathrm{Fin}\ k \to \mathrm{Fin}\ k \to \mathrm{Bool}$ that is loopless and symmetric.
-\begin{itemize}[nosep]
-  \item \leanid{G.\allowbreak IsTree} holds iff $G$ is connected via inductive walks (\leanid{G.\allowbreak IsConnected}) and satisfies $\leanid{G.\allowbreak edgeCount} + 1 = k$.
-  \item \leanid{G.\allowbreak leafCount} counts vertices of degree $1$, and \leanid{G.\allowbreak DiamAtMost d} requires every pair of vertices to satisfy the recursive walk-distance predicate \leanid{G.\allowbreak DistAtMost d u v}.
-  \item For a family $T : (i : \mathrm{Fin}\ n) \to \mathrm{FinGraph}\ (i.\mathrm{val}+1)$, the packing predicate \leanid{PacksIntoKn T} asserts the existence of vertex maps $f : (i : \mathrm{Fin}\ n) \to \mathrm{Fin}\ (i.\mathrm{val}+1) \to \mathrm{Fin}\ n$ such that each $f_i$ is injective and for all $i \neq j$, edges $\{u,v\} \in E(T_i)$ and $\{x,y\} \in E(T_j)$ have distinct unordered images $\{f_i(u),f_i(v)\} \neq \{f_j(x),f_j(y)\}$.
-  \item \leanid{Target\_\allowbreak TPC\_\allowbreak Order n} quantifies universally over all labelled families $T$ such that every $T_i$ satisfies \leanid{IsTree}.
+\begin{definition}[Lean specification]
+A simple undirected graph on $k$ vertices is a structure \code{FinGraph k} consisting of a Boolean adjacency function $\mathrm{adj} : \mathrm{Fin}\ k \to \mathrm{Fin}\ k \to \mathrm{Bool}$ that is loopless and symmetric.
+\begin{itemize}
+  \item \code{G.IsTree} holds iff $G$ is connected via inductive walks (\code{IsConnected}) and its edge count satisfies \code{edgeCount + 1 = k}.
+  \item \code{G.leafCount} counts vertices of degree $1$, and \code{G.DiamAtMost d} requires every pair of vertices to satisfy the recursive walk-distance predicate \code{G.DistAtMost d u v}.
+  \item For a family $T : (i : \mathrm{Fin}\ n) \to \mathrm{FinGraph}\ (i+1)$, \code{PacksIntoKn T} asserts the existence of vertex maps $f_i : \mathrm{Fin}\ (i+1) \to \mathrm{Fin}\ n$ such that each $f_i$ is injective and, for all $i \neq j$, edges $\{u,v\} \in E(T_i)$ and $\{x,y\} \in E(T_j)$ have distinct unordered images.
+  \item \code{Target_TPC_Order n} quantifies over all labelled families $T$ in which every $T_i$ satisfies \code{IsTree}.
 \end{itemize}
 \end{definition}
 
-Crucially, external search tools (Python, \texttt{pynauty}, and C++20) are used strictly offline to discover catalogues, host graphs, and witness embeddings. None of the unlabelled tree counts $a(k)$, canonicalization routines, or search heuristics enter Lean's trusted computing base. Instead, Lean verifies three completely self-contained layers:
+\begin{leancode}
+def Target_TPC_Order (n : Nat) : Prop :=
+  $\forall$ T : (i : Fin n) $\to$ FinGraph (i.val + 1),
+    ($\forall$ i : Fin n, (T i).IsTree) $\to$ PacksIntoKn T
+\end{leancode}
+
+This is the conjecture at order $n$, with $T_1$ (a single vertex) included for convenience. External tools (Python, \code{pynauty} and C++20) are used only offline, to discover catalogues, host graphs and embeddings. The tree counts $a(k)$, canonical labelling routines and search heuristics are not hypotheses of any Lean theorem. Lean checks three layers:
 
 \begin{enumerate}
-  \item \textbf{Kernel-checked catalogue completeness (\leanid{Catalog.\allowbreak lean}, \leanid{Isomorphism.\allowbreak lean}):} Starting from an arbitrary labelled tree $G$ on $k$ vertices, connectivity yields an ordering $v_0, v_1, \dots, v_{k-1}$ in which each new vertex $v_m$ attaches by at least one edge to $\{v_0,\dots,v_{m-1}\}$. Deleting one input edge at each step exhausts the edge list after $k-1$ steps by the frozen hypothesis $\leanid{edgeCount} + 1 = k$, so the induced prefix subgraphs are trees. At each step $m \to m+1$, a finite kernel-checked growth table certifies that attaching a leaf to any vertex of any $m$-vertex catalogue representative produces a graph isomorphic to an $(m+1)$-vertex catalogue representative. Because both graphs have $m$ edges and the homomorphism is injective on vertices, it is an exact graph isomorphism. Thus \emph{every} abstract input tree is provably isomorphic to one of the bitmask representatives in the catalogue without assuming $a(k)$ externally.
-  \item \textbf{Reflective host-state placement verification (\leanid{Certificate.\allowbreak lean}):} Each host state at level $m$ is stored as a bitmask of available edges on at most $m+2$ vertices (allowing residual hosts to retain extra vertices beyond $m$, as in Fishburn's relaxed overlap). A single-tree move provides an injective embedding of the catalogue tree $T_m$ into the current host, a bitmask partition separating the edges used by $T_m$ from the edges reserved for the residual host, and an injective map embedding a target host state of level $m-2$ into the residual. At level $m$, a tree shape $t$ may list \emph{multiple} alternative moves leading to distinct level-$(m-2)$ host states; Lean checks that the union of the supported next-level tree masks across those moves covers every permitted shape of $T_{m-2}$.
-  \item \textbf{Complementary parity combination (\leanid{Layout.\allowbreak lean}):} The complete graph $K_n$ is split into two edge-disjoint half-complete hosts: $H_n$ on edges $\{a,b\}$ with $a+b \ge n-1$, and its edge complement (isomorphic to $H_{n-1}$ under $x \mapsto n-2-x$, isolating vertex $n-1$). One host packs all trees whose order has the parity of $n$, and the other packs all trees of the opposite parity. Because the two edge masks are disjoint in $K_n$, combining the two parity layouts immediately proves \leanid{PacksIntoKn T}.
+  \item \textbf{Catalogue completeness} (\code{Catalog.lean}, \code{Isomorphism.lean}). Starting from an arbitrary labelled tree $G$ on $k$ vertices, connectivity yields an ordering $v_0, \dots, v_{k-1}$ in which each $v_m$ is adjacent to some earlier vertex. The proof removes one input edge at each step; the hypothesis \code{edgeCount + 1 = k} exhausts the edge list after $k-1$ steps. At each step a finite kernel-checked growth table certifies that attaching a leaf to any vertex of any $m$-vertex catalogue representative yields a graph isomorphic to an $(m+1)$-vertex representative. Since both graphs have $m$ edges and the map is injective, it is an isomorphism. Hence every input tree is provably isomorphic to a catalogue representative, without assuming $a(k)$.
+  \item \textbf{Placement verification} (\code{Certificate.lean}). A host state at level $m$ is a bitmask of available edges on at most $m+2$ vertices (residual hosts may keep extra vertices, as in Fishburn's relaxed overlap). A single-tree move gives an injective embedding of the catalogue tree into the current host, a partition of the host edges into those used by the tree and those reserved for the residual, and an injective map embedding a level-$(m-2)$ host state into the residual. A shape at level $m$ may list several moves leading to different level-$(m-2)$ states; Lean checks that the union of the supported next-level shapes covers every permitted shape of $T_{m-2}$.
+  \item \textbf{Parity combination} (\code{Layout.lean}). $K_n$ is split into two edge-disjoint hosts: the half-complete graph $H_n$ with edges $\{a,b\}$, $a+b \ge n-1$, and its complement (isomorphic to $H_{n-1}$ under $x \mapsto n-2-x$, with vertex $n-1$ isolated). One host receives the trees whose order has the parity of $n$, the other the remaining trees. Combining the two layouts proves \code{PacksIntoKn T}.
 \end{enumerate}
 
 \section{Unrestricted Exact Orders Through Fourteen}
 \label{sec:exact14}
 
-\begin{theorem}[Unrestricted Tree Packing for $0 \le n \le 14$]\label{thm:le14}
-In \leanid{TreePacking.\allowbreak Solution}, the theorem \leanid{tpc\_\allowbreak order\_\allowbreak le\_\allowbreak 14} establishes \leanid{Target\_\allowbreak TPC\_\allowbreak Order n} for every integer $0 \le n \le 14$, exporting individual theorems \leanid{tpc\_\allowbreak order\_\allowbreak 0} through \leanid{tpc\_\allowbreak order\_\allowbreak 14} (including all frozen milestone targets \leanid{Target\_\allowbreak TPC\_\allowbreak 9} through \leanid{Target\_\allowbreak TPC\_\allowbreak 14}).
+\begin{theorem}[Lean: \code{tpc_order_le_14}]\label{thm:le14}
+In \code{TreePacking.Solution}, \code{tpc_order_le_14} proves \code{Target_TPC_Order n} for every $0 \le n \le 14$. The individual theorems \code{tpc_order_0} through \code{tpc_order_14} include the targets \code{Target_TPC_9} through \code{Target_TPC_14}.
 \end{theorem}
+
+For $n \le 9$ this re-proves Fishburn's result~\cite{Fishburn1983}, and for $n \le 11$ it re-proves the computer result of Guichard and Massman; for $n = 12$ it agrees with Kwaczy\'nski's computation. Table~\ref{tab:exact-orders} lists the sizes involved.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Growth of unlabelled trees $a(n)$ and exact-order sequence space $\prod_{k=1}^n a(k)$, together with prior milestones and our kernel-verified certificates.}
+\caption{Unlabelled trees $a(n)$, the number of unlabelled shape sequences $\prod_{k=1}^n a(k)$, and prior results.}
 \label{tab:exact-orders}
 \begin{tabular}{@{}rrrl@{}}
 \toprule
-$n$ & $a(n)$ & Unlabelled sequences $\prod_{k=1}^n a(k)$ & Status / Prior Frontier \\
+$n$ & $a(n)$ & $\prod_{k=1}^n a(k)$ & Prior result / this work \\
 \midrule
-$9$  & $47$    & $1{,}828{,}915{,}200$ & Fishburn (1983); proved (\leanid{tpc\_\allowbreak order\_\allowbreak 9}) \\
-$10$ & $106$   & $193{,}865{,}011{,}200$ & Guichard--Massman (1990); proved \\
-$11$ & $235$   & $45{,}558{,}277{,}632{,}000$ & Highest peer-reviewed~\cite{GuichardMassman1990}; proved \\
-$12$ & $551$   & $25{,}102{,}610{,}975{,}232{,}000$ & Unformalized~\cite{Kwaczynski2026}; proved \\
-$13$ & $1{,}301$ & $7{,}644{,}049{,}713{,}119{,}160$ & \textbf{New record}; Lean (\leanid{tpc\_\allowbreak order\_\allowbreak 13}) \\
-$14$ & $3{,}159$ & $24{,}147{,}553{,}043{,}743{,}426{,}440$ & \textbf{New record}; Lean (\leanid{tpc\_\allowbreak order\_\allowbreak 14}) \\
-$15$ & $7{,}741$ & $186{,}926{,}208{,}111{,}617{,}864{,}072{,}040$ & $63.34\%$ general; $100\%$ 3-leaf \& diam-4 \\
+$9$  & $47$    & $428{,}076$ & Fishburn (1983); Lean (\code{tpc_order_9}) \\
+$10$ & $106$   & $45{,}376{,}056$ & Guichard--Massman (1990), computer; Lean \\
+$11$ & $235$   & $10{,}663{,}373{,}160$ & Guichard--Massman (1990), computer; Lean \\
+$12$ & $551$   & $5{,}875{,}518{,}611{,}160$ & Kwaczy\'nski (2026), unrefereed computation; Lean \\
+$13$ & $1{,}301$ & $7{,}644{,}049{,}713{,}119{,}160$ & none found; Lean (\code{tpc_order_13}) \\
+$14$ & $3{,}159$ & $24{,}147{,}553{,}043{,}743{,}426{,}440$ & none found; Lean (\code{tpc_order_14}) \\
+$15$ & $7{,}741$ & $186{,}926{,}208{,}111{,}617{,}864{,}072{,}040$ & partial only (Section~\ref{sec:order15}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Why adaptive branching scales to $n=14$.}
-Single-host recursion on $H_k$ fails already at $k=7$ (Section~\ref{sec:obstructions}), and even Fishburn's expanded family of single-residual hosts hits an exception at $k=10$~\cite{GuichardMassman1990}. Two design choices overcome this barrier cleanly:
-\begin{enumerate}[nosep]
-  \item \textbf{Adaptive lookahead on the next same-parity tree:} When placing $T_k$ into a host $G$, the certificate need not commit to one fixed residual host $G'$ that works for every possible $T_{k-2}$. Instead, $T_k$ may have a small bank of placements $G \to G'_1, \dots, G'_r$ whose supported sets of $T_{k-2}$ shapes jointly cover all $a(k-2)$ trees.
-  \item \textbf{Shared multi-level host DAG:} Rather than certifying each order $n$ independently, orders $0 \le n \le 14$ share a single directed acyclic graph of $15{,}522$ canonicalized host states and $127{,}856$ verified single-tree moves across all levels. At the order-$14$ root host $H_{14}$, $19{,}556$ placements suffice to cover all $3{,}159$ shapes of $T_{14}$ and every downstream continuation through $T_2$.
+\paragraph{Why adaptive branching reaches $n=14$.}
+Single-host recursion on $H_k$ fails already at $k=7$ (Section~\ref{sec:obstructions}), and Guichard and Massman report that Fishburn's broader family of residual hosts has an exception at $k = 10$ ($H_{10}$ is not in Fishburn's class $\mathcal{U}_{10}$), which they handled by checking the smaller sequences directly. Two design choices avoid committing to a single residual:
+\begin{enumerate}
+  \item \textbf{Lookahead on the next tree of the same parity.} When placing $T_k$ into a host $G$, the certificate need not use one fixed residual $G'$ that works for every possible $T_{k-2}$. Instead, $T_k$ may have several placements $G \to G'_1, \dots, G'_r$ whose supported sets of $T_{k-2}$ shapes together cover all $a(k-2)$ shapes.
+  \item \textbf{One shared host table.} Orders $0 \le n \le 14$ share one directed acyclic graph of $15{,}522$ canonicalized host states and $127{,}856$ single-tree moves. At the order-$14$ root host $H_{14}$, $19{,}556$ placements cover all $3{,}159$ shapes of $T_{14}$ and all continuations down to $T_2$.
 \end{enumerate}
-Every placement was independently reconstructed as explicit edge sets in Python before Lean certificate generation, and then completely re-verified from first principles by Lean's kernel and \leanid{leanchecker}.
+Before the Lean tables were generated, a separate Python check reconstructed the edge sets of all $127{,}856$ moves. The Lean kernel then checks the emitted tables, and \code{leanchecker} replays \code{TreePacking.Solution}.
 
-\section{Order-Fifteen Coverage and Complete Structural Theorems}
+\section{Order-Fifteen Coverage and Structural Theorems}
 \label{sec:order15}
 
-At $n=15$, the catalogue grows to $a(15)=7{,}741$ unlabelled trees (checked inside Lean via all $3{,}159 \times 14 = 44{,}226$ one-leaf attachments from the order-$14$ catalogue), and the pair space $(T_{15}, T_{13})$ contains $7{,}741 \times 1{,}301 = 10{,}071{,}041$ ordered shape pairs. Each certified $(T_{15}, T_{13})$ pair unlocks $18{,}560{,}763{,}292{,}654{,}440$ unrestricted continuations for $(T_1,\dots,T_{12},T_{14})$.
+At $n=15$ there are $a(15)=7{,}741$ unlabelled trees; Lean checks the extended catalogue via all $3{,}159 \times 14 = 44{,}226$ one-leaf attachments to the order-$14$ catalogue. The pair space $(T_{15}, T_{13})$ contains $7{,}741 \times 1{,}301 = 10{,}071{,}041$ ordered shape pairs, and each pair accounts for $\prod_{k \le 14,\, k \neq 13} a(k) = 18{,}560{,}763{,}292{,}654{,}440$ choices of the other shapes.
 
-In the Round-1 DAG, only one level-$13$ host ($H_{13}$) existed, allowing just $2{,}407$ shapes of $T_{15}$ to leave $H_{13}$ directly. To expand coverage substantially while staying tractable in Lean, we searched $1{,}370$ nonisomorphic one-edge modifications of $H_{13}$ on up to $15$ vertices, finding positive discovery witnesses for $5{,}257{,}099$ additional pairs beyond direct $H_{13}$ placements. Selecting high-coverage hosts and augmenting with targeted two-tree placements yields a committed certificate bank of $1{,}260$ additional level-$13$ hosts, $54{,}725$ lower placements, and $42{,}980$ root placements.
+The order-$14$ table has a single level-$13$ host ($H_{13}$), from which only $2{,}407$ shapes of $T_{15}$ can be placed directly. We searched $1{,}370$ nonisomorphic one-edge modifications of $H_{13}$ on up to $15$ vertices; the union over this pool gave discovery witnesses for $5{,}257{,}099$ further pairs. Keeping high-coverage hosts and adding targeted two-tree placements gives a committed certificate bank of $1{,}260$ additional level-$13$ hosts, $54{,}725$ lower placements and $42{,}980$ root placements.
 
-Furthermore, to close two classical structural classes completely at order $15$, we construct explicit finite exclusion certificates inside Lean:
-\begin{itemize}[nosep]
-  \item \textbf{Three-leaf gate (\leanid{LeafGate.\allowbreak lean}):} For every non-three-leaf representative in the catalogues of orders $13$ and $15$, Lean checks four distinct vertices and verifies that each has a unique neighbour in the representative, forcing $\leanid{leafCount} \ge 4$ for every isomorphic copy.
-  \item \textbf{Diameter-four gate (\leanid{DiameterGate.\allowbreak lean}):} For every representative of diameter $\ge 5$, Lean checks an explicit integer level assignment on vertices such that every edge changes the level by at most $1$ while two vertices have levels differing by $5$, forcing $\neg \leanid{DiamAtMost}\ 4$ for every isomorphic copy.
+To cover two structural classes completely at order $15$, Lean checks finite exclusion certificates:
+\begin{itemize}
+  \item \textbf{Three-leaf test} (\code{LeafGate.lean}). For every catalogue representative of order $13$ or $15$ with more than three leaves, Lean checks four distinct vertices, each with a unique neighbour, which forces \code{leafCount} $\ge 4$ for every isomorphic copy.
+  \item \textbf{Diameter-four test} (\code{DiameterGate.lean}). For every representative of diameter at least $5$, Lean checks an integer level assignment such that each edge changes the level by at most $1$ while two vertices differ by $5$; this rules out \code{DiamAtMost 4} for every isomorphic copy.
 \end{itemize}
-For the pairs inside these two classes not already covered by the main table ($57$ pairs for three-leaf trees and $2{,}596$ pairs for diameter-four trees), a dedicated two-step supplement (\leanid{Deep15.\allowbreak lean}) supplies $5{,}942$ two-step witnesses choosing $(T_{15}, T_{13})$ placements after inspecting $T_{11}$, backed by $58$ newly supported tree rows on $14$ level-$11$ hosts.
+For the pairs in these classes not covered by the main table ($57$ three-leaf pairs and $2{,}596$ diameter-four pairs), a supplement (\code{Deep15.lean}) supplies $5{,}942$ two-step witnesses that choose the placements of $T_{15}$ and $T_{13}$ after inspecting $T_{11}$, supported by $58$ additional tree rows on $14$ level-$11$ hosts.
 
-\begin{theorem}[Order-Fifteen Packing Theorems]\label{thm:order15}
-In \leanid{TreePacking.\allowbreak Solution}, the following theorems hold for arbitrary labelled families $T = (T_1,\dots,T_{15})$ of trees:
-\begin{enumerate}[nosep]
-  \item \leanid{tpc\_\allowbreak order\_\allowbreak 15\_\allowbreak of\_\allowbreak shapes}: $T$ packs into $K_{15}$ whenever the unlabelled shapes of $(T_{15},T_{13})$ belong to the $6{,}379{,}260$ accepted pairs ($63.34\%$ of all $10{,}071{,}041$ pairs, i.e., $118{,}403{,}934{,}842{,}298{,}762{,}914{,}400$ of $186{,}926{,}208{,}111{,}617{,}864{,}072{,}040$ sequences). For $2{,}457$ shapes of $T_{15}$, every smaller tree $T_1,\dots,T_{14}$ is completely unrestricted.
-  \item \leanid{tpc\_\allowbreak order\_\allowbreak 15\_\allowbreak of\_\allowbreak three\_\allowbreak leaf\_\allowbreak pair} (and \leanid{tpc\_\allowbreak three\_\allowbreak leaves\_\allowbreak le\_\allowbreak 15}): $T$ packs into $K_{15}$ whenever $\leanid{leafCount}(T_{15}) \le 3$ and $\leanid{leafCount}(T_{13}) \le 3$ (all $17 \times 13 = 221$ shape pairs), with $T_1,\dots,T_{12},T_{14}$ completely arbitrary.
-  \item \leanid{tpc\_\allowbreak order\_\allowbreak 15\_\allowbreak of\_\allowbreak diameter\_\allowbreak four\_\allowbreak pair} (and \leanid{tpc\_\allowbreak diamFour\_\allowbreak le\_\allowbreak 15}): $T$ packs into $K_{15}$ whenever $T_{15}$ and $T_{13}$ both have diameter at most $4$ (all $128 \times 71 = 9{,}088$ shape pairs), with $T_1,\dots,T_{12},T_{14}$ completely arbitrary.
+\begin{theorem}[Lean: order-fifteen theorems]\label{thm:order15}
+In \code{TreePacking.Solution}, the following hold for arbitrary labelled families $T = (T_1,\dots,T_{15})$ of trees:
+\begin{enumerate}
+  \item \code{tpc_order_15_of_shapes}: $T$ packs into $K_{15}$ whenever the catalogue shapes of $(T_{15},T_{13})$ form a pair accepted by the generated lookup table.
+  \item \code{tpc_order_15_of_three_leaf_pair} (and \code{tpc_three_leaves_le_15}): $T$ packs into $K_{15}$ whenever \code{leafCount}$(T_{15}) \le 3$ and \code{leafCount}$(T_{13}) \le 3$, with $T_1,\dots,T_{12},T_{14}$ arbitrary ($17 \times 13 = 221$ shape pairs).
+  \item \code{tpc_order_15_of_diameter_four_pair} (and \code{tpc_diamFour_le_15}): $T$ packs into $K_{15}$ whenever $T_{15}$ and $T_{13}$ both have diameter at most $4$, with $T_1,\dots,T_{12},T_{14}$ arbitrary ($128 \times 71 = 9{,}088$ shape pairs).
 \end{enumerate}
 \end{theorem}
 
+The accepted set in item~1 has $6{,}379{,}260$ pairs ($63.34\%$ of $10{,}071{,}041$), corresponding to
+\[
+118{,}403{,}934{,}842{,}298{,}762{,}914{,}400 \text{ of } 186{,}926{,}208{,}111{,}617{,}864{,}072{,}040
+\]
+shape sequences. This count is computed from the generated table by a script; the count itself is not a Lean theorem. For $2{,}457$ shapes of $T_{15}$ every choice of $T_{13}$ is accepted, so all smaller trees are unrestricted.
+
 \begin{remark}[Limitation at $H_{11}$]
-Exactly $3{,}691{,}781$ shape pairs $(T_{15},T_{13})$ lie outside the union of these certificates, so no unrestricted order-$15$ theorem is claimed. As a diagnostic boundary, an exhaustive C++ probe for catalogue pair $(162, 1237)$ tested all $10{,}608$ non-sibling-equivalent placements of $T_{15}$ into $H_{15}$ and confirmed that none leaves a residual decomposing into this $T_{13}$ and exactly $H_{11}$; closing the remaining pairs therefore requires broader level-$11$ (or lower) host banks.
+The remaining $3{,}691{,}781$ shape pairs $(T_{15},T_{13})$ lie outside the union of these certificates, so no unrestricted order-$15$ theorem is claimed. As a diagnostic, an exhaustive C++ probe for catalogue pair $(162, 1237)$ tried all $10{,}608$ placements of $T_{15}$ into $H_{15}$ up to permutations of sibling leaves; none leaves a residual that splits into this $T_{13}$ and exactly $H_{11}$. This is a limitation of that residual, not a counterexample; closing the remaining pairs would need broader host banks at level $11$ or below.
 \end{remark}
 
-\section{All-Orders Paired Spider Families and Classical Extensions}
+\section{All-Orders Paired Spider Families and Classical Cases}
 \label{sec:allorders}
 
-Beyond fixed finite orders, we establish infinite all-orders theorems in Lean~4. First, we formalize two classical theorems directly from the frozen definitions:
-\begin{itemize}[nosep]
-  \item \leanid{tpc\_\allowbreak paths\_\allowbreak and\_\allowbreak stars} (Gy\'arf\'as--Lehel~\cite{GyarfasLehel1976}): every sequence of paths ($\leanid{leafCount} \le 2$) and stars packs into $K_n$ for all $n$ (with corollary \leanid{tpc\_\allowbreak maxLeaves\_\allowbreak two}).
-  \item \leanid{tpc\_\allowbreak diamThree} (Fishburn~\cite{Fishburn1983}): every sequence of trees of diameter at most $3$ (double stars) packs into $K_n$ for all $n$. In \leanid{DiameterThree.\allowbreak lean}, rooting at the neighbour of a leaf puts every vertex at distance $\le 2$ from the root; the edge-count equation forces all depth-$2$ vertices to share a single parent, extracting the two centres constructively from the frozen walk-distance predicate.
+We first formalize two classical all-orders results from the frozen definitions:
+\begin{itemize}
+  \item \code{tpc_paths_and_stars}: every sequence in which each tree is a path (\code{leafCount} $\le 2$) or a star packs into $K_n$ for all $n$, with corollary \code{tpc_maxLeaves_two}. This is the theorem of Gy\'arf\'as and Lehel.
+  \item \code{tpc_diamThree}: every sequence of trees of diameter at most $3$ (stars and double stars) packs into $K_n$ for all $n$. This is Hobbs' result (as reported in~\cite{JanzerMontgomery2024}), later extended by Fishburn~\cite{Fishburn1983}. In \code{DiameterThree.lean}, rooting at the neighbour of a leaf puts every vertex within distance $2$ of the root; the edge count forces all depth-$2$ vertices to share one parent, which yields the two centres from the walk-distance predicate.
 \end{itemize}
-Because both constructive steps preserve Fishburn's half-complete host $H_k \to H_{k-2}$, they attach directly onto our certified order-$13$ and order-$14$ base layouts (\leanid{PrefixPacking.\allowbreak lean}):
+Both constructions preserve Fishburn's step $H_k \to H_{k-2}$, so they extend the certified order-$13$ and order-$14$ layouts (\code{PrefixPacking.lean}):
 
-\begin{theorem}[Arbitrary $14$-Tree Prefix Extension]\label{thm:prefix}
-By \leanid{tpc\_\allowbreak paths\_\allowbreak or\_\allowbreak diamThree\_\allowbreak after\_\allowbreak fourteen}, for every $n \ge 0$ and every sequence of trees $(T_1,\dots,T_n)$ such that every $T_k$ with $k > 14$ is either a path ($\leanid{leafCount} \le 2$) or has diameter at most $3$, the family packs into $K_n$. No structural restriction is imposed on $T_1,\dots,T_{14}$.
+\begin{theorem}[Lean: arbitrary $14$-tree prefix]\label{thm:prefix}
+By \code{tpc_paths_or_diamThree_after_fourteen}, for every $n \ge 0$ and every sequence of trees $(T_1,\dots,T_n)$ in which every $T_k$ with $k > 14$ is a path or has diameter at most $3$, the family packs into $K_n$. No restriction is imposed on $T_1,\dots,T_{14}$.
 \end{theorem}
 
 \paragraph{Thirty recursive paired spider constructions.}
-As shown in Section~\ref{sec:obstructions}, even three-leaf trees (three-legged spiders) obstruct single-tree removal from $H_k$ starting at order $8$ with the spider $(3,3,1)$. Strikingly, removing \emph{two} consecutive same-parity trees simultaneously from $H_k$ while preserving $H_{k-4}$ bypasses this obstruction and lifts inductively to arbitrary unbounded orders.
+By Section~\ref{sec:obstructions}, the three-leaf spider with arms $(3,3,1)$ already blocks single-tree removal from $H_8$. Removing \emph{two} consecutive same-parity trees together from $H_k$ while preserving $H_{k-4}$ avoids this obstruction for the families below.
 
-\begin{theorem}[All-Orders Paired Spider Packing]\label{thm:spiders}
-In \leanid{TreePacking.\allowbreak Solution}, \leanid{tpc\_\allowbreak paired\_\allowbreak spiders} (backed by \leanid{SpiderPairs.\allowbreak lean} and \leanid{SpiderSeeds.\allowbreak lean}) proves that for every $n \ge 0$, if each parity subsequence of $(T_1,\dots,T_n)$ is partitioned into singletons and adjacent pairs (\leanid{SpiderPairs.\allowbreak Blocks}) such that:
-\begin{itemize}[nosep]
-  \item every singleton slot holds a path or a tree of diameter at most $3$; and
-  \item every paired block occupies orders $(8+2s, 6+2s)$ for some $s \ge 0$ and realizes any one of $30$ kernel-checked marked seed pairs $(A_q, B_q)$ of orders $(8,6)$ with the marked arm of both trees extended by $2s$ edges (chosen independently across distinct blocks),
+\begin{theorem}[Lean: paired spiders]\label{thm:spiders}
+In \code{TreePacking.Solution}, \code{tpc_paired_spiders} (with \code{SpiderPairs.lean} and \code{SpiderSeeds.lean}) proves that for every $n \ge 0$, if each parity subsequence of $(T_1,\dots,T_n)$ is partitioned into singletons and adjacent pairs (\code{SpiderPairs.Blocks}) such that
+\begin{itemize}
+  \item every singleton slot holds a path or a tree of diameter at most $3$, and
+  \item every paired block occupies orders $(8+2s, 6+2s)$ for some $s \ge 0$ and realizes one of $30$ marked seed pairs $(A_q, B_q)$ of orders $(8,6)$ with the marked arm of both trees extended by $2s$ edges (chosen independently for different blocks),
 \end{itemize}
 then $(T_1,\dots,T_n)$ packs into $K_n$.
 \end{theorem}
 
-\begin{proof}[Proof idea]
-For each seed $q \in \mathrm{Fin}\ 30$, the base invariant \leanid{Block q 0} stores edge-disjoint embeddings inside $H_8$ of $A_q$, $B_q$, and a residual copy of $H_4$, together with four distinguished vertices outside $H_4$: the two marked arm tips $v$ (of $A_q$) and $w$ (of $B_q$), a vertex $x$ unused by $B_q$, and a spare vertex $z$ reserved for the residual. All $30$ base blocks are verified in the Lean kernel (\leanid{decide +kernel}).
+The number $30$ counts marked pairs; different marks on the same shape need not give different unmarked trees at $s = 0$.
 
-To step from $H_k$ ($k = 8+2s$) to $H_{k+2}$, shift every old vertex label $i \mapsto i+1$ and introduce vertex $0$ (adjacent only to $k+1$) and universal vertex $k+1$ (adjacent to all $0,\dots,k$). Then:
-\begin{itemize}[nosep]
-  \item the larger tree extends its marked arm by two edges $(v+1) - (k+1) - 0$;
-  \item the smaller tree extends its marked arm by two edges $(w+1) - (k+1) - (x+1)$ (valid since $x$ was unused by the smaller tree);
-  \item the residual graph assigns $z+1$ as its new minimal vertex and $k+1$ as its new universal vertex, inheriting all remaining incident edges at $k+1$ to form an exact copy of $H_{k-2}$.
+\begin{proof}[Proof idea]
+For each seed $q \in \mathrm{Fin}\ 30$, the base invariant \code{Block q 0} stores edge-disjoint embeddings into $H_8$ of $A_q$, $B_q$ and a residual copy of $H_4$, together with four distinguished vertices outside $H_4$: the marked arm tips $v$ (of $A_q$) and $w$ (of $B_q$), a vertex $x$ unused by $B_q$, and a spare vertex $z$ reserved for the residual. The $30$ base blocks are checked by \code{decide +kernel}.
+
+To pass from $H_k$ ($k = 8+2s$) to $H_{k+2}$, shift every old vertex $i \mapsto i+1$ and add vertex $0$ (adjacent only to $k+1$) and the universal vertex $k+1$. Then:
+\begin{itemize}
+  \item the larger tree extends its marked arm by the two edges $(v+1) - (k+1) - 0$;
+  \item the smaller tree extends its marked arm by $(w+1) - (k+1) - (x+1)$, which is valid since $x$ was unused by the smaller tree;
+  \item the residual takes $z+1$ as its new minimal vertex and $k+1$ as its new universal vertex, using the remaining edges at $k+1$ to form a copy of $H_{k-2}$.
 \end{itemize}
-The four distinguished vertices update cleanly to the new tips $0$ and $x+1$, the newly freed vertex $v+1$ (unused by the smaller tree), and $w+1$ (unused by the residual), closing the induction for all $s \ge 0$.
+The distinguished vertices become the new tips $0$ and $x+1$, the freed vertex $v+1$ (unused by the smaller tree) and $w+1$ (unused by the residual), which closes the induction for all $s \ge 0$.
 \end{proof}
 
-Notably, among the $30$ marked seeds are pairs whose larger order-$8$ tree is the exact Round-1 obstruction spider $(1,3,3)$: for instance, $(1,3,3+2s)$ paired with $(1,2,2+2s)$, and $(3,3,1+2s)$ paired with $(1,1,3+2s)$. At orders $n = 8 + 4m$, the corollary \leanid{consecutiveBlocks} packs $m+1$ independently chosen spider pairs alongside arbitrary paths and diameter-three trees in all remaining slots. Unlike Gubanyi's 2026 spider theorem~\cite{Gubanyi2026}, which restricts leg lengths to $1$ and $2$, Theorem~\ref{thm:spiders} allows unbounded growing arms, while leaving the unrestricted all-orders three-leaf, diameter-four, caterpillar, and maximum-degree-three conjectures open.
+Among the $30$ marked seeds are pairs whose larger order-$8$ tree is the obstruction spider $(3,3,1)$: for instance $(1,3,3+2s)$ paired with $(1,2,2+2s)$, and $(3,3,1+2s)$ paired with $(1,1,3+2s)$. At orders $n = 8 + 4m$, the corollary \code{consecutiveBlocks} packs $m+1$ independently chosen spider pairs alongside paths and diameter-three trees in the remaining slots. Gubanyi's theorem~\cite{Gubanyi2026} concerns spiders with legs of length one or two and a bound on the number of two-edge legs; Theorem~\ref{thm:spiders} allows one unboundedly long arm per tree, but only in the coupled pairs above. We have not established priority for these paired families. The all-orders cases of three-leaf trees, diameter-four trees, caterpillars and maximum degree three remain open; in particular, a three-leaf spider may have all three arms growing, and consecutive spiders need not be coupled as in Theorem~\ref{thm:spiders}.
 
-\section{Obstructions to Strict and Perturbed Half-Complete Recursions}
+\section{Obstructions to Strict and Perturbed Half-Complete Recursion}
 \label{sec:obstructions}
 
-Suppose a single-host family $\mathcal{F}_k$ of $k$-vertex hosts satisfies the strict Fishburn recursion: for every $k$-vertex tree $T$, some copy of $T$ can be removed from a host $G \in \mathcal{F}_k$ leaving a host $G' \in \mathcal{F}_{k-2}$ plus two isolated vertices. Applying this rule to the spanning star $K_{1,k-1}$ forces the star centre to be a universal vertex whose deletion leaves $G'$ plus an isolated vertex; by induction from $k=1,2$, the \emph{only} candidate up to isomorphism at every order $k$ is Fishburn's half-complete graph $H_k$ (edges $i+j \ge k-1$).
+Suppose a family $\mathcal{F}_k$ of $k$-vertex hosts satisfies the strict Fishburn recursion: for every $k$-vertex tree $T$ and every $G \in \mathcal{F}_k$, some copy of $T$ can be removed from $G$ leaving a host in $\mathcal{F}_{k-2}$ plus two isolated vertices. Applying this to the spanning star forces the star centre to be a universal vertex whose deletion leaves a smaller host plus an isolated vertex; by induction from $k = 1, 2$, the only candidate up to isomorphism at each order is Fishburn's half-complete graph $H_k$ (edges $i+j \ge k-1$). This argument is on paper only. The following examples are checked in Lean.
 
-\begin{theorem}[Lean-Verified Single-Host Obstructions]\label{thm:obstructions}
-In \leanid{TreePacking/\allowbreak Obstructions.\allowbreak lean}, Lean verifies against all pairs of injections that:
-\begin{enumerate}[nosep]
-  \item At $k=7$, the caterpillar obtained by joining two degree-$3$ vertices (each carrying two leaves) through a single degree-$2$ vertex has diameter $4$ and maximum degree $3$, yet cannot be removed from $H_7$ leaving $H_5$ (out of $120$ labelled placements, zero leave even the required degree sequence).
-  \item At $k=8$, the three-leaf spider with arm lengths $(3,3,1)$ cannot be removed from $H_8$ leaving $H_6$ (out of $92$ labelled placements, zero leave the required degree sequence).
+\begin{theorem}[Lean: single-host obstructions]\label{thm:obstructions}
+In \code{TreePacking/Obstructions.lean}, Lean checks against all pairs of injections that:
+\begin{enumerate}
+  \item at $k=7$, the caterpillar obtained by joining two degree-$3$ vertices (each carrying two leaves) through one degree-$2$ vertex, which has diameter $4$ and maximum degree $3$, cannot be removed from $H_7$ leaving $H_5$;
+  \item at $k=8$, the three-leaf spider with arm lengths $(3,3,1)$ cannot be removed from $H_8$ leaving $H_6$.
 \end{enumerate}
 \end{theorem}
 
-Separate exhaustive C++20 experiments quantify how rapidly the strict $H_k$ recursion fails across classical tree classes (Table~\ref{tab:hk-failures}) and test whether one-edge swaps around $H_k$ can salvage an all-orders recursion for three-leaf trees (Table~\ref{tab:swaps}). Even across the entire pool of graphs obtained from $H_k$ by deleting one edge and adding one edge, complementary host pairs vanish at $k=16$ and valid hosts vanish completely at $k=17$ and $k=18$.
+A separate exhaustive count outside Lean finds $120$ and $92$ labelled placements of these trees, respectively, none of which leaves even the required degree sequence. Both trees do pack in $K_7$ and $K_8$ by Theorem~\ref{thm:le14}; the obstruction concerns only the prescribed residual.
+
+Exhaustive C++20 experiments (not machine-checked) count how often the strict $H_k$ recursion fails across tree classes (Table~\ref{tab:hk-failures}) and test whether one-edge swaps around $H_k$ can give an all-orders recursion for three-leaf trees (Table~\ref{tab:swaps}). In the pool of graphs obtained from $H_k$ by deleting one edge and adding one edge (isomorphic candidates counted once), complementary host pairs disappear at $k=16$ and valid hosts disappear at $k=17$ and $k=18$. This is a result about that specific pool only; the general three-leaf question remains open.
 
 \begin{table}[ht]
 \centering
-\caption{Exhaustive C++20 count of trees failing strict single-tree removal $H_k \setminus T \supseteq H_{k-2}$ (failures / total shapes in class).}
+\caption{Exhaustive C++20 count of trees failing strict single-tree removal $H_k \setminus T \supseteq H_{k-2}$ (failures / shapes in class).}
 \label{tab:hk-failures}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
@@ -235,7 +250,7 @@ $15$ & $5{,}334/7{,}741$ & $1{,}416/2{,}080$ & $47/128$ & $885/1{,}132$  & $9/17
 
 \begin{table}[ht]
 \centering
-\caption{Exhaustive one-edge-swap recursion pool around $H_k$ for three-leaf trees: valid hosts and hosts admitting a valid complement in $K_k$.}
+\caption{One-edge-swap pool around $H_k$ for three-leaf trees (C++20): recursively valid hosts and those admitting a valid complement in $K_k$.}
 \label{tab:swaps}
 \begin{tabular}{@{}rrrr@{}}
 \toprule
@@ -252,74 +267,64 @@ $18$ & $25$ & $0$   & $0$ \\
 \end{tabular}
 \end{table}
 
-\section{Formal Verification Audit and Reproducibility}
+\section{Verification Status, Provenance and Reproducibility}
 \label{sec:audit}
 
-The complete Lean~4.34.0 proof project builds cleanly from scratch using only the Lean standard library (zero Mathlib dependencies):
-\begin{itemize}[nosep]
-  \item \textbf{Frozen interface check:} \texttt{git diff --exit-code 9f20d02} on \leanid{lean/\allowbreak TreePacking/\allowbreak Defs.\allowbreak lean} and \leanid{lean/\allowbreak TreePacking/\allowbreak Targets.\allowbreak lean} exits with status~$0$.
-  \item \textbf{Forbidden-token audit:} Scanning all \texttt{.lean} files confirms zero occurrences of \leanid{sorry}, \leanid{admit}, \leanid{axiom}, \leanid{native\_\allowbreak decide}, \leanid{implemented\_\allowbreak by}, \leanid{extern}, \leanid{unsafe}, \leanid{partial}, \leanid{Lean.\allowbreak ofReduceBool}, or \leanid{Lean.\allowbreak trustCompiler}.
-  \item \textbf{Build, axiom audit, and external kernel replay:} Running \texttt{lake build} completes all $669$ jobs; \texttt{lake env lean Verify.lean} checks all $3{,}220$ declarations in \leanid{TreePacking} ($2{,}027$ explicit axiom reports) against \leanid{propext}, \leanid{Classical.\allowbreak choice}, and \leanid{Quot.\allowbreak sound}; and \texttt{lake env leanchecker TreePacking.Solution} exits~$0$.
-  \item \textbf{Determinism of witness generation:} Re-running the Round-2 discovery scripts regenerates all $304$ generated Lean certificate modules and all $30$ marked spider seeds byte-for-byte.
+\paragraph{Status.} The results above are checked by a local Lean build; they have not been submitted to Left to Solve (which lists the conjecture as \code{Erdos743.erdos_743}) or peer-reviewed. The project uses Lean~4.34.0 and only the Lean standard library (the Lake manifest has no dependencies). The saved logs from the final local run, kept in the author's working copy, record:
+\begin{itemize}
+  \item \textbf{Frozen interface:} \code{git diff --exit-code 9f20d02} on \code{Defs.lean} and \code{Targets.lean} exits with status~$0$.
+  \item \textbf{Source scan:} no occurrence of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{implemented_by}, \code{extern}, \code{unsafe}, \code{partial}, \code{csimp}, \code{Lean.ofReduceBool} or \code{Lean.trustCompiler} in any \code{.lean} file.
+  \item \textbf{Build:} \code{lake build} completes ($669$ jobs).
+  \item \textbf{Axiom audit:} \code{lake env lean Verify.lean} produces $2{,}027$ axiom reports; all $3{,}220$ declarations in the \code{TreePacking} namespace depend only on the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+  \item \textbf{Kernel replay:} \code{lake env leanchecker TreePacking.Solution} exits with status~$0$.
+  \item \textbf{Witness regeneration:} re-running the discovery scripts regenerates all $304$ generated certificate modules of the order-$15$ stage and the $30$ marked spider seeds byte-for-byte.
 \end{itemize}
+The project has $669$ Lean files with $64{,}343$ lines in total. Of these, $649$ files ($59{,}622$ lines, about $51$\,MB) are certificate modules under \code{TreePacking/Certificates/}, consisting largely of machine-generated witness tables; the $17$ top-level proof modules have $2{,}663$ lines. Code and reproduction commands: \url{https://github.com/aliuyar1234/verified-combinatorics/tree/main/42-gyarfas-lehel-tree-packing}.
+
+\paragraph{Provenance.} The Lean proofs, the Python and C++ search tools and the first draft of this manuscript were produced with AI coding agents operated by the author (t3-code delegating to Codex, model gpt-6.2-astra, according to the local agent logs). No Lean code was adapted from other projects, and no third-party contributions were used. The mathematical results re-proved here (the paths-and-stars, double-star and $n \le 11$ cases) are due to the authors cited above.
 
 \begin{thebibliography}{10}
 
 \bibitem{AllenEtAl2021}
 P.~Allen, J.~B\"ottcher, D.~Clemens, J.~Hladk\'y, D.~Piguet, and A.~Taraz,
-\emph{Packing trees of unbounded degrees in random graphs},
+\emph{The tree packing conjecture for trees of almost linear maximum degree},
 arXiv:2106.11720 (2021).
 
 \bibitem{Dobson2002}
 E.~Dobson,
 \emph{Packing trees into the complete graph},
-Combin.\ Probab.\ Comput.\ \textbf{11} (2002), 263--272.
-
-\bibitem{Dobson2007}
-E.~Dobson,
-\emph{Packing trees of bounded diameter into the complete graph},
-Australas.\ J.\ Combin.\ \textbf{37} (2007), 89--100.
+Combin.\ Probab.\ Comput.\ \textbf{11} (2002), 263--272,
+doi:10.1017/S0963548301005077.
 
 \bibitem{Fishburn1983}
 P.~C. Fishburn,
 \emph{Packing graphs with odd and even trees},
-J.\ Graph Theory \textbf{7} (1983), 369--383.
+J.\ Graph Theory \textbf{7} (1983), 369--383,
+doi:10.1002/jgt.3190070309.
 
 \bibitem{Gubanyi2026}
-M.~Gubanyi,
-\emph{Packing diameter-four spiders into complete graphs},
-Electron.\ J.\ Graph Theory Appl.\ \textbf{14}(1) (2026), 11.
-
-\bibitem{GuichardMassman1990}
-D.~R. Guichard and J.~Massman,
-\emph{A note on packing complete graphs with trees},
-J.\ Combin.\ Math.\ Combin.\ Comput.\ \textbf{8} (1990), 121--126.
-
-\bibitem{GyarfasLehel1976}
-A.~Gy\'arf\'as and J.~Lehel,
-\emph{Packing trees of different order into $K_n$},
-in \emph{Combinatorics (Proc.\ Fifth Hungarian Colloq., Keszthely, 1976)}, Vol.~I,
-Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{18}, North-Holland, 1978, pp.~463--469.
+M.~E. Gubanyi,
+\emph{A special case of the tree packing conjecture},
+Electron.\ J.\ Graph Theory Appl.\ \textbf{14}(1) (2026), 179,
+doi:10.5614/ejgta.2026.14.1.11.
 
 \bibitem{HobbsBourgeoisKasiraj1987}
 A.~M. Hobbs, B.~A. Bourgeois, and J.~Kasiraj,
 \emph{Packing trees in complete graphs},
-Discrete Math.\ \textbf{67} (1987), 27--42.
+Discrete Math.\ \textbf{67} (1987), 27--42,
+doi:10.1016/0012-365X(87)90164-6.
 
 \bibitem{JanzerMontgomery2024}
-O.~Janzer and R.~Montgomery,
-\emph{Packing large trees},
-arXiv:2403.10515 (2024).
+B.~Janzer and R.~Montgomery,
+\emph{Packing the largest trees in the tree packing conjecture},
+J.\ Eur.\ Math.\ Soc.\ (2026), arXiv:2403.10515,
+doi:10.4171/JEMS/1794.
 
 \bibitem{JoosKimKuhnOsthus2019}
 F.~Joos, J.~Kim, D.~K\"uhn, and D.~Osthus,
 \emph{Optimal packings of bounded degree trees},
-J.\ Eur.\ Math.\ Soc.\ \textbf{21} (2019), 3573--3647.
-
-\bibitem{Kwaczynski2026}
-P.~Kwaczy\'nski,
-\emph{Computational verification of the Tree Packing Conjecture up to order $12$},
-GitHub repository \texttt{pawelkwaczynski/erdos743}, September 2026.
+J.\ Eur.\ Math.\ Soc.\ \textbf{21} (2019), 3573--3647,
+doi:10.4171/JEMS/909.
 
 \end{thebibliography}
 
