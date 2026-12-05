@@ -1,0 +1,30 @@
+import Folkman.Record.Pivots.Local0000
+import Folkman.Record.Pivots.Local0128
+import Folkman.Record.Pivots.Local0256
+import Folkman.Record.Pivots.Local0384
+import Folkman.Record.Pivots.Local0512
+import Folkman.Record.Pivots.Local0640
+import Folkman.Record.Pivots.Local0768
+import Folkman.Record.Pivots.Local0896
+import Folkman.Record.Pivots.Local1024
+import Folkman.Record.Pivots.Local1152
+import Folkman.Record.Pivots.Local1280
+import Folkman.Record.Pivots.Local1408
+import Folkman.Record.Pivots.Local1536
+import Folkman.Record.Pivots.Local1664
+import Folkman.Record.Pivots.Local1792
+import Folkman.Record.Pivots.Local1920
+import Folkman.Record.Pivots.Local2048
+import Folkman.Record.Pivots.Local2176
+import Folkman.Record.Pivots.Local2304
+import Folkman.Record.Pivots.Local2432
+import Folkman.Record.Pivots.Local2560
+import Folkman.Record.Pivots.Local2688
+import Folkman.Record.Pivots.Local2816
+import Folkman.Record.Pivots.Local2944
+import Folkman.Record.Pivots.Local3072
+import Folkman.Record.Pivots.Local3200
+namespace Folkman.Solution.RoundTwo.Record
+open OrbitMatrix Gram
+theorem localLower (i : Nat) (hi : i<n) : ∀ y, floorBound*total shifts (fun a => y a*y a) ≤ localForm pivot i y := (joinRanges (joinRanges (joinRanges (joinRanges local0 (joinRanges local128 local256)) (joinRanges local384 (joinRanges local512 local640))) (joinRanges (joinRanges local768 (joinRanges local896 local1024)) (joinRanges (joinRanges local1152 local1280) (joinRanges local1408 local1536)))) (joinRanges (joinRanges (joinRanges local1664 (joinRanges local1792 local1920)) (joinRanges local2048 (joinRanges local2176 local2304))) (joinRanges (joinRanges local2432 (joinRanges local2560 local2688)) (joinRanges (joinRanges local2816 local2944) (joinRanges local3072 local3200))))) i (Nat.zero_le i) hi
+end Folkman.Solution.RoundTwo.Record

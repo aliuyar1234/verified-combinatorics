@@ -4,11 +4,12 @@ import Folkman.PackedGram
 import Folkman.RoundTwoInstance
 import Folkman.Basis
 import Folkman.PhaseBounds
+import Folkman.Record.Certified
 
 namespace Folkman.Solution
 
 /-- Trivial sanity check: no 5-vertex `K₄`-free graph arrows triangles (in fact `R(3,3) = 6`,
-so even `K₅` itself admits a triangle-free 2-edge-coloring via the 5-cycle). -/
+so even `K₅` itself has a triangle-free 2-edge-coloring via the 5-cycle). -/
 theorem folkman_lower_5 : FolkmanLower 5 := by
   intro G _ hArr
   let col : Fin 5 → Fin 5 → Bool := fun u v =>
@@ -33,6 +34,9 @@ theorem folkman_lower_5 : FolkmanLower 5 := by
   have hnac : a.val ≠ c.val := fun h => hne3 (Fin.ext h)
   dsimp [col] at h1 h2 h3
   cases k <;> simp_all <;> omega
+
+/-- The 652-vertex witness arrows triangles in every symmetric edge coloring. -/
+theorem fe334_record : FolkmanUpper 652 := RoundTwo.Record.certified_upper
 
 theorem fe334_record_of_matrixBound (h : RoundTwo.MatrixBound) : FolkmanUpper RoundTwo.order :=
   RoundTwo.upper_of_integerCertificate (RoundTwo.integerCertificate_of_matrixBound h)

@@ -1,7 +1,16 @@
 name = "Folkman"
 version = "0.1.0"
-defaultTargets = ["Folkman"]
+defaultTargets = ["Folkman", "Verify"]
 
 [[lean_lib]]
 name = "Folkman"
+needs = ["factorData"]
 weakLeanArgs = ["-j1", "-DElab.async=false"]
+
+[[lean_lib]]
+name = "Verify"
+weakLeanArgs = ["-j1", "-DElab.async=false"]
+
+[[input_dir]]
+name = "factorData"
+path = "../certificates/triangular652"

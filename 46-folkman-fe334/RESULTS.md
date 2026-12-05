@@ -1,6 +1,21 @@
 # Edge Folkman number for triangles
 
-**The smallest local computer-assisted upper bound verified here is 652.** The graph has 42,103 edges and 244,429 triangles. It improves the previous checkout by four vertices. Independent review and an unconditional proof in Lean remain outstanding. In particular this checkout does not export `fe334_record`, `fe334_beat786`, `fe334_beat785`, or `fe334_le700`.
+**Lean 4.34.0 proves `Folkman.Solution.fe334_record : FolkmanUpper 652` without hypotheses.** The witness has 42,103 edges and 244,429 triangles. The theorem uses only Lean's standard distribution. The frozen graph definitions and benchmark targets are unchanged from `4d08ab1`.
+
+## Kernel certificate for 652 vertices
+
+The matrix acts on the 42,055 base edges. Each edge has one of 3,235 orbit indices and one of thirteen rotations. Let $Q=H+2I-49\Delta$ as defined below. The checker represents $Q$ by its weighted triangle incidences and ten class sums. It proves positivity over integer vectors directly in these edge coordinates.
+
+* The witness is an integer upper triangular matrix $U$ whose diagonal is $D=2^{80}$. Each entry has absolute value at most $B=2^{81}$. The rotation action determines every row from thirteen slices per edge orbit. For every integer vector $x$, a positive integer multiple of $x$ is in the image of $U$. Lean proves this by triangular substitution.
+* Multiply the sparse triangle rows of $Q$ by packed rows of $U$, adding the appropriate class sum. Each base-$2^{160}$ digit represents one output coefficient. Bounds on the inputs prevent carries between digits, and two bit masks simultaneously test the lower and upper bounds. Every coefficient of $QU$ strictly above the orbit-block diagonal has absolute value at most $E=2^{53}$.
+* For each orbit the same products give a $13\times13$ diagonal block. Every block has quadratic form at least $M=2^{88}$ times the squared norm. Diagonal dominance proves this for 3,222 blocks. Exact Gram residuals certify the remaining thirteen. In the full congruence $U^{\mathsf T}QU$, each error entry is bounded by $NBE$, where $N=42{,}055$. The inequality $N^2BE\le DM$ pays for every row of errors. The triangular substitution then gives $x^{\mathsf T}Qx\ge0$.
+* Lean verifies the triangle incidences, their multiplicities, the orientation of each reconstructed edge, and coverage of the graph's base edges. In an avoiding coloring every weighted triangle has zero energy. Two opposite signs in one class of size $b$ would contribute $2b$ to its class deficit, forcing $98b\le2N$. Every class violates that inequality. The existing apex proof finishes the argument for the ten class-pair colors.
+
+The floating-point calculation only proposes the integer witness. It solves triangular systems in the seven Fourier modes and corrects the proposals with the residual of the physical integer product. The proof checks the submitted integers independently. The 103 binary files in `certificates/triangular652/` occupy 696,915,924 bytes. The factor files omit lower triangular prefixes and repeated sign-extension bytes. The group files contain subtotals for the class sums. The standalone command `python3 scripts/check_triangular652.py` reads these files, rebuilds the matrix from `weights652.txt`, and checks the thirteen exceptional pivots independently by fraction-free elimination.
+
+From `lean/`, run `lake build`, `lake env lean Verify.lean`, and `lake env leanchecker Folkman Verify`. The namespace audit includes private declarations. A token-aware source scan distinguishes the declaration keyword `axiom` from `#print axioms`, and the proof hole `admit` from the word `admits` in the frozen lower-bound documentation.
+
+The measured Lake build took 658.35 s for 460 jobs with eight Lean worker threads and zero warnings. Running `Verify.lean` separately took 1.09 s, and `leanchecker Folkman Verify` took 966.63 s with six worker threads. A fresh 650-by-650 principal-block pilot of the zero rotation mode took 19.63 s to build and 4.03 s to replay its packed row checks. Timings are wall-clock measurements on this machine.
 
 ## Round 2 construction and exact check
 
@@ -17,7 +32,8 @@ Two exact checks passed. The original template argument gives a lower bound grea
 5. Multiply each edge-orbit vector by the analysis frame with entries conjugate(phase(kr))/P. The average squared transformed norm differs from the physical squared norm by at most (F/P²)‖x‖². For each shift coefficient in the physical matrix the triple product gives a reconstruction error at most E/(13P³) per entry. Summing over the thirteen possible destination offsets gives a row-error bound equal to the maximum absolute physical coefficient row sum times E/P³. The extra constant-mode matrix synthesizes exactly because the zero-frequency phase is P. These bounds give the physical lower bound from the verified block lower bounds.
 6. SciPy proposes triangular factors, rounded at scale 2²⁷. All acceptance calculations use integers or exact fractions. The checker verifies triangular support, integer coefficient bounds, every row norm against overflow, and the real and imaginary Gram residuals. It computes the lower triangular tiles once, compares the exact conjugate products with both halves of the proposed block, and allows ten units per column for the Fourier and Gram floors. The checker uses the exact phase and frame errors in the final bound.
 
-**Lean status.** Lean checks K₄-freeness, the apex paths, unique phase expansion of ordered triangles, coverage of actual base triangles, and the lengths and coverage used by the certificate. The actual 18,789 integer weights are packed in `RoundTwoWeights.lean` in the enumeration order defined in `RoundTwoOrbits.lean`. The statement `RoundTwo.MatrixBound` uses those weights on actual graph triangles. Lean also checks that both representative lists have no repeats and that their expansion gives 42,055 base edges and 244,257 base triangles. The kernel checks `integerCertificate_of_matrixBound` and the implication from that certificate to all three milestones. It also checks general integer Gram and row-error lemmas. The seven concrete matrix factors and their connection to `MatrixBound` have not been verified in Lean. An axiom audit of the conditional theorems does not establish their premise.
+**Earlier Fourier certificate.** The original formalization checks K₄-freeness, apex paths, orbit and weight coverage, and the implication `fe334_record_of_matrixBound`. The unconditional theorem above uses the integer triangular certificate for the physical matrix and reuses the apex contradiction. The following sparsification experiment concerns the earlier Cholesky factors.
+
 
 **Sparsification measurement.** On frequency 1 of the centered 652 certificate, 82.56% of the lower-triangular complex entries survived rounding. Dropping entries with |Re|+|Im| below 0.00001 left 82.54% and increased the measured residual from 0.0000716 to 0.004589. The shift was 0.00055. At threshold 0.001 the residual exceeded 4. The failed 0.00001 trial can be reproduced by adding `--drop 1343` to the centered check. This experiment concerns these factors and this ordering.
 
@@ -39,19 +55,21 @@ python3 scripts/scout_punctures.py
 python3 scripts/certify.py 656 --separation 6
 python3 scripts/certify_puncture.py 652 4 certificates/weights652.txt 55
 python3 scripts/certify_puncture.py 652 4 certificates/weights652.txt 55 --centered
+python3 scripts/check_triangular652.py
 python3 scripts/certify_puncture.py 653 6 certificates/weights653.txt 460
 python3 scripts/certify_puncture.py 653 6 certificates/weights653.txt 200 --centered
 python3 scripts/emit_round_two.py 652 4
 python3 scripts/emit_weights.py 652 4 certificates/weights652.txt
 python3 scripts/emit_basis.py 652 4
 git diff --exit-code 4d08ab1 -- lean/Folkman/Defs.lean lean/Folkman/Targets.lean
-! rg -n --glob '*.lean' '\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|partial)\b|Lean\.(ofReduceBool|trustCompiler)' lean
-(cd lean && lake build && lake env lean Verify.lean && lake env leanchecker Folkman.Solution)
+! rg -n --glob '*.lean' '\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|partial|ofReduceBool|trustCompiler|skipKernelTC)\b' lean
+(cd lean && lake build && lake env lean Verify.lean && lake env leanchecker Folkman Verify)
 ```
 
-The frozen-file comparison, forbidden-token check, Lake build, namespace audit, and `leanchecker Folkman.Solution` all exited 0 on Lean 4.34.0. The audit inspected 545 declarations, including private declarations belonging to the solution namespace. The checked public endpoint is `fe334_record_of_matrixBound`, whose premise is still open.
+The frozen-file comparison, token-aware scan, Lake build, namespace audit, and full replay passed. The audit covered 61,999 declarations under `Folkman.Solution` and printed the dependencies of the unconditional endpoint.
 
-An independent fault-injection run added 1,000 to the first 652 weight and was rejected by the signed-incidence check. The 653-vertex intermediate example deletes exponents 0 and 6 and three of the five multiples of 157. Its separate certificate remains reproducible above. The signed-digit packing identity in Lean allows a future checker to verify many Gram entries together. The measurements above do not establish a complete large-block kernel check.
+An earlier fault-injection run added 1,000 to the first 652 weight and was rejected by the signed-incidence check. The 653-vertex intermediate example deletes exponents 0 and 6 and three of the five multiples of 157.
+
 
 The remainder records the previous round's 656 certificate and its literature comparison.
 
